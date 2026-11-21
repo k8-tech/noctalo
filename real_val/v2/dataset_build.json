@@ -1,0 +1,374 @@
+[
+[
+"day_stable1_001",
+"labelled, 15 pts, src=annot_v3_day"
+],
+[
+"day_stable1_002",
+"labelled, 15 pts, src=annot_v3_day"
+],
+[
+"day_stable1_003",
+"labelled, 15 pts, src=annot_v3_day"
+],
+[
+"day_stable1_004",
+"labelled, 15 pts, src=annot_v3_day"
+],
+[
+"day_stable1_005",
+"labelled, 15 pts, src=annot_v3_day"
+],
+[
+"day_stable1_006",
+"labelled, 15 pts, src=annot_v3_day"
+],
+[
+"day_stable1_007",
+"labelled, 15 pts, src=annot_v3_day"
+],
+[
+"day_stable1_008",
+"labelled, 15 pts, src=annot_v3_day"
+],
+[
+"day_stable1_009",
+"labelled, 14 pts, src=annot_v3_day"
+],
+[
+"day_stable1_010",
+"labelled, 14 pts, src=annot_v3_day"
+],
+[
+"day_stable1_011",
+"labelled, 14 pts, src=annot_v3_day"
+],
+[
+"day_stable1_012",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_013",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_014",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_015",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_016",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_017",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_018",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_019",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_020",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_021",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_022",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_023",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_024",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_025",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_026",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_027",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_028",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_029",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_030",
+"labelled, 11 pts, src=annot_v3_day"
+],
+[
+"day_stable1_031",
+"labelled, 7 pts, src=annot_v3_day"
+],
+[
+"day_stable1_032",
+"labelled, 7 pts, src=annot_v3_day"
+],
+[
+"day_stable1_033",
+"labelled, 7 pts, src=annot_v3_day"
+],
+[
+"day_stable1_034",
+"labelled, 7 pts, src=annot_v3_day"
+],
+[
+"day_stable1_035",
+"labelled, 5 pts, src=annot_v3_day"
+],
+[
+"day_stable1_036",
+"empty"
+],
+[
+"day_stable1_037",
+"empty"
+],
+[
+"day_stable1_038",
+"empty"
+],
+[
+"day_stable1_039",
+"empty"
+],
+[
+"day_stable1_040",
+"empty"
+],
+[
+"day_stable1_041",
+"empty"
+],
+[
+"day_stable1_042",
+"empty"
+],
+[
+"day_stable1_043",
+"empty"
+],
+[
+"day_stable1_044",
+"empty"
+],
+[
+"day_wyze_001",
+"labelled, 9 pts, src=annot"
+],
+[
+"day_wyze_003",
+"excluded"
+],
+[
+"day_wyze_010",
+"excluded"
+],
+[
+"day_wyze_018",
+"labelled, 9 pts, src=annot"
+],
+[
+"day_wyze_026",
+"labelled, 10 pts, src=annot"
+],
+[
+"day_wyze_036",
+"labelled, 8 pts, src=annot"
+],
+[
+"day_wyze_047",
+"labelled, 4 pts, src=annot"
+],
+[
+"night_stable1_001",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_002",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_003",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_004",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_005",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_006",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_007",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_008",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_009",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_010",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_011",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_012",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_013",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_014",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_015",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_016",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_017",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_018",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_019",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_020",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_021",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_022",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_023",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_024",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_025",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_026",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_027",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_028",
+"labelled, 12 pts, src=annot_v2"
+],
+[
+"night_stable1_029",
+"labelled, 11 pts, src=annot_v2"
+],
+[
+"night_stable1_030",
+"excluded"
+],
+[
+"night_stable1_031",
+"excluded"
+],
+[
+"night_stable1_032",
+"excluded"
+],
+[
+"night_stable1_033",
+"excluded"
+],
+[
+"night_stable1_034",
+"excluded"
+],
+[
+"night_stable1_035",
+"excluded"
+],
+[
+"night_stable1_036",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_037",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_038",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_039",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_040",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_041",
+"labelled, 13 pts, src=annot_v2"
+],
+[
+"night_stable1_042",
+"labelled, 13 pts, src=annot_v2"
+]
+]

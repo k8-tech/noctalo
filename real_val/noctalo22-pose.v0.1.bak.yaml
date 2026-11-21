@@ -1,0 +1,49 @@
+# NOCTALO-22 — horse pose dataset config (Ultralytics YOLO pose format)
+# Spec: noctalo-22-labelling-spec.md  |  version 0.1 (2026-11-10)
+
+path: datasets/noctalo22      # dataset root
+train: images/train           # synthetic (Blender) + optional real
+val: images/val               # REAL stall-camera frames only
+test:                         # optional
+
+names:
+  0: horse
+
+# 22 keypoints, each as (x, y, visibility)
+# visibility: 0 = not labelled / outside frame, 1 = occluded, 2 = visible
+kpt_shape: [22, 3]
+
+# Left/right swap for horizontal-flip augmentation
+flip_idx: [1, 0, 2, 3, 4, 8, 9, 10, 5, 6, 7, 14, 15, 16, 11, 12, 13, 18, 17, 19, 20, 21]
+
+kpt_names:
+  0:
+    - l_eye          # 0
+    - r_eye          # 1
+    - nose           # 2
+    - neck           # 3  (poll)
+    - tail_base      # 4
+    - l_shoulder     # 5
+    - l_carpus       # 6  (front "knee")
+    - l_front_hoof   # 7
+    - r_shoulder     # 8
+    - r_carpus       # 9
+    - r_front_hoof   # 10
+    - l_stifle       # 11
+    - l_hock         # 12
+    - l_hind_hoof    # 13
+    - r_stifle       # 14
+    - r_hock         # 15
+    - r_hind_hoof    # 16
+    - l_ear          # 17
+    - r_ear          # 18
+    - withers        # 19
+    - croup          # 20
+    - tail_tip       # 21
+
+# Skeleton links (0-based indices) — used by our own visualiser/generator,
+# kept as a comment because it is not an Ultralytics field:
+# [2,0] [2,1] [0,1] [0,17] [1,18] [17,3] [18,3] [2,3]
+# [3,19] [19,20] [20,4] [4,21]
+# [19,5] [5,6] [6,7]   [19,8] [8,9] [9,10]
+# [20,11] [11,12] [12,13]   [20,14] [14,15] [15,16]

@@ -1,0 +1,1 @@
+{"box": [211, 88, 318, 232], "kpts": {"neck": [234, 52, 2], "withers": [246, 78, 2], "croup": [284, 102, 2], "tail_base": [296, 126, 2], "tail_tip": [299, 222, 2], "l_carpus": [247, 150, 2], "l_front_hoof": [252, 166, 2], "l_hock": [278, 184, 2], "r_hock": [306, 184, 1], "l_hind_hoof": [290, 228, 2], "r_hind_hoof": [306, 226, 2]}, "propagated_from": 28, "shift": [-4.0, 0.5]}
