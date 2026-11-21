@@ -313,7 +313,7 @@ def make_horse_procedural(name, kind, loc, yaw, scale=1.0, coat="bay", rug=None,
     return name, K
 
 # ---------------------------------------------------------------- rigged horse (assets/horse-rigged.blend, Rigify rig)
-HORSE_BLEND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "horse-rigged.blend")
+HORSE_BLEND = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "horse-rigged.blend")
 HAIR_MODE = os.environ.get("NOCTA_HAIR", "curves")        # "curves": strands from fur.py; "particles": the asset's particle hair (old)
 BODY_FUR = os.environ.get("NOCTA_FUR", "0") == "1"         # 200k-strand body fur: invisible at 640x480, slow to build
 

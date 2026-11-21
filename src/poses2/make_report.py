@@ -12,7 +12,7 @@ def limits_md():
     return "\n".join(L)
 
 
-def main(out="poses2/out", n=3000):
+def main(out="docs/poses2_reports", n=3000):
     os.makedirs(out, exist_ok=True)
     open(f"{out}/joint_limits.md", "w").write(limits_md() + "\n")
     fr = []
@@ -35,4 +35,4 @@ def main(out="poses2/out", n=3000):
 
 
 if __name__ == "__main__":
-    main(*(sys.argv[1:2] or ["poses2/out"]), *( [int(sys.argv[2])] if len(sys.argv) > 2 else []))
+    main(*(sys.argv[1:2] or ["docs/poses2_reports"]), *( [int(sys.argv[2])] if len(sys.argv) > 2 else []))

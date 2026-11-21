@@ -5,7 +5,7 @@ python calib.py fisheye    only one lens ("fisheye" or "wide")"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nocta_synth as ns, variety as vr, numpy as np, bpy, random
 from PIL import Image
-HERE = os.path.dirname(os.path.abspath(__file__)); TOL = 0.5
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TOL = 0.5
 
 def run(lens, aspect, mount, fov=None, seed=0):
     rng = random.Random(seed); ns.set_resolution(*vr.ASPECTS[aspect])

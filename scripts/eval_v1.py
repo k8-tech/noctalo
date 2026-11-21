@@ -107,6 +107,6 @@ for s in seqs[:3]:
 rb = "datasets/noctalo22"; rimgs = sorted(glob.glob(f"{rb}/images/val/*.jpg")); rlabs = [f"{rb}/labels/val/{os.path.basename(i)[:-4]}.txt" for i in rimgs]
 grp = [("wyze" if "wyze" in os.path.basename(i) else "night" if "night" in os.path.basename(i) else "day") for i in rimgs]
 ry = open(f"{rb}/../../noctalo22-pose.yaml").read().replace("path: datasets/noctalo22", f"path: {os.path.abspath(rb)}") if False else None
-R["real"] = dict(ultralytics=ultra_val(os.path.abspath("datasets/noctalo22_real.yaml"), "real_val") if os.path.exists("datasets/noctalo22_real.yaml") else None, custom=score(rimgs, rlabs, grp))
+R["real"] = dict(ultralytics=ultra_val(os.path.abspath("configs/noctalo22_real.yaml"), "real_val") if os.path.exists("configs/noctalo22_real.yaml") else None, custom=score(rimgs, rlabs, grp))
 # worst real frames
 json.dump(R, open(f"{OUT}/eval.json", "w"), indent=1, ensure_ascii=False); print(json.dumps(R, indent=1, ensure_ascii=False)[:6000])

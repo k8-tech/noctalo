@@ -6,7 +6,7 @@ parameters and two draws of the camera: sun angle / lamp power / IR strength, se
 Writes <out_prefix>_sheet.jpg (the sheet), <out_prefix>_frames/<preset>_a.jpg, _b.jpg (frames at full size) and <out_prefix>_meta.json
 (light description and camera readout of every frame: gain, shutter, white balance gains, noise level). --shares only changes the share
 table printed on the sheet (the presets themselves do not depend on it)."""
-import sys, os, random, json, time, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sys, os, random, json, time, math; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src"))
 import numpy as np
 import nocta_synth as ns, variety as vr, stalls as sl, coats, lighting as lt, bpy
 from mathutils import Vector

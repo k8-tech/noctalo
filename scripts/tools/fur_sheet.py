@@ -1,7 +1,7 @@
 """Contact sheets of the fur (task 4).
    python fur_sheet.py states <out.jpg> [--views flank,front_legs] [--look bay]   one horse in every coat state (rows) and views (columns)
    python fur_sheet.py closeups <out.jpg> <dir>                                   the 6 close-ups of <dir> (closeup_*.png) with captions"""
-import sys, os, random, time, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sys, os, random, time, json; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src"))
 from PIL import Image, ImageDraw, ImageFont
 import task4_render as tr, fur
 

@@ -18,7 +18,7 @@ import bpy
 from mathutils import Vector, Matrix, kdtree
 import variety as vr
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # project root (assets/ lives there, code in src/)
 MAP_DIR = os.path.join(HERE, "assets", "fur_maps")
 MAP_SIZE = int(os.environ.get("NOCTA_FUR_MAP", "2048"))
 MAPS_VERSION = 3

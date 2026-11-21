@@ -1,0 +1,31 @@
+{
+ "attempts": 4648,
+ "rejected": 1648,
+ "reasons": {
+  "ik_unreachable": 68,
+  "body_in_floor": 727,
+  "hoof_in_floor": 638,
+  "self_intersect": 1150,
+  "hoof_in_air": 161,
+  "com_outside": 6,
+  "limits": 50
+ },
+ "rejected_by_group": {
+  "trans": 192,
+  "lie": 947,
+  "stand": 390,
+  "eat": 119
+ },
+ "accepted_by_group": {
+  "eat": 450,
+  "stand": 1350,
+  "trans": 450,
+  "lie": 750
+ },
+ "quota": {
+  "stand": 1350,
+  "eat": 450,
+  "lie": 750,
+  "trans": 450
+ }
+}

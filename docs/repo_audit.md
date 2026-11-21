@@ -76,4 +76,4 @@ src/ (nocta_synth, gen, variety, stalls, lighting, coats, fur, crops, poses2, ca
 
 ## Статус
 
-Подтверждения нет, поэтому ничего не удалено и не перенесено. Этапы 2-5 выполняются на текущей структуре (новые папки datasets/noctalo22_v1 и runs/pose_v1 добавлены рядом, старое не тронуто). После вашего ответа уборка делается отдельным шагом.
+Уборка выполнена 2026-11-21 после подтверждения пользователя: код в src/ и scripts/, configs/, docs/, real/ (бывший real_val), runs/s512_run1 (бывший models/s512_run1), datasets/archive/ (out/pilot, out/val_syn300). Удалено: proto3, proto4, clips1, real_samples, _backup_*, разовые скрипты (run_pilot, pilot_stats, task4_render, stalltest, horsetest, mattest), остальное содержимое out/ кроме исходников датасета v1 (out/v1, out/v1_seq, out/v1_plans; их в таблице не было, оставлены). Проверено: calib.py (допуск 0,5 px), генерация 5 кадров, check_labels, клип.

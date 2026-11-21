@@ -1,4 +1,4 @@
-"""python -m poses2.export_rig poses2/out/dataset_3000.json poses2/out/rig_poses_3000.json
+"""python -m poses2.export_rig docs/poses2_reports/dataset_3000.json docs/poses2_reports/rig_poses_3000.json
 Переводит принятые кадры сэмплера в позы Blender-рига (формат nocta_synth.pose_dict: контрол -> [rx,ry,rz], _roll, _belly).
 Применять: ns.pose_horse_rig(name, {k: tuple(v) if isinstance(v, list) else v for k, v in rec["rig_pose"].items()}, loc, yaw)"""
 import sys, json

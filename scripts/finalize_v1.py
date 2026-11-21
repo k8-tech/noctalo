@@ -118,7 +118,7 @@ for sid, *_ in seqinfo[:3]:
     ns_ = sorted(os.listdir(f"{DST}/test_sequences/{sid}/images"))[::3][:7]
     sheet([n[:-4] for n in ns_], lambda n: f"{SEQ}/overlay", 7, 240, f"{DST}/sheets/{sid}_strip.jpg")
 # ------------------------------------------------------------------ data.yaml, README
-names = re.search(r"kpt_names:.*", open("noctalo22-pose.yaml").read(), re.S).group(0)
+names = re.search(r"kpt_names:.*", open("configs/noctalo22-pose.yaml").read(), re.S).group(0)
 names = names.split("# Skeleton")[0].rstrip()
 open(f"{DST}/data.yaml", "w").write(f"""# NOCTALO-22 dataset v1 (synthetic). Ultralytics YOLO pose.
 path: {os.path.abspath(DST)}

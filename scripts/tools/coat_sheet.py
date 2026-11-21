@@ -5,7 +5,7 @@ what: coats  -> <prefix>_coats.jpg   one horse of every coat and every pattern, 
       all    -> all three.
 """
 import sys, os, random, math
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src"))
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import nocta_synth as ns, variety as vr, coats, bpy
