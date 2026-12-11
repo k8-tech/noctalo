@@ -106,6 +106,23 @@ add("get_up_2", "trans", {"pitch": 16, **both(fr, sh_p=62, el=-6, ca=0, fe=20), 
 add("get_up_3", "trans", {"pitch": 6, **both(fr, sh_p=24, el=-2, ca=0, fe=6), **both(hd, hip_p=14, st=26, ho=30, hf=6), "n1_p": 4, "n2_p": 4},
     contacts=ST("FL", "FR", "HL", "HR"), static=False, com_tol=0.15, label="встаёт, фаза 3")
 
+# ═════════════ НЕСТАБИЛЬНОСТЬ / ДИСКОМФОРТ (класс unstable, Martin-Cirera 2024) ═════════════
+# Group "unstable" is not in sampler.DIST, so the unplanned sampler never draws these; make_plan 0.9 asks for them by name (behaviour quotas).
+# A single still of weight shifting looks much like resting: the per-frame behaviour label says what the pose was built as.
+add("point_front", "unstable", {**fr("L", sh_p=20, el=-2, ca=0, fe=-8), **both(hd, hip_p=6), "pitch": 1.0, "n1_p": -8},
+    contacts={**ST("FR", "HL", "HR"), "FL": ("hoof", "touch")}, label="выставляет переднюю ногу вперёд (pointing)")
+add("rocked_back", "unstable", {**both(fr, sh_p=18, el=-4, ca=0, fe=-10), **both(hd, hip_p=14, st=10, ho=12), "pitch": 2.5, "n1_p": -12, "n2_p": -4},
+    label="передние ноги вперёд, вес назад на задние")
+add("shift_hind", "unstable", {**hd("L", hip_p=14, st=22, ho=26, hf=30, hip_a=-3), **hd("R", hip_a=-5), **fr("R", sh_p=8), "roll": -3.0, "n1_p": -12},
+    contacts={**ST("FL", "FR", "HR"), "HL": ("hoof", "touch")}, label="переносит вес между задними ногами")
+add("step_in_place", "unstable", {**fr("R", sh_p=10, el=24, ca=34, fe=14), **hd("L", hip_p=4), "n1_p": -6},
+    contacts=ST("FL", "HL", "HR"), air_ok=("FR",), static=False, com_tol=0.10, label="переступает на месте")
+add("camped_under", "unstable", {**both(hd, hip_p=11, st=6, ho=8), **both(fr, sh_p=-2), "pitch": -1.0, "n1_p": -18, "n2_p": -6},
+    label="задние ноги подведены под корпус")
+add("look_flank_shift", "unstable", {"n1_y": 46, "n2_y": 44, "h_y": 28, "n1_p": -20, "n2_p": -6, "h_p": 8, "roll": -2,
+                                     **hd("R", hip_p=14, st=20, ho=24, hf=30, hip_a=-3)},
+    contacts={**ST("FL", "FR", "HL"), "HR": ("hoof", "touch")}, label="смотрит на бок и переносит вес")
+
 # ═════════════ ПО РЕАЛЬНЫМ КАДРАМ (только режим --natural) ═════════════
 # Не входят в ORDER, поэтому обычная выборка поз и доли датасета не меняются; берутся только по имени (base=...).
 def real(name, group, dofs, label):

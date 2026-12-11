@@ -6,7 +6,7 @@ import math
 import numpy as np
 import bpy
 from mathutils import Vector
-import nocta_synth as ns, stalls as sl, bedding
+import nocta_synth as ns, stalls as sl, bedding, variety as vr
 from variety import Mat, nd, noise, smooth, mixc, math_, simple, cyl
 
 REF_ID = 26
@@ -224,6 +224,10 @@ class RefStall(sl.Stall):
         elif mount == "back": p = (U(-0.6, 0.6) * hx, hy + U(-0.1, 0.05), U(3.2, 4.2)); tg = (0.0, -0.3, 0.4)
         elif mount == "corner": p = (side * (hx - 0.1), hy - 0.1, U(3.1, 4.1)); tg = (-side * 0.3, -0.3, 0.4)
         else: p = (side * (hx - 0.1), -hy + 0.12, U(3.2, 4.2)); tg = (-side * 0.2, 0.3, 0.4)
+        if spec.get("profile") == "cctv":                         # same mounts as the real reference camera, CCTV lens, aim and roll jittered
+            tg = (tg[0] + U(-0.4, 0.4) * hx, tg[1] + U(-0.4, 0.4) * hy, U(0.0, 0.6)); roll = rng.gauss(0, 2.0)
+            spec.update(mount=mount, height=round(p[2], 2), aim=[round(x, 2) for x in tg], roll=round(roll, 2))
+            return vr.lens_camera(sc, p, tg, spec, roll_deg=roll)
         spec.update(mount=mount, lens="wide", fov=round(U(72, 86), 1))
         return ns.make_camera(sc, p, tg, model="rectilinear", fov_deg=spec["fov"])
 

@@ -9,6 +9,7 @@ import nocta_synth as ns
 # ---------------------------------------------------------------- 1. cameras
 MOUNTS = ("center", "corner", "wall")
 LENSES = ("fisheye", "wide")             # equisolid fisheye / ordinary rectilinear wide angle
+CCTV_LENS = dict(fov=(90.0, 125.0), barrel=(0.35, 0.85))   # lens "cctv" (2.8-4 mm CCTV lens): horizontal FOV, barrel parameter a of nocta_synth.cctv_lens
 ASPECTS = {"4:3": (640, 480), "16:9": (640, 360)}
 
 def camera_pose(rng, size, mount):
@@ -41,14 +42,21 @@ def camera_spec(rng, mount=None, lens=None, aspect=None):
     mount = mount or rng.choice(MOUNTS); lens = lens or os.environ.get("NOCTA_LENS") or rng.choice(("fisheye", "fisheye", "wide", "wide")); aspect = aspect or rng.choice(("4:3", "16:9"))
     spec = dict(mount=mount, lens=lens, aspect=aspect)
     if lens == "wide": spec["fov"] = round(rng.uniform(90, 120), 1)
+    elif lens == "cctv": spec["fov"] = round(rng.uniform(*CCTV_LENS["fov"]), 1); spec["barrel"] = round(rng.uniform(*CCTV_LENS["barrel"]), 3)
     else: spec["f"] = round(rng.uniform(2.0, 3.0), 3)
     return spec
 
+def lens_camera(sc, p, t, spec, roll_deg=0.0):
+    """Camera of the spec's lens (fisheye / wide / cctv) at p looking at t."""
+    if spec["lens"] == "wide": return ns.make_camera(sc, p, t, model="rectilinear", fov_deg=spec["fov"], roll_deg=roll_deg)
+    if spec["lens"] == "cctv":
+        spec["tv_distortion_pct"] = ns.cctv_lens(spec["fov"], spec["barrel"], ns.W / ns.H)["tv_distortion_pct"]
+        return ns.make_camera(sc, p, t, model="cctv", fov_deg=spec["fov"], barrel=spec["barrel"], roll_deg=roll_deg)
+    return ns.make_camera(sc, p, t, lens_mm=spec["f"], model="equisolid", roll_deg=roll_deg)
+
 def build_camera(sc, rng, size, spec):
     p, t, _ = camera_pose(rng, size, spec["mount"])
-    if spec["lens"] == "wide": cam = ns.make_camera(sc, p, t, model="rectilinear", fov_deg=spec["fov"])
-    else: cam = ns.make_camera(sc, p, t, lens_mm=spec["f"], model="equisolid")
-    return cam
+    return lens_camera(sc, p, t, spec)
 
 # ---------------------------------------------------------------- 2. procedural materials (walls and floors)
 # Everything is built from Blender shader nodes (noise, Voronoi, wave, brick textures); no image files, so no licences.

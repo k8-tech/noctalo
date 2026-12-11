@@ -99,20 +99,46 @@ def sphere(name, r, loc, m):
     o = link(bpy.data.objects.new(name, me)); o.location = loc; o.data.materials.append(m); return o
 
 # ---------------------------------------------------------------- camera: lens models and frame size
-LENS_MODELS = ("equisolid", "rectilinear")   # equisolid fisheye r = 2 f sin(theta/2); rectilinear (ordinary wide angle) r = f tan(theta)
+LENS_MODELS = ("equisolid", "rectilinear", "cctv")   # equisolid fisheye r = 2 f sin(theta/2); rectilinear (ordinary wide angle) r = f tan(theta);
+# cctv: wide CCTV lens with barrel distortion, r = f [(1 - a) tan(theta) + a theta] (a = 0 rectilinear, a = 1 equidistant fisheye), rendered by
+# Cycles' FISHEYE_LENS_POLYNOMIAL camera with theta(r) fitted as a 4th order polynomial; project() inverts that same polynomial, so labels and render agree.
+
+def cctv_lens(fov_deg, a, aspect_wh, sensor_mm=5.37):
+    """Polynomial lens of a CCTV camera: horizontal field of view fov_deg, barrel parameter a in [0, 1], frame aspect W/H.
+    Returns dict(f, a, coeffs=[c1..c4] with theta = c1 r + c2 r^2 + c3 r^3 + c4 r^4 (r in mm on the sensor), theta_max, tv_distortion_pct)."""
+    import numpy as np
+    sw = sensor_mm; sh = sw / aspect_wh; g = lambda t: (1 - a) * np.tan(t) + a * t
+    f = sw / 2 / float(g(math.radians(fov_deg) / 2)); rc = math.hypot(sw / 2, sh / 2)
+    th = np.linspace(0, 1.5, 30000); tc = float(np.interp(rc, f * g(th), th))
+    tmax = min(tc * 1.08, 1.53); ts = np.linspace(0, tmax, 500); rs = f * g(ts)
+    A = np.stack([rs, rs ** 2, rs ** 3, rs ** 4], 1); c = np.linalg.lstsq(A, ts, rcond=None)[0]
+    d = np.polyval([4 * c[3], 3 * c[2], 2 * c[1], c[0]], rs)
+    if d.min() <= 0: raise ValueError(f"cctv lens polynomial not monotonic (fov {fov_deg}, a {a})")
+    tv = 100 * (1 - f * g(tc) / (f * math.tan(tc)))            # how much shorter the corner radius is than for a rectilinear lens of the same f
+    return dict(f=float(f), a=float(a), coeffs=[float(x) for x in c], theta_max=float(tmax), r_max=float(f * g(tmax)), tv_distortion_pct=round(tv, 1))
 
 def set_resolution(w, h):
     """Frame size in pixels. reset() reads it, so call it before reset(); project(), zone_polygon() and the labels follow."""
     global W, H
     W, H = int(w), int(h)
 
-def make_camera(sc, pos, target, lens_mm=2.2, sensor_mm=5.37, model="equisolid", fov_deg=None):
+def make_camera(sc, pos, target, lens_mm=2.2, sensor_mm=5.37, model="equisolid", fov_deg=None, barrel=0.4, roll_deg=0.0):
     """model "equisolid": fisheye, lens_mm is the focal length (200 degree circle). model "rectilinear": ordinary perspective lens;
-    give fov_deg (horizontal field of view, 90-120 for a wide angle) and the focal length follows from the sensor width."""
+    give fov_deg (horizontal field of view, 90-120 for a wide angle) and the focal length follows from the sensor width.
+    model "cctv": wide lens with barrel distortion (see cctv_lens): fov_deg = horizontal field of view, barrel = a. roll_deg turns the camera
+    about its view axis (a slightly crooked mount)."""
     if model not in LENS_MODELS: raise ValueError(model)
     cd = bpy.data.cameras.new("cam"); cam = link(bpy.data.objects.new("cam", cd)); sc.camera = cam
     cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = sensor_mm
-    if model == "equisolid":
+    if model == "cctv":
+        L = cctv_lens(fov_deg, barrel, W / H, sensor_mm); cd.type = 'PANO'
+        tgt = cd if hasattr(cd, "panorama_type") else cd.cycles
+        tgt.panorama_type = 'FISHEYE_LENS_POLYNOMIAL'; tgt.fisheye_fov = 2 * L["theta_max"]
+        tgt.fisheye_polynomial_k0 = 0.0                              # Cycles: theta = -(k0 + k1 r + ... + k4 r^4)
+        for k, c in enumerate(L["coeffs"]): setattr(tgt, f"fisheye_polynomial_k{k + 1}", -c)
+        cd.clip_start = 0.02; cd.clip_end = 100
+        cam["cctv"] = dict(f=L["f"], a=L["a"], coeffs=L["coeffs"], theta_max=L["theta_max"], r_max=L["r_max"])
+    elif model == "equisolid":
         cd.type = 'PANO'
         tgt = cd if hasattr(cd, "panorama_type") else cd.cycles
         tgt.panorama_type = 'FISHEYE_EQUISOLID'; tgt.fisheye_lens = lens_mm; tgt.fisheye_fov = math.radians(200)
@@ -122,9 +148,25 @@ def make_camera(sc, pos, target, lens_mm=2.2, sensor_mm=5.37, model="equisolid",
         cd.lens = lens_mm; cd.clip_start = 0.02; cd.clip_end = 100
     cam["lens_model"] = model
     cam.location = pos
-    cam.rotation_euler = (Vector(target) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
+    q = (Vector(target) - Vector(pos)).to_track_quat('-Z', 'Y')
+    if roll_deg:
+        from mathutils import Quaternion
+        q = q @ Quaternion((0, 0, 1), math.radians(roll_deg))
+    cam.rotation_euler = q.to_euler()
     bpy.context.view_layer.update()
     return cam
+
+def _cctv_r(cc, theta):
+    """Sensor radius (mm) at which the cctv polynomial gives `theta` (Newton from the analytic lens), None beyond the lens's field."""
+    if theta > cc["theta_max"]: return None
+    c1, c2, c3, c4 = cc["coeffs"]; a, f = cc["a"], cc["f"]
+    r = min(f * ((1 - a) * math.tan(min(theta, 1.5)) + a * theta), cc["r_max"])
+    for _ in range(30):
+        e = c1 * r + c2 * r * r + c3 * r ** 3 + c4 * r ** 4 - theta; d = c1 + 2 * c2 * r + 3 * c3 * r * r + 4 * c4 * r ** 3
+        if d <= 0: break
+        r -= e / d
+        if abs(e) < 1e-10: break
+    return r
 
 def project(cam, p):
     """World point -> (px, py) pixel by the same lens formula as the render of that camera. None if the point cannot be imaged
@@ -136,6 +178,10 @@ def project(cam, p):
         return ((0.5 + (q.x / -q.z) * f / sw) * W, (0.5 - (q.y / -q.z) * f / sh) * H)
     tgt = cd if hasattr(cd, "panorama_type") else cd.cycles
     theta = math.atan2(math.hypot(q.x, q.y), -q.z); phi = math.atan2(q.y, q.x)
+    if cam.get("lens_model") == "cctv":
+        r = _cctv_r(cam["cctv"], theta)
+        if r is None: return None
+        return ((0.5 + r * math.cos(phi) / sw) * W, (0.5 - r * math.sin(phi) / sh) * H)
     if theta > tgt.fisheye_fov / 2: return None
     r = 2 * tgt.fisheye_lens * math.sin(theta / 2)
     return ((0.5 + r * math.cos(phi) / sw) * W, (0.5 - r * math.sin(phi) / sh) * H)

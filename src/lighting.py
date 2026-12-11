@@ -33,6 +33,11 @@ WEIGHTS = {  # share of the preset inside its category (normalised per category)
     "night_ir_weak": .20, "night_ir_medium": .25, "night_ir_strong": .15, "night_duty_lamp": .20, "night_flashlight": .08, "edge_very_dark": .12,
 }
 
+# CCTV profile (0.9): the real stall cameras are in IR night mode about half of the time (research/00_SUMMARY.md: ~50 % of real frames are night),
+# so IR presets make 42 % of the frames (night .50 x IR weight .84); the remaining night is duty lamp / torch / very dark.
+CCTV_SHARES = {"day": 0.27, "twilight": 0.07, "artificial": 0.16, "night": 0.50}
+CCTV_WEIGHTS = {**WEIGHTS, "night_ir_weak": .26, "night_ir_medium": .36, "night_ir_strong": .22, "night_duty_lamp": .08, "night_flashlight": .03, "edge_very_dark": .05}
+
 def parse_shares(s):
     """'day=.4,twilight=.1,artificial=.2,night=.3' -> dict (normalised to 1). Missing categories keep their default."""
     d = dict(SHARES)
@@ -40,16 +45,16 @@ def parse_shares(s):
         k, v = kv.split("="); assert k.strip() in SHARES, f"unknown category {k!r}; known: {', '.join(SHARES)}"; d[k.strip()] = float(v)
     t = sum(d.values()); return {k: v / t for k, v in d.items()}
 
-def preset_probs(shares=None):
+def preset_probs(shares=None, weights=None):
     """name -> probability of that preset in the dataset (category share x weight inside the category)."""
-    sh = shares or SHARES; out = {}
+    sh = shares or SHARES; wt = weights or WEIGHTS; out = {}
     for c in sh:
-        names = [n for n, p in PRESETS.items() if p["cat"] == c]; tw = sum(WEIGHTS[n] for n in names) or 1.0
-        for n in names: out[n] = sh[c] * WEIGHTS[n] / tw
+        names = [n for n, p in PRESETS.items() if p["cat"] == c]; tw = sum(wt[n] for n in names) or 1.0
+        for n in names: out[n] = sh[c] * wt[n] / tw
     t = sum(out.values()); return {n: v / t for n, v in out.items()}
 
-def pick(rng, shares=None):
-    pr = preset_probs(shares); return rng.choices(list(pr), weights=list(pr.values()))[0]
+def pick(rng, shares=None, weights=None):
+    pr = preset_probs(shares, weights); return rng.choices(list(pr), weights=list(pr.values()))[0]
 
 # ---------------------------------------------------------------- colour
 def kelvin(K, tint=(1.0, 1.0, 1.0)):

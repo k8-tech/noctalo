@@ -269,7 +269,30 @@ class Stall:
         return lo[:-1] + up[:-1]
 
     # ---- camera by the rules of spec section 7 (above the centre / in a corner / on a side wall; height, tilt), limited by this ceiling
+    def cctv_pose(self, rng, spec):
+        """CCTV profile (camera fixed to the building, not aimed at the horse): in a corner or above a wall (front / side / back), 2.5-3.5 m high
+        (under the ceiling), looking down into the stall at a floor point drawn around the stall centre; slight roll. The horse is placed
+        independently, so it can be small, at the far wall or at the edge of the frame. Fills spec (mount, wall, height, aim, roll)."""
+        U = rng.uniform; cx, cy, hx, hy = self.cx, self.cy, self.hx, self.hy; zmax = self.H - self.cam_clear
+        z = min(U(*spec.get("height_range", (2.5, 3.5))), zmax); mount = spec.get("cctv_mount") or rng.choices(["corner", "wall"], [0.45, 0.55])[0]
+        e = U(0.05, 0.25)                                         # inset from the wall line (outside the wall the camera could see the back of a solid wall)
+        if mount == "corner":
+            vx, vy = rng.choice(self.corners); sx_, sy_ = (1 if vx > cx else -1), (1 if vy > cy else -1); p = (vx - sx_ * e, vy - sy_ * e, z); wall = "corner"
+        else:
+            wall = spec.get("cctv_wall") or rng.choices(["front", "side", "back"], [0.4, 0.35, 0.25])[0]; t = U(-0.7, 0.7)
+            if wall == "front": p = (cx + t * hx, cy - hy + e, z)
+            elif wall == "back": p = (cx + t * hx, cy + hy - e, z)
+            else: sd = rng.choice((-1, 1)); p = (cx + sd * (hx - e), cy + t * hy, z)
+        # aim: a floor point around the stall centre, pushed towards (u < 0) or away from (u > 0) the camera; never the horse.
+        # Real reference (real/images day_stable1): camera above the near wall, near wall at the bottom edge, far wall in the upper third.
+        u = U(-0.15, 0.45); ox, oy = U(-0.3, 0.3) * hx, U(-0.3, 0.3) * hy
+        tg = (cx + ox + (cx - p[0]) * u, cy + oy + (cy - p[1]) * u, U(0.0, 0.6)); roll = rng.gauss(0, 2.0)
+        spec.update(mount=mount if mount == "corner" else "wall", cctv_wall=wall, height=round(z, 2), aim=[round(x, 2) for x in tg], roll=round(roll, 2), aim_u=round(u, 2))
+        return p, tg, roll
+
     def camera(self, sc, rng, spec):
+        if spec.get("profile") == "cctv":
+            p, tg, roll = self.cctv_pose(rng, spec); return vr.lens_camera(sc, p, tg, spec, roll_deg=roll)
         if spec["mount"] not in self.mounts: spec["mount"] = rng.choice(self.mounts)
         zmax = self.H - self.cam_clear; cx, cy, hx, hy = self.cx, self.cy, self.hx, self.hy; mount = spec["mount"]
         if mount == "center":

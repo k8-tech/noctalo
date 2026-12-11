@@ -6,6 +6,76 @@
 
 Изменения в 0.3: новая модель лошади, зона денника по полу и стенам, точки в закрашенной области получают v=1, проверка бокса против попиксельной маски. В 0.2: соседняя лошадь, человек, ведро и кормушка, попона, эффекты камеры, наложения.
 
+## Version 0.9: CCTV camera profile, behaviour quotas, held-out validation, provenance (2026-12-12)
+
+Driven by research/00_SUMMARY.md sections 5 and 8 (synthetic geometry and degradation did not match the real stall CCTV). Default behaviour without
+the new flags is unchanged, except the random streams (see "Seeds"), so the same seed gives different frames than 0.8: always record the commit
+(now automatic, env_<seed>.json).
+
+**Run (training data):**
+```bash
+.venv/bin/python src/make_plan.py out/v09_plans 1000 9 --profile cctv --chunk 100
+NOCTA_KEEP_LIN=0 .venv/bin/python src/gen.py out/v09/chunk_01 100 901 --features all,stalls --stall-share 1 --pose-source mix --lighting 1 --cctv 1 --plan out/v09_plans/plan_01.json
+.venv/bin/python scripts/tools/geom_stats.py out/v09/chunk_01 --fig out/v09_geom.png      # box size / position vs real labels
+.venv/bin/python scripts/tools/degrade_stats.py out/v09/chunk_01 --real real/images/val     # E5 image statistics vs real
+```
+`--cctv 1` switches the whole profile on for unplanned runs; a `--profile cctv` plan carries `profile: cctv` per entry, so `--cctv` is optional there.
+`--dry 1` builds scene, horse and labels without rendering (~6 s/frame instead of ~40): use it to check geometry before a long render.
+
+**CCTV camera (`--cctv 1` / plan `profile: cctv`).**
+- New lens model `cctv` (`nocta_synth.cctv_lens`, `make_camera(model="cctv")`): r = f[(1-a) tan(theta) + a theta], horizontal FOV 90-125 deg,
+  barrel a 0.35-0.85 (corner "TV distortion" ~10-45 %), rendered by Cycles `FISHEYE_LENS_POLYNOMIAL` with theta(r) fitted as a 4th-order polynomial;
+  `project()` inverts the same polynomial, so labels match the render: `calib.py` all lenses max 0.39 px (cctv 0.35 px, 432 points).
+  calib.py also no longer counts two blobs closer than its centroid window (that was a test artefact, not a lens error).
+- Camera pose `Stall.cctv_pose`: corner (45 %) or above a wall (front 40 / side 35 / back 25 %), 0.05-0.25 m inside the wall line, height 2.5-3.5 m
+  (under the ceiling), aimed at a floor point around the stall centre (never at the horse), roll N(0, 2 deg). The horse is placed independently,
+  so it can be small, at the far wall or cut by the frame edge. refstall (stall 26) keeps its real mounts with the cctv lens.
+- Fisheye circle only in 8 % of the frames (plan `lens: fisheye`), aspect 16:9 75 % / 4:3 25 %. `make_camera(roll_deg=...)` for all lenses.
+- Light: `lighting.CCTV_SHARES` / `CCTV_WEIGHTS`: night 50 % of which IR presets 84 % -> IR night ~42 % of frames (real data ~50 % night).
+- Camera output: new `cctv_degrade.py` replaces `lighting.finish()` for the profile, calibrated on the E5 table (real colour CCTV is sharper,
+  noisier, more saturated and less blocky than v1; real IR is smooth and blockier): stronger saturation and little ISP smoothing in develop() for
+  colour, strong denoise for IR; fine sensor-like noise after the ISP, in-camera unsharp-mask sharpening, ONE compression pass (JPEG q 70-93 colour,
+  55-85 IR; optional H.264 via ffmpeg), OSD date/time + camera name in 4 layouts; stored at q 95 so storing adds no second blocking.
+  `cctv_degrade.augment(img, rng)` is the same stage as an online augmentation for a training dataloader (numpy/cv2/PIL only).
+  `NOCTA_KEEP_LIN=1` keeps the linear render + camera parameters; `degrade_stats.py --redevelop` re-develops them with the current ranges.
+
+**Poses and behaviour.**
+- `behaviour.py`: classes feeding / resting / lying / moving / unstable / other, mapping of every base pose and clip (our reading of Martin-Cirera 2024).
+  Every still and every clip / series frame now carries `behaviour` (and `lying_sub` sternal/lateral for stills) in the meta file.
+- 6 new base poses, group `unstable` (not drawn by the unplanned sampler): point_front, rocked_back, shift_hind, step_in_place, camped_under,
+  look_flank_shift. Sampler reject rate (self-intersection) 24-33 % like the existing poses (stand_rest_hind 30 %), camped_under 64 % (the sampler retries).
+- `make_plan --profile cctv`: quotas feeding 25 / resting 22 / lying 20 (lateral 30 % of lying) / moving 10 / unstable 15 / other 8 %;
+  25 % of the frames are snapshots of a clip of the same class (`--clip-share`). Rolling only via the roll clip.
+- Fixed `gen.py:63`: with `--plan` every entry had a base pose, so clips were never used (v1: all 1000 frames `src=poses2`). Plans can now name `clip`.
+
+**Held-out synthetic validation.** `--profile cctv` plans have `split`: train 85 %, val_iid 5 % (training distribution), val_ood 10 %.
+Stall templates 4, 9, 13, 18, 23, light presets day_aisle_door, art_mixed_day_lamp, twilight_dusk_blue and coats brown, grey_flea, roan_red occur
+only in val_ood (each val_ood frame has 1-3 of these factors, half of them all three; asserted in make_plan). The split is in every meta entry.
+Coats are flattened (equal share) in training, patterns 60 % none / 8 % each.
+
+**Seeds.** All random streams come from `RNG(stream, k)` = random.Random("noctalo:<seed>:<stream>:<k>") (sha512 string seeding). 0.8 used
+seed*1000+tries, seed*31+i, ... which overlap between neighbouring seeds (seed 1 try 1001 = seed 2 try 1; gen.py:418).
+
+**Provenance.** `provenance.py`: every gen.py run writes `env_<seed>.json` (git sha, branch, dirty flag + diff hash, untracked count, argv,
+Python / bpy / numpy / opencv / pillow / ultralytics / torch versions, Blender and Cycles devices) and `env_<seed>.diff` if the tree is dirty.
+
+**Trial batch (2026-12-12, Mac M4, out/v09_trial, 64 frames, plan out/v09_plans seed 9, 12.5-13.3 s per frame incl. ~3 rejected tries).**
+Clips are now used (14 of 64 stills are clip snapshots), IR night 45 %, every behaviour class present.
+| set | box area p10 / p50 / p90 | centre y p50 | touches edge |
+|---|---|---|---|
+| real, all 76 | 0.050 / 0.118 / 0.221 | 0.46 | 0 % |
+| real day / night | 0.051 / 0.170 (medians) | 0.33 / 0.61 | 0 % |
+| v1 synthetic val (E5) | 0.058 / - / 0.389 (mean 0.186) | 0.56 | 27 % |
+| v0.9 dry run, 64 | 0.071 / 0.106 / 0.203 | 0.47 | 14 % |
+| v0.9 rendered, 64 | 0.06-0.08 / 0.16-0.19 / 0.31 | 0.48 | 19-25 % |
+Image statistics after re-develop with the final ranges (medians): colour sat 76-81 / Laplacian 7.2-8.0k / noise 11-13 / blockiness 1.01
+(real day 71 / 8.5k / 12.8 / 1.05); IR Laplacian 0.8-1.0k / noise 1.4-1.5 / blockiness 1.25-1.28 (real night 1.35k / 1.35 / 1.30).
+Open: synthetic horses are still ~1.5x larger than the real median and the small-horse tail is short (real day p50 0.051); IR slightly softer than real.
+The sheets in out/v09_trial/review/*_overlay.jpg were rendered with the first ranges (saturation too high, ~90); redeveloped_final_params.jpg shows the final ones.
+
+**Tools.** `scripts/pack_v09.py` (pack chunks by split, data.yaml, provenance/), `scripts/tools/geom_stats.py` (box area / centre / edge contact vs real labels, by split, lens, day/night), `scripts/tools/degrade_stats.py`
+(E5 statistics vs real, with re-develop).
+
 ## Версия 0.8: шерсть (задача 4)
 
 Всё в `fur.py`; `coats.py` и `nocta_synth.py` вызывают его. Тело лошади — **шейдер и карты, без частиц**; пряди (кривые Curves, ленты) только для гривы, хвоста, чёлки и щёток над копытом.

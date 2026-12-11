@@ -19,9 +19,17 @@ import sys, os, math, random, json, time; sys.path.insert(0, os.path.dirname(os.
 import nocta_synth as ns, bpy, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 argv = sys.argv[1:]; opt = {}
-for key in ("--clip", "--fps", "--features", "--stall-share", "--stall-preset", "--light", "--crop-share", "--pose-source", "--lighting", "--plan", "--series", "--clean", "--natural"):
+for key in ("--clip", "--fps", "--features", "--stall-share", "--stall-preset", "--light", "--crop-share", "--pose-source", "--lighting", "--plan", "--series", "--clean", "--natural",
+            "--cctv", "--dry"):
     if key in argv: j = argv.index(key); opt[key] = argv[j + 1]; del argv[j:j + 2]
 out, n, seed = argv[0], int(argv[1]), int(argv[2])
+def RNG(stream, *k):
+    """Independent random stream per (seed, stream, k...): seeded from a string (sha512 in Python's random), so seed 1 try 1001 is no longer
+    seed 2 try 1 (0.8 used seed * 1000 + tries and seed * 31 + i, which overlap between neighbouring seeds)."""
+    return random.Random(f"noctalo:{seed}:{stream}:" + ":".join(str(x) for x in k))
+CCTV = opt.get("--cctv") == "1"                                 # CCTV camera profile (0.9): building-fixed camera, barrel lens, IR-heavy light shares, calibrated degradation
+DRY = opt.get("--dry") == "1"                                   # geometry dry run: scene, horse and labels (vertex box), no render and no images
+import provenance; provenance.write_env(out, seed, sys.argv)
 MODEL = argv[3] if len(argv) > 3 else ns.HORSE_MODEL      # horse model: "rig" (default) or "procedural"
 CLIP = opt.get("--clip"); FPS = float(opt.get("--fps", 10))
 ALL_FEATURES = ("cams", "tex", "interior", "horses", "light")
@@ -31,7 +39,7 @@ for f_ in opt.get("--features", "all").split(","):
     if f_ == "all": FEATURES |= set(ALL_FEATURES)
     elif f_ and f_ != "none": FEATURES.add(f_)
 import variety as vr
-import posecheck
+import posecheck, behaviour
 if opt.get("--natural") == "1": os.environ["NOCTA_NATURAL"] = "1"
 if opt.get("--natural") == "1": vr.ASPECTS = {"4:3": (1440, 1080), "16:9": (1920, 1080)}     # natural mode: full HD, like the real camera
 assert FEATURES <= set(ALL_FEATURES) | set(EXTRA_FEATURES), FEATURES
@@ -57,10 +65,12 @@ NAT_POSES = dict(stand_straight=9, stand_rest_hind=8, stand_head_left=6, stand_h
 LCTX = {}                                                       # lighting context of the frame: camera model P for develop(), ctx for clear_lights
 FOCUS = [None]; PERSON = [None]
 if LIGHTING: import lighting as lt
-def pick_pose(prng, base=None):
-    """Pose of the frame: half from the poses2 sampler (stand / eat / lie / transition groups, checked for balance and self-intersection),
-    half a random moment of one of the 14 action clips. Returns dict(src, label, lying, apply(horse, loc, yaw) -> K, info) or None."""
-    if base or prng.random() < 0.5:
+def pick_pose(prng, base=None, clip=None):
+    """Pose of the frame: a poses2 base pose (stand / eat / lie / trans / unstable groups, checked for balance and self-intersection) or a moment
+    of one of the 14 action clips. A plan names one of them (base=... or clip=...); without a plan half and half. (0.8 bug: with --plan every
+    entry had a base, so clips were never used; make_plan 0.9 gives a share of the entries a clip instead.)
+    Returns dict(src, label, lying, apply(horse, loc, yaw) -> K, info) or None."""
+    if base or (not clip and prng.random() < 0.5):
         for _ in range(60):
             f_, mm, bad, rec = p2s.sample_one(prng, yaw=0.0, base=base, **(dict(p_interp=0.0, scale=0.5) if NATURAL else {}))
             if not bad: break
@@ -71,7 +81,7 @@ def pick_pose(prng, base=None):
             rp["spine_fk.006"] = (36, 0, 0); rp["neck"] = (prng.uniform(86, 92), 0, rp["neck"][2]); rp["head"] = (prng.uniform(24, 34), rp["head"][1], rp["head"][2])
         return dict(src="poses2", label=rec["base"] + (f"~{rec['other']}" if rec["other"] else ""), lying=rec["group"] in ("lie", "trans"),
                     apply=lambda h, loc, yaw: ns.pose_horse_rig(h, rp, loc, yaw), info=dict(base=rec["base"], other=rec["other"], t=rec["t"], mirrored=rec["mirrored"], group=rec["group"]))
-    clip = prng.choice(list(ns.CLIPS)); dur, _fn, posture, actions = ns.CLIPS[clip]; t = prng.uniform(0, dur)
+    clip = clip or prng.choice(list(ns.CLIPS)); dur, _fn, posture, actions = ns.CLIPS[clip]; t = prng.uniform(0, dur)
     def ap(h, loc, yaw):
         P, ovl = ns.clip_pose(h, clip, t); return ns.pose_horse_rig(h, P, loc, yaw, overlay=ovl, prev=ns.clip_pose(h, clip, max(0.0, t - 0.1)))
     return dict(src="clip", label=f"clip:{clip}", lying=posture != "standing", apply=ap, info=dict(clip=clip, t=round(t, 2), posture=posture, actions=actions))
@@ -144,11 +154,16 @@ CAMSPEC = {}                                                    # camera descrip
 def build_scene_preset(rng, idx):
     """Scene from one of the 25 stall presets (stalls.py): footprint, walls, door, ceiling, floor, building, camera by the section 7 rules, light."""
     pid = PL["stall"] if "stall" in PL else idx % sl.N_PRESETS + 1 if STALL_PRESET == "all" else int(STALL_PRESET) if STALL_PRESET else rng.randint(1, sl.N_PRESETS)
-    CAMSPEC.update(vr.camera_spec(rng, **{k: PL[k] for k in ("mount", "lens", "aspect") if k in PL})); ns.set_resolution(*vr.ASPECTS[CAMSPEC["aspect"]])
+    cctv = CCTV or PL.get("profile") == "cctv"
+    if cctv:                                                    # CCTV profile: lens "cctv" (barrel) unless the plan asks for the fisheye; mount decided by Stall.cctv_pose
+        CAMSPEC.update(vr.camera_spec(rng, "corner", PL.get("lens") or "cctv", PL.get("aspect") or rng.choices(["16:9", "4:3"], [0.75, 0.25])[0]), profile="cctv")
+        CAMSPEC.update({k: PL[k] for k in ("cctv_mount", "cctv_wall", "height_range", "fov", "barrel") if k in PL})
+    else: CAMSPEC.update(vr.camera_spec(rng, **{k: PL[k] for k in ("mount", "lens", "aspect") if k in PL}))
+    ns.set_resolution(*vr.ASPECTS[CAMSPEC["aspect"]])
     if NATURAL and pid != 26: CAMSPEC.update(lens="wide", fov=round(PL.get("fov") or rng.uniform(62, 70), 1))      # ordinary lens: no wide-angle stretching of the horse
     sc = ns.reset(); sc_ref[0] = sc
     if LIGHTING:
-        lname = PL.get("light") or opt.get("--light") or lt.pick(rng); pr_ = lt.PRESETS[lname]
+        lname = PL.get("light") or opt.get("--light") or (lt.pick(rng, lt.CCTV_SHARES, lt.CCTV_WEIGHTS) if cctv else lt.pick(rng)); pr_ = lt.PRESETS[lname]
         SCENE["light"] = dict(mode=pr_["mode"], preset=lname, category=pr_["cat"]); night = bool(pr_["ir"])
     else:
         SCENE["light"] = dict(mode=opt.get("--light") or vr.light_mode(rng)); night = SCENE["light"]["mode"] == "night_ir"     # --light forces a mode (for contact sheets)
@@ -215,6 +230,9 @@ def add_distractors(rng, size, fl, avoid=()):
         if LIGHTING:
             d = lt.setup(sc_ref[0], rng, cam_ref[0], STALL[0], SCENE["light"]["preset"], FOCUS[0], person=PERSON[0]); LCTX["ctx"] = d.pop("_ctx"); LCTX["P"] = d.pop("cam")
             if NATURAL: LCTX["P"].update(awb_k=0.35, ae_target=0.45, ae_bias=0.0, ae_jitter=0.03, contrast=0.22, sat=1.05)      # neutral, not bluish, no burnt-out white coat
+            LCTX.pop("cctv", None)
+            if CAMSPEC.get("profile") == "cctv":                  # CCTV output stage (cctv_degrade): more saturated colour, little ISP smoothing in colour mode
+                import cctv_degrade as cd_; LCTX["cctv"] = cd_.camera(LCTX["P"], LCTX["P"]["seed"] + 17)
             SCENE["light"].update({k: v for k, v in d.items() if k not in ("preset", "category", "mode")}); SCENE["light"]["cam"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in LCTX["P"].items() if k != "bloom"}
         else: SCENE["light"].update(vr.setup_light(sc_ref[0], rng, cam_ref[0], size, STALL[0].room, SCENE["light"]["mode"]))
         return
@@ -239,7 +257,11 @@ def render_checks(sc, horse, K, lab, mk, name, fl, ae=True, vis=None, salt=0):
     elif "light" in FEATURES:                                    # auto exposure like the camera (once per clip: ae=False keeps the value)
         fl["exposure"] = round(vr.auto_exposure(sc, mk, f"{out}/_ae.png", lo=-3.5 if STALL[0] is not None else -1.5), 2) if ae else round(sc.view_settings.exposure, 2)
     t_r = time.time()
-    if LIGHTING: lin = lt.render_linear(sc, f"{out}/_lin.exr")
+    if LIGHTING:
+        lin = lt.render_linear(sc, f"{out}/_lin.exr")
+        if os.environ.get("NOCTA_KEEP_LIN") == "1":              # keep the scene-linear render and the camera parameters: re-develop offline (scripts/tools/degrade_stats.py)
+            os.makedirs(f"{out}/lin", exist_ok=True); np.save(f"{out}/lin/{name}_{salt}.npy", lin.astype(np.float16))
+            json.dump(dict(P=LCTX["P"], cctv=LCTX.get("cctv")), open(f"{out}/lin/{name}_{salt}.json", "w"), default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
     else: ns.render(sc, png)
     fl["render_s"] = round(time.time() - t_r, 2)       # time of the main render only
     hairy = ns.INFO[horse].get("model") == "rig"               # mane and tail are hair strands: the box is taken from pixels (spec, section 4)
@@ -265,6 +287,12 @@ def truth_json(name, lab, mk, crop):
         pts.append(dict(name=n, x=None if t is None else round(t[0], 2), y=None if t is None else round(t[1], 2), v=v, in_frame=bool(inf),
                         in_zone=bool(inf and mk[min(int(t[1]), ns.H - 1), min(int(t[0]), ns.W - 1)] > 0), reason=lab["reasons"].get(n) or "visible"))
     json.dump(dict(image=name, size=[ns.W, ns.H], pose=CUR_POSE or None, box=[round(b, 2) for b in lab["box"]], crop=crop, points=pts), open(f"{out}/truth/{name}.json", "w"), indent=1)
+
+def finish_frame(raw, fl, salt=0, seed_add=0):
+    """Camera output stage after develop(): cctv_degrade for the CCTV profile (calibrated by E5), else lighting.finish (0.8)."""
+    if "cctv" in LCTX and os.environ.get("NOCTA_CLEAN") != "1":
+        import cctv_degrade as cd_; im, info = cd_.apply(raw, LCTX["cctv"], salt=salt); fl["cctv_out"] = dict(info, noise=round(LCTX["cctv"]["noise"], 2), sharpen=LCTX["cctv"]["sharpen"]); return im
+    return lt.finish(raw, random.Random(LCTX["P"]["seed"] + seed_add))
 
 def write_frame(name, im, mask, mk, lab, q, title, fl, crop=None):
     """Save raw frame, mask, zone-masked frame, label, overlay and truth json. Returns the meta fields of the frame."""
@@ -315,7 +343,7 @@ if "--series" in opt:                                            # -------------
     for sp in [x for x in srs.SERIES if x["id"] in ids]:
         fpl = srs.frame_plan(sp); nf = len(fpl); ok_series = False
         for tries in range(1, 80):
-            rng = random.Random(seed * 1000 + sp["id"] * 100 + tries); crng = random.Random(seed * 7919 + sp["id"] * 100 + tries)
+            rng = RNG("series", sp["id"], tries); crng = RNG("series_crop", sp["id"], tries)
             PL.clear(); PL.update({k: sp[k] for k in ("stall", "light", "coat", "mount", "lens", "aspect")}); PERSON[0] = None
             sc, cam, night, size = build_scene(rng, 0); s2 = size / 2; fl = {}
             look = vr.horse_look(rng, coat=sp["coat"], **({"pattern": "none"} if sp["coat"] in __import__("coats").NO_PATTERN else {})); SCENE["horse"] = look
@@ -344,13 +372,13 @@ if "--series" in opt:                                            # -------------
                 K = Kat(f); lab = ns.label_horse(sc, cam, horse, K, mask=mk)
                 if not ns.valid(lab): ok = False; break
             if not ok: continue
-            sid = f"seq_{sp['id']:02d}"; q = rng.randint(70, 85); frames = []; fx_seed = rng.randint(0, 10**9)
+            sid = f"seq_{sp['id']:02d}"; q = rng.randint(70, 85) if "cctv" not in LCTX else 95; frames = []; fx_seed = rng.randint(0, 10**9)
             for f in range(nf):
                 clip, fr = fpl[f]; dur, _fn, posture, actions = ns.CLIPS[clip]; K = Kat(f); lab = ns.label_horse(sc, cam, horse, K, mask=mk); name = f"{sid}_f{f:03d}"; ffl = dict(fl)
                 raw = render_checks(sc, horse, K, lab, mk, name, ffl, ae=False, vis=CHECK_VIS, salt=f)
-                im = lt.finish(raw, random.Random(LCTX["P"]["seed"]))
+                im = finish_frame(raw, ffl, salt=f)
                 m = write_frame(name, im, mask, mk, lab, q, f"{sid} {clip} t={f / srs.FPS:.1f}s", ffl)
-                meta.append(dict(image=name, series=sid, frame=f, t=round(f / srs.FPS, 3), clip=clip, clip_phase=round(fr, 3), pose=clip, posture=posture, actions=actions,
+                meta.append(dict(image=name, series=sid, frame=f, t=round(f / srs.FPS, 3), clip=clip, clip_phase=round(fr, 3), pose=clip, behaviour=behaviour.of_clip(clip), posture=posture, actions=actions,
                                  night=night, model=MODEL, camera=dict(CAMSPEC), scene=dict(SCENE), size=[ns.W, ns.H], **stall_fields(), crop=edge, plan=dict(PL), **m, **ffl)); frames.append(name)
             json.dump(dict(series=sid, what=sp["what"], fps=srs.FPS, frames=frames, segments=sp["segments"], edge=edge, tries=tries), open(f"{out}/clips/{sid}.json", "w"), indent=1)
             print("SERIES", sid, nf, "frames, tries", tries, flush=True); ok_series = True; break
@@ -363,7 +391,7 @@ elif CLIP:                                                         # -----------
         if c not in ns.CLIPS: sys.exit(f"unknown clip {c!r}; known: {', '.join(ns.CLIPS)}")
     nframes = 0
     while i < n and tries < n * 40:
-        tries += 1; rng = random.Random(seed * 1000 + 500000 + tries); clip = names[i % len(names)]
+        tries += 1; rng = RNG("clip", tries); clip = names[i % len(names)]
         dur, _fn, posture, actions = ns.CLIPS[clip]; nf = int(round(dur * FPS)) + 1
         sc, cam, night, size = build_scene(rng, i); s2 = size / 2; fl = {}
         lying = posture != "standing"; lim = max(0.1, s2 - (0.9 if lying else 0.7) - 0.3); limx, limy = STALL[0].limits(0.9 if lying else 0.7) if STALL[0] is not None else (lim, lim)
@@ -383,15 +411,15 @@ elif CLIP:                                                         # -----------
             P, ovl = ns.clip_pose(horse, clip, f / FPS); K = ns.pose_horse_rig(horse, P, loc, yaw, overlay=ovl, prev=ns.clip_pose(horse, clip, max(0.0, f / FPS - 0.1)))
             if not ns.valid(ns.label_horse(sc, cam, horse, K, mask=mk)): ok = False; break
         if not ok: continue
-        cid = f"clip_{seed:02d}_{i:03d}_{clip}"; fx_seed = rng.randint(0, 10**9); q = rng.randint(55, 85); frames = []
+        cid = f"clip_{seed:02d}_{i:03d}_{clip}"; fx_seed = rng.randint(0, 10**9); q = rng.randint(55, 85) if "cctv" not in LCTX else 95; frames = []
         for f in range(nf):                                      # pass 3: render and write
             P, ovl = ns.clip_pose(horse, clip, f / FPS); K = ns.pose_horse_rig(horse, P, loc, yaw, overlay=ovl, prev=ns.clip_pose(horse, clip, max(0.0, f / FPS - 0.1)))
             lab = ns.label_horse(sc, cam, horse, K, mask=mk); name = f"{cid}_f{f:03d}"; ffl = dict(fl)
             raw = render_checks(sc, horse, K, lab, mk, name, ffl, ae=(f == 0))
-            if LIGHTING: im = lt.finish(raw, random.Random(LCTX["P"]["seed"]))
+            if LIGHTING: im = finish_frame(raw, ffl, salt=f)
             else: im, f2 = camera_effects(raw, night, random.Random(fx_seed), salt=f, ev=ffl.get("exposure", 0.0)); ffl.update(f2)
             m = write_frame(name, im, mask, mk, lab, q, f"{clip} t={f / FPS:.2f}s  {'night' if night else 'day'}", ffl)
-            meta.append(dict(image=name, clip=cid, frame=f, t=round(f / FPS, 3), pose=clip, posture=posture, actions=actions,
+            meta.append(dict(image=name, clip=cid, frame=f, t=round(f / FPS, 3), pose=clip, behaviour=behaviour.of_clip(clip), posture=posture, actions=actions,
                              night=night, model=MODEL, camera=dict(CAMSPEC), scene=dict(SCENE), size=[ns.W, ns.H], **stall_fields(), frame_s=frame_time(), **m, **ffl)); frames.append(name)
         json.dump(dict(clip=cid, name=clip, posture=posture, actions=actions, fps=FPS, duration_s=round((nf - 1) / FPS, 3),
                        frames=frames, night=night, rug=fl["rug"], doc=(ns.CLIPS[clip][1].__doc__ or "").strip()),
@@ -405,17 +433,17 @@ else:                                                            # -------------
         if st is not None: st[key] += 1
     ti = 0; last_i = -1; CROP_PATIENCE = 60; BASE_PATIENCE = 250     # a frame that cannot be built (e.g. a neighbour-horse crop in a small stall with a lying horse): drop the crop, then the planned pose
     while i < n and tries < n * (40 if CROPS or NATURAL else 15):
-        tries += 1; rng = random.Random(seed * 1000 + tries)
+        tries += 1; rng = RNG("still", tries)
         if i != last_i: ti = 0; last_i = i
         ti += 1
         ck = cr.kind_of_frame(i, CROP_SHARE) if CROPS else None; dropped = None
         if ck and ti > CROP_PATIENCE: dropped = ck; ck = None
         st = STATS[ck] if ck else None; stinc(st, "tries")
-        crng = random.Random(seed * 7919 + tries)                # own random stream: the crop code never changes the other frames
+        crng = RNG("crop", tries)                                # own random stream: the crop code never changes the other frames
         PL.clear(); PL.update(PLAN[i] if PLAN else {}); PERSON[0] = None
         if ti > BASE_PATIENCE: PL.pop("base", None)
         if NATURAL:
-            nrng = random.Random(seed * 31 + i)
+            nrng = RNG("natural", i)
             PL.setdefault("mount", nrng.choice(["corner", "corner", "wall"])); PL.setdefault("lens", "wide"); PL.setdefault("aspect", "16:9")
             PL.setdefault("stall", 26); PL.setdefault("view", nrng.choice([20, 50, 70, 90, 90, 110, 140, 160]))
             PL.setdefault("light", nrng.choice(["day_overcast", "day_overcast", "day_aisle_door"] if PL["stall"] == 20 else ["day_overcast"])); PL.setdefault("coat", nrng.choices(list(NAT_COATS), weights=list(NAT_COATS.values()))[0]); PL.setdefault("base", nrng.choices(list(NAT_POSES), weights=list(NAT_POSES.values()))[0])
@@ -423,7 +451,7 @@ else:                                                            # -------------
         if dropped: fl["crop_dropped"] = dropped
         CUR_POSE.clear(); pk = None
         if POSE_MIX:
-            pk = pick_pose(random.Random(seed * 104729 + tries), base=PL.get("base"))
+            pk = pick_pose(RNG("pose", tries), base=PL.get("base"), clip=PL.get("clip"))
             if pk is None: stinc(st, "setup"); continue
             kind = pk["label"]; m = 0.9 if pk["lying"] else 0.7; CUR_POSE.update(src=pk["src"], label=kind, **pk["info"])
         else: kind = KINDS[(i + seed) % len(KINDS)]; m = 0.9 if kind.startswith("lat") else 0.7
@@ -432,6 +460,7 @@ else:                                                            # -------------
         if PL.get("coat"):
             import coats as _c; force["coat"] = PL["coat"]
             if PL["coat"] in _c.NO_PATTERN: force["pattern"] = "none"
+            elif PL.get("pattern"): force["pattern"] = PL["pattern"]      # 0.9 plans flatten the pattern shares
         if NATURAL: force.update(pattern=PL.get("pattern") or "none", state="clean", face=PL.get("face") or rng.choice(["none", "none", "star", "star", "strip", "star_strip", "blaze"]))
         if NATURAL:                                               # mostly dark legs: none, or one or two low markings
             import coats as _c; legs_ = {k: "none" for k in _c.LEGS}
@@ -502,19 +531,25 @@ else:                                                            # -------------
             inside = all(t is not None and 4 <= t[0] < ns.W - 4 and 4 <= t[1] < ns.H - 4 for t in lab["true_xy"].values())
             if not inside or max(y2 - y1, x2 - x1) < 0.42 * ns.H or sum(1 for k in lab["kp"] if k[2] == 2) < 10: continue
         if ck and sum(r == cr.REASON_OF[ck] for r in lab["reasons"].values()) < 2: st["not_achieved"] += 1; continue      # the intended cause hides no point
-        name = f"syn_{seed:02d}_{i:04d}"
+        name = f"syn_{seed:02d}_{i:04d}"; beh, lsub = behaviour.of_pose(CUR_POSE)
+        if DRY:                                                  # geometry only: label from vertices and hair samples, no render
+            truth_json(name, lab, mk, None); open(f"{out}/labels/train/{name}.txt", "w").write(ns.yolo_line(lab) + "\n")
+            meta.append(dict(image=name, pose=kind, behaviour=beh, lying_sub=lsub, split=PL.get("split", "train"), night=night, camera=dict(CAMSPEC), scene=dict(SCENE),
+                             size=[ns.W, ns.H], **stall_fields(), frame_s=frame_time(), plan=dict(PL) or None, pose_info=dict(CUR_POSE) or None, dry=True,
+                             visible=sum(1 for k in lab["kp"] if k[2] == 2), occluded=sum(1 for k in lab["kp"] if k[2] == 1)))
+            i += 1; continue
         if os.environ.get("CROP_BLEND") == "1" and ck: bpy.ops.wm.save_as_mainfile(filepath=f"{out}/{name}.blend", copy=True)
         raw = render_checks(sc, horse, K, lab, mk, name, fl, vis=(VIS_ALL or bool(ck)) if CHECK_VIS else False)
         if ck and not ns.valid(lab): st["after_pixel_box"] += 1; continue        # the pixel box (spec section 4) is smaller than the vertex box: the threshold again
-        if LIGHTING: im = lt.finish(raw, random.Random(LCTX["P"]["seed"] + 1))
+        if LIGHTING: im = finish_frame(raw, fl, seed_add=1)
         else: im, f2 = camera_effects(raw, night, rng, ev=fl.get("exposure", 0.0)); fl.update(f2)
-        q = rng.randint(55, 85)
+        q = rng.randint(55, 85) if "cctv" not in LCTX else 95            # CCTV: the camera's own compression is in finish_frame; storing adds almost nothing
         crop = dict(kind=ck, reason=cr.REASON_OF[ck], **cinfo) if ck else None
         m = write_frame(name, im, mask, mk, lab, q, f"{kind}  {'night' if night else 'day'}" + (f"  CROP {ck}" if ck else ""), fl, crop=crop)
         hid = {}
         for r_ in lab["reasons"].values():
             if r_: hid[r_] = hid.get(r_, 0) + 1
-        meta.append(dict(image=name, pose=kind, night=night, model=MODEL, camera=dict(CAMSPEC), scene=dict(SCENE), size=[ns.W, ns.H], **stall_fields(), frame_s=frame_time(),
+        meta.append(dict(image=name, pose=kind, behaviour=beh, lying_sub=lsub, split=PL.get("split", "train"), night=night, model=MODEL, camera=dict(CAMSPEC), scene=dict(SCENE), size=[ns.W, ns.H], **stall_fields(), frame_s=frame_time(),
                          crop=crop, plan=dict(PL) or None, pose_info=dict(CUR_POSE) or None, not_visible_reasons=hid, **m, **fl))
         if st is not None: st["accepted"] += 1
         i += 1
