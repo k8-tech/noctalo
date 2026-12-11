@@ -1,0 +1,27 @@
+{
+ "clf_synval_half_vs_half (should be ~0.5)": 0.39,
+ "FD32_synval_vs_synseq": 3.07,
+ "FD32_real_day_vs_night_raw": 6.01,
+ "FD32_real_day_vs_wyze_raw": 4.51,
+ "FD32_synval_vs_real_raw": 3.94,
+ "FD32_synseq_vs_real_raw": 4.91,
+ "FD32_syn_all_vs_real_raw_day": 4.97,
+ "FD32_syn_all_vs_real_raw_night": 5.78,
+ "FD32_syn_all_vs_real_raw_wyze": 4.89,
+ "pose_v1_top_score_on_empty_frames": {
+  "day_stable1_036.jpg": 0.019,
+  "day_stable1_037.jpg": 0.023,
+  "day_stable1_038.jpg": 0.025,
+  "day_stable1_039.jpg": 0.057,
+  "day_stable1_040.jpg": 0.054,
+  "day_stable1_041.jpg": 0.037,
+  "day_stable1_042.jpg": 0.051,
+  "day_stable1_043.jpg": 0.051,
+  "day_stable1_044.jpg": 0.051
+ },
+ "pose_v1_score_of_true_horse_median_by_group": {
+  "day": 0.091,
+  "night": 0.33,
+  "wyze": 0.094
+ }
+}

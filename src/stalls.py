@@ -6,7 +6,7 @@ downloaded files. The old scene builder (square stall, variety.populate) is unto
 Footprint: rectangle, rectangle with a cut (chamfered) corner, with a niche (feeder alcove) or with a skewed side wall; every edge is a wall of its
 own kind (solid, wooden lower part + grille, welded mesh, tarpaulin, rails, nothing), the door edge has an opening with a door leaf.
 Coordinates: stall centre at the origin, the aisle side (door) at -y, polygon counter-clockwise (inward normal = left of the direction)."""
-import math, random
+import os, math, random
 import numpy as np
 import bpy, bmesh
 from mathutils import Vector
@@ -302,7 +302,7 @@ class Stall:
             p, n, ang = self.edge_pt(i, a, off); return p, n, math.atan2(-n[0], n[1])
         if rng.random() < 0.55 and (sl := slot(0.5)):
             p, n, yaw = at(*sl, 0.08); vr.make_waterer((p[0], p[1], rng.uniform(.65, .95)), yaw, rng); d["waterer"] = True
-        if rng.random() < 0.55 and (sl := slot(0.6)):
+        if rng.random() < 0.55 and os.environ.get("NOCTA_NATURAL") != "1" and (sl := slot(0.6)):
             p, n, yaw = at(*sl, 0.22); vr.make_net_hay((p[0], p[1], rng.uniform(1.2, 1.7)), rng, n); d["hay_net"] = True
         if rng.random() < 0.35 and (sl := slot(1.2)) and self.edges[sl[0]]["solid"]:
             p, n, yaw = at(*sl, 0.0); vr.make_blanket((p[0], p[1], rng.uniform(1.0, 1.3)), yaw, rng); d["wall_rug"] = True
@@ -315,7 +315,7 @@ class Stall:
         for kind in ("pail", "tub"):
             if rng.random() < (0.5 if kind == "pail" else 0.35) and (p := self.spot(rng, avoid, 0.4, 0.4)):
                 vr.make_bucket(kind, (p[0], p[1], 0.14 if kind == "pail" else 0.09), rng); d["buckets"] = d.get("buckets", []) + [kind]
-        if rng.random() < 0.5 and (p := self.spot(rng, avoid, 0.5, 0.6)): vr.make_hay_pile(p, rng); d["hay_pile"] = True
+        if rng.random() < 0.5 and os.environ.get("NOCTA_NATURAL") != "1" and (p := self.spot(rng, avoid, 0.5, 0.6)): vr.make_hay_pile(p, rng); d["hay_pile"] = True
         mn = self.P0.get("manure"); nm = rng.randint(*mn) if mn else rng.choice([0, 0, 1, 2, 3])
         for _ in range(nm):
             if (p := self.spot(rng, avoid, 0.3, 0.45)): vr.make_manure(p, rng); d["manure"] = d.get("manure", 0) + 1
@@ -347,10 +347,13 @@ def make_polygon(P, hx, hy, rng):
 
 def build(sc, rng, pid, dirty_override=None):
     """Build preset `pid` into the scene `sc` (call after ns.reset()). Returns the Stall; gen.py then makes the camera, adds horses and distractors."""
+    if pid == 26:                                              # the box modelled on the real camera frames (natural mode)
+        import refstall; return refstall.build(sc, rng)
     P0 = PRESETS[pid]; P = {k: rv(v, rng) for k, v in P0.items() if k not in ("name", "group")}
     st = Stall(); st.P = P; st.P0 = P0; st.pid = pid; st.name = P0["name"]; st.group = P0["group"]
     sx, sy, H = P["sx"], P["sy"], P["H"]; hx, hy = sx / 2, sy / 2; st.hx, st.hy, st.cx, st.cy, st.H = hx, hy, 0.0, 0.0, H
     dirty = P.get("dirty", rng.uniform(0.15, 1.0)); dirty = round(dirty if not isinstance(dirty, tuple) else rng.uniform(*dirty), 2)
+    if os.environ.get("NOCTA_NATURAL") == "1": dirty = min(dirty, 0.25)
     shell = P.get("shell", "barn"); nb = P.get("nb", ""); outdoor_floor = P.get("outdoor", "concrete")
     E, core, niche = make_polygon(P, hx, hy, rng); st.niche = niche
     st.core_edges = []                                                                   # inward normals of the core polygon (convex)
@@ -458,7 +461,13 @@ def build(sc, rng, pid, dirty_override=None):
     else: st.room = dict(height=H, ceiling=P["ceil"] is not None, window={})
     # ---- floor of the stall (bedding), the ground, the building around
     bed = P.get("thick_bed"); bed = bed if bed is not None else (0.0 if P["floor"] == "rubber_mats" else rng.uniform(0.0, 0.05))
-    fstyle = P["floor"]; fm = floor_mat(fstyle, rng, dirty); bmf = bmesh.new(); vs = [bmf.verts.new((x, y, 0)) for _, (x, y), _ in [(0, e["a"], 0) for e in st.edges]]
+    fstyle = P["floor"]; fdirt = dirty
+    natural = os.environ.get("NOCTA_NATURAL") == "1"
+    if natural:                                                 # relief bedding (bedding.py) over a plain floor
+        import bedding
+        kinds = list(bedding.KINDS); bkind = os.environ.get("NOCTA_BEDDING") or rng.choices(kinds, weights=[bedding.KINDS[k] for k in kinds])[0]
+        fstyle = "dirt"; bed = 0.0; bedding.build(rng, bkind, hx, hy); st.bedding = bkind
+    fm = floor_mat(fstyle, rng, fdirt); bmf = bmesh.new(); vs = [bmf.verts.new((x, y, 0)) for _, (x, y), _ in [(0, e["a"], 0) for e in st.edges]]
     bmf.faces.new(vs); fo = _obj("floor", bmf, fm, (0, 0, bed)); so = fo.modifiers.new("s", 'SOLIDIFY'); so.thickness = 0.1 + bed; so.offset = -1
     ground = floor_mat(outdoor_floor if outdoor_floor != "concrete" else "dirt", rng, 0.5) if outdoor_floor != "concrete" else None
     R = 40.0; ns.box("outdoors", (2 * R, 2 * R, 0.1), (0, 0, -0.11), ground or floor_mat("dirt", rng, 0.5))

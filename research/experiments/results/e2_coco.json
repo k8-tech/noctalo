@@ -1,0 +1,1225 @@
+{
+ "yolo11s_masked_640": {
+  "horse@0.25": {
+   "day": 0.829,
+   "ALL": 0.645,
+   "wyze": 0.0,
+   "night": 0.556
+  },
+  "horse@0.1": {
+   "day": 0.857,
+   "ALL": 0.658,
+   "wyze": 0.0,
+   "night": 0.556
+  },
+  "horse@0.05": {
+   "day": 0.857,
+   "ALL": 0.658,
+   "wyze": 0.0,
+   "night": 0.556
+  },
+  "animal@0.25": {
+   "day": 0.829,
+   "ALL": 0.868,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.886,
+   "ALL": 0.895,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.886,
+   "ALL": 0.908,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.914,
+   "ALL": 0.934,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 0.943,
+   "ALL": 0.947,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 0.943,
+   "ALL": 0.947,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 31,
+   "day:0": 4,
+   "wyze:18": 1,
+   "wyze:0": 2,
+   "wyze:28": 1,
+   "wyze:15": 1,
+   "night:17": 16,
+   "night:16": 11,
+   "night:19": 6,
+   "night:15": 3
+  },
+  "empty_frames_with_horse_box@0.25": 0
+ },
+ "yolo11s_raw_640": {
+  "horse@0.25": {
+   "day": 0.914,
+   "ALL": 0.632,
+   "wyze": 0.0,
+   "night": 0.444
+  },
+  "horse@0.1": {
+   "day": 0.914,
+   "ALL": 0.645,
+   "wyze": 0.0,
+   "night": 0.472
+  },
+  "horse@0.05": {
+   "day": 0.914,
+   "ALL": 0.645,
+   "wyze": 0.0,
+   "night": 0.472
+  },
+  "animal@0.25": {
+   "day": 1.0,
+   "ALL": 0.934,
+   "wyze": 0.2,
+   "night": 0.972
+  },
+  "animal@0.1": {
+   "day": 1.0,
+   "ALL": 0.947,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 1.0,
+   "ALL": 0.947,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 1.0,
+   "ALL": 0.921,
+   "wyze": 0.0,
+   "night": 0.972
+  },
+  "any@0.1": {
+   "day": 1.0,
+   "ALL": 0.934,
+   "wyze": 0.0,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 1.0,
+   "ALL": 0.934,
+   "wyze": 0.0,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 31,
+   "day:19": 4,
+   "wyze:18": 1,
+   "wyze:0": 2,
+   "wyze:28": 1,
+   "wyze:16": 1,
+   "night:17": 16,
+   "night:16": 3,
+   "night:19": 6,
+   "night:21": 5,
+   "night:15": 6
+  },
+  "empty_frames_with_horse_box@0.25": 8
+ },
+ "yolo11m_masked_640": {
+  "horse@0.25": {
+   "day": 0.771,
+   "ALL": 0.395,
+   "wyze": 0.0,
+   "night": 0.083
+  },
+  "horse@0.1": {
+   "day": 0.771,
+   "ALL": 0.408,
+   "wyze": 0.2,
+   "night": 0.083
+  },
+  "horse@0.05": {
+   "day": 0.771,
+   "ALL": 0.408,
+   "wyze": 0.2,
+   "night": 0.083
+  },
+  "animal@0.25": {
+   "day": 0.771,
+   "ALL": 0.829,
+   "wyze": 0.2,
+   "night": 0.972
+  },
+  "animal@0.1": {
+   "day": 0.771,
+   "ALL": 0.855,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.771,
+   "ALL": 0.855,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.971,
+   "ALL": 0.947,
+   "wyze": 0.6,
+   "night": 0.972
+  },
+  "any@0.1": {
+   "day": 1.0,
+   "ALL": 0.987,
+   "wyze": 0.8,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 1.0,
+   "ALL": 1.0,
+   "wyze": 1.0,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 25,
+   "day:0": 10,
+   "wyze:17": 1,
+   "wyze:0": 2,
+   "wyze:24": 1,
+   "wyze:16": 1,
+   "night:19": 15,
+   "night:17": 3,
+   "night:16": 17,
+   "night:20": 1
+  },
+  "empty_frames_with_horse_box@0.25": 0
+ },
+ "yolo11m_masked_960": {
+  "horse@0.25": {
+   "day": 0.371,
+   "ALL": 0.184,
+   "wyze": 0.0,
+   "night": 0.028
+  },
+  "horse@0.1": {
+   "day": 0.429,
+   "ALL": 0.211,
+   "wyze": 0.0,
+   "night": 0.028
+  },
+  "horse@0.05": {
+   "day": 0.429,
+   "ALL": 0.211,
+   "wyze": 0.0,
+   "night": 0.028
+  },
+  "animal@0.25": {
+   "day": 0.486,
+   "ALL": 0.724,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.543,
+   "ALL": 0.763,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.571,
+   "ALL": 0.776,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.857,
+   "ALL": 0.921,
+   "wyze": 0.8,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 0.971,
+   "ALL": 0.987,
+   "wyze": 1.0,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 0.971,
+   "ALL": 0.987,
+   "wyze": 1.0,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 14,
+   "day:0": 16,
+   "day:16": 1,
+   "day:21": 4,
+   "wyze:19": 1,
+   "wyze:0": 3,
+   "wyze:16": 1,
+   "night:19": 22,
+   "night:16": 14
+  },
+  "empty_frames_with_horse_box@0.25": 0
+ },
+ "yolo11m_raw_640": {
+  "horse@0.25": {
+   "day": 0.771,
+   "ALL": 0.421,
+   "wyze": 0.0,
+   "night": 0.139
+  },
+  "horse@0.1": {
+   "day": 0.771,
+   "ALL": 0.434,
+   "wyze": 0.0,
+   "night": 0.167
+  },
+  "horse@0.05": {
+   "day": 0.771,
+   "ALL": 0.434,
+   "wyze": 0.0,
+   "night": 0.167
+  },
+  "animal@0.25": {
+   "day": 0.686,
+   "ALL": 0.789,
+   "wyze": 0.2,
+   "night": 0.972
+  },
+  "animal@0.1": {
+   "day": 0.686,
+   "ALL": 0.803,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.686,
+   "ALL": 0.803,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.714,
+   "ALL": 0.803,
+   "wyze": 0.2,
+   "night": 0.972
+  },
+  "any@0.1": {
+   "day": 0.714,
+   "ALL": 0.816,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 0.714,
+   "ALL": 0.816,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 26,
+   "day:19": 8,
+   "day:0": 1,
+   "wyze:18": 1,
+   "wyze:0": 3,
+   "wyze:16": 1,
+   "night:16": 26,
+   "night:19": 7,
+   "night:17": 3
+  },
+  "empty_frames_with_horse_box@0.25": 8
+ },
+ "yolo11m_raw_960": {
+  "horse@0.25": {
+   "day": 0.543,
+   "ALL": 0.263,
+   "wyze": 0.0,
+   "night": 0.028
+  },
+  "horse@0.1": {
+   "day": 0.543,
+   "ALL": 0.263,
+   "wyze": 0.0,
+   "night": 0.028
+  },
+  "horse@0.05": {
+   "day": 0.543,
+   "ALL": 0.263,
+   "wyze": 0.0,
+   "night": 0.028
+  },
+  "animal@0.25": {
+   "day": 0.629,
+   "ALL": 0.763,
+   "wyze": 0.2,
+   "night": 0.972
+  },
+  "animal@0.1": {
+   "day": 0.629,
+   "ALL": 0.776,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.629,
+   "ALL": 0.776,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.629,
+   "ALL": 0.763,
+   "wyze": 0.2,
+   "night": 0.972
+  },
+  "any@0.1": {
+   "day": 0.629,
+   "ALL": 0.776,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 0.629,
+   "ALL": 0.776,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 22,
+   "day:16": 6,
+   "day:19": 3,
+   "day:0": 1,
+   "day:21": 3,
+   "wyze:19": 1,
+   "wyze:0": 3,
+   "wyze:16": 1,
+   "night:16": 24,
+   "night:19": 10,
+   "night:0": 1,
+   "night:17": 1
+  },
+  "empty_frames_with_horse_box@0.25": 8
+ },
+ "yolo11l_masked_640": {
+  "horse@0.25": {
+   "day": 0.829,
+   "ALL": 0.539,
+   "wyze": 0.0,
+   "night": 0.333
+  },
+  "horse@0.1": {
+   "day": 0.886,
+   "ALL": 0.566,
+   "wyze": 0.0,
+   "night": 0.333
+  },
+  "horse@0.05": {
+   "day": 0.886,
+   "ALL": 0.566,
+   "wyze": 0.0,
+   "night": 0.333
+  },
+  "animal@0.25": {
+   "day": 0.857,
+   "ALL": 0.895,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.914,
+   "ALL": 0.921,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.914,
+   "ALL": 0.921,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.943,
+   "ALL": 0.961,
+   "wyze": 0.8,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 1.0,
+   "ALL": 0.987,
+   "wyze": 0.8,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 1.0,
+   "ALL": 0.987,
+   "wyze": 0.8,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 28,
+   "day:0": 4,
+   "day:16": 1,
+   "day:20": 2,
+   "wyze:16": 2,
+   "wyze:0": 3,
+   "night:19": 13,
+   "night:16": 14,
+   "night:17": 9
+  },
+  "empty_frames_with_horse_box@0.25": 0
+ },
+ "yolo11l_raw_640": {
+  "horse@0.25": {
+   "day": 0.771,
+   "ALL": 0.566,
+   "wyze": 0.0,
+   "night": 0.444
+  },
+  "horse@0.1": {
+   "day": 0.771,
+   "ALL": 0.566,
+   "wyze": 0.0,
+   "night": 0.444
+  },
+  "horse@0.05": {
+   "day": 0.771,
+   "ALL": 0.566,
+   "wyze": 0.0,
+   "night": 0.444
+  },
+  "animal@0.25": {
+   "day": 0.886,
+   "ALL": 0.908,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.886,
+   "ALL": 0.908,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.886,
+   "ALL": 0.908,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.886,
+   "ALL": 0.908,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 0.886,
+   "ALL": 0.908,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 0.886,
+   "ALL": 0.908,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 28,
+   "day:19": 7,
+   "wyze:18": 1,
+   "wyze:0": 3,
+   "wyze:16": 1,
+   "night:19": 15,
+   "night:17": 14,
+   "night:16": 7
+  },
+  "empty_frames_with_horse_box@0.25": 8
+ },
+ "yolo11x_masked_640": {
+  "horse@0.25": {
+   "day": 0.629,
+   "ALL": 0.421,
+   "wyze": 0.0,
+   "night": 0.278
+  },
+  "horse@0.1": {
+   "day": 0.629,
+   "ALL": 0.421,
+   "wyze": 0.0,
+   "night": 0.278
+  },
+  "horse@0.05": {
+   "day": 0.629,
+   "ALL": 0.421,
+   "wyze": 0.0,
+   "night": 0.278
+  },
+  "animal@0.25": {
+   "day": 0.629,
+   "ALL": 0.789,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.629,
+   "ALL": 0.789,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.629,
+   "ALL": 0.789,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 1.0,
+   "ALL": 0.987,
+   "wyze": 0.8,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 1.0,
+   "ALL": 0.987,
+   "wyze": 0.8,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 1.0,
+   "ALL": 0.987,
+   "wyze": 0.8,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 20,
+   "day:0": 15,
+   "wyze:20": 1,
+   "wyze:0": 3,
+   "wyze:16": 1,
+   "night:16": 25,
+   "night:17": 10,
+   "night:15": 1
+  },
+  "empty_frames_with_horse_box@0.25": 0
+ },
+ "yolo11x_raw_640": {
+  "horse@0.25": {
+   "day": 0.714,
+   "ALL": 0.513,
+   "wyze": 0.0,
+   "night": 0.389
+  },
+  "horse@0.1": {
+   "day": 0.714,
+   "ALL": 0.526,
+   "wyze": 0.0,
+   "night": 0.417
+  },
+  "horse@0.05": {
+   "day": 0.714,
+   "ALL": 0.526,
+   "wyze": 0.0,
+   "night": 0.417
+  },
+  "animal@0.25": {
+   "day": 0.771,
+   "ALL": 0.855,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.771,
+   "ALL": 0.855,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.771,
+   "ALL": 0.855,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.771,
+   "ALL": 0.855,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 0.771,
+   "ALL": 0.855,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 0.771,
+   "ALL": 0.855,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 29,
+   "day:19": 5,
+   "day:20": 1,
+   "wyze:18": 1,
+   "wyze:0": 3,
+   "wyze:16": 1,
+   "night:16": 20,
+   "night:19": 5,
+   "night:17": 11
+  },
+  "empty_frames_with_horse_box@0.25": 8
+ },
+ "yolo26s_masked_640": {
+  "horse@0.25": {
+   "day": 0.371,
+   "ALL": 0.184,
+   "wyze": 0.0,
+   "night": 0.028
+  },
+  "horse@0.1": {
+   "day": 0.371,
+   "ALL": 0.184,
+   "wyze": 0.0,
+   "night": 0.028
+  },
+  "horse@0.05": {
+   "day": 0.371,
+   "ALL": 0.184,
+   "wyze": 0.0,
+   "night": 0.028
+  },
+  "animal@0.25": {
+   "day": 0.657,
+   "ALL": 0.789,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.657,
+   "ALL": 0.789,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.657,
+   "ALL": 0.789,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 1.0,
+   "ALL": 1.0,
+   "wyze": 1.0,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 1.0,
+   "ALL": 1.0,
+   "wyze": 1.0,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 1.0,
+   "ALL": 1.0,
+   "wyze": 1.0,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:19": 7,
+   "day:17": 13,
+   "day:0": 13,
+   "day:16": 2,
+   "wyze:0": 3,
+   "wyze:24": 1,
+   "wyze:15": 1,
+   "night:19": 23,
+   "night:16": 13
+  },
+  "empty_frames_with_horse_box@0.25": 0
+ },
+ "yolo26s_raw_640": {
+  "horse@0.25": {
+   "day": 0.914,
+   "ALL": 0.434,
+   "wyze": 0.0,
+   "night": 0.028
+  },
+  "horse@0.1": {
+   "day": 0.914,
+   "ALL": 0.447,
+   "wyze": 0.0,
+   "night": 0.056
+  },
+  "horse@0.05": {
+   "day": 0.914,
+   "ALL": 0.447,
+   "wyze": 0.0,
+   "night": 0.056
+  },
+  "animal@0.25": {
+   "day": 0.914,
+   "ALL": 0.908,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.914,
+   "ALL": 0.908,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.914,
+   "ALL": 0.908,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.914,
+   "ALL": 0.908,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 0.914,
+   "ALL": 0.908,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 0.914,
+   "ALL": 0.908,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 33,
+   "day:19": 2,
+   "wyze:19": 1,
+   "wyze:0": 2,
+   "wyze:24": 1,
+   "wyze:16": 1,
+   "night:19": 23,
+   "night:16": 12,
+   "night:17": 1
+  },
+  "empty_frames_with_horse_box@0.25": 9
+ },
+ "yolo26m_masked_640": {
+  "horse@0.25": {
+   "day": 0.829,
+   "ALL": 0.447,
+   "wyze": 0.2,
+   "night": 0.111
+  },
+  "horse@0.1": {
+   "day": 0.829,
+   "ALL": 0.447,
+   "wyze": 0.2,
+   "night": 0.111
+  },
+  "horse@0.05": {
+   "day": 0.829,
+   "ALL": 0.447,
+   "wyze": 0.2,
+   "night": 0.111
+  },
+  "animal@0.25": {
+   "day": 0.829,
+   "ALL": 0.882,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.829,
+   "ALL": 0.882,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.829,
+   "ALL": 0.882,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 1.0,
+   "ALL": 0.974,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 1.0,
+   "ALL": 0.974,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 1.0,
+   "ALL": 0.974,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 27,
+   "day:0": 8,
+   "wyze:17": 1,
+   "wyze:0": 3,
+   "wyze:16": 1,
+   "night:16": 24,
+   "night:19": 4,
+   "night:17": 4,
+   "night:20": 4
+  },
+  "empty_frames_with_horse_box@0.25": 0
+ },
+ "yolo26m_masked_960": {
+  "horse@0.25": {
+   "day": 0.657,
+   "ALL": 0.329,
+   "wyze": 0.2,
+   "night": 0.028
+  },
+  "horse@0.1": {
+   "day": 0.657,
+   "ALL": 0.329,
+   "wyze": 0.2,
+   "night": 0.028
+  },
+  "horse@0.05": {
+   "day": 0.657,
+   "ALL": 0.342,
+   "wyze": 0.4,
+   "night": 0.028
+  },
+  "animal@0.25": {
+   "day": 0.714,
+   "ALL": 0.816,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.714,
+   "ALL": 0.816,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.714,
+   "ALL": 0.829,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 1.0,
+   "ALL": 0.974,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 1.0,
+   "ALL": 0.974,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 1.0,
+   "ALL": 0.974,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 20,
+   "day:16": 2,
+   "day:0": 13,
+   "wyze:17": 2,
+   "wyze:0": 3,
+   "night:16": 32,
+   "night:19": 3,
+   "night:20": 1
+  },
+  "empty_frames_with_horse_box@0.25": 0
+ },
+ "yolo26m_raw_640": {
+  "horse@0.25": {
+   "day": 0.829,
+   "ALL": 0.408,
+   "wyze": 0.0,
+   "night": 0.056
+  },
+  "horse@0.1": {
+   "day": 0.829,
+   "ALL": 0.421,
+   "wyze": 0.0,
+   "night": 0.083
+  },
+  "horse@0.05": {
+   "day": 0.829,
+   "ALL": 0.421,
+   "wyze": 0.0,
+   "night": 0.083
+  },
+  "animal@0.25": {
+   "day": 0.857,
+   "ALL": 0.882,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.857,
+   "ALL": 0.882,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.857,
+   "ALL": 0.882,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.857,
+   "ALL": 0.895,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 0.857,
+   "ALL": 0.895,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 0.857,
+   "ALL": 0.895,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 32,
+   "day:19": 3,
+   "wyze:19": 1,
+   "wyze:0": 3,
+   "wyze:16": 1,
+   "night:16": 22,
+   "night:19": 10,
+   "night:20": 2,
+   "night:17": 2
+  },
+  "empty_frames_with_horse_box@0.25": 8
+ },
+ "yolo26m_raw_960": {
+  "horse@0.25": {
+   "day": 0.857,
+   "ALL": 0.395,
+   "wyze": 0.0,
+   "night": 0.0
+  },
+  "horse@0.1": {
+   "day": 0.857,
+   "ALL": 0.395,
+   "wyze": 0.0,
+   "night": 0.0
+  },
+  "horse@0.05": {
+   "day": 0.857,
+   "ALL": 0.395,
+   "wyze": 0.0,
+   "night": 0.0
+  },
+  "animal@0.25": {
+   "day": 0.829,
+   "ALL": 0.868,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.829,
+   "ALL": 0.868,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.829,
+   "ALL": 0.868,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.829,
+   "ALL": 0.882,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 0.829,
+   "ALL": 0.882,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 0.829,
+   "ALL": 0.882,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 35,
+   "wyze:17": 1,
+   "wyze:0": 3,
+   "wyze:16": 1,
+   "night:19": 9,
+   "night:16": 25,
+   "night:20": 2
+  },
+  "empty_frames_with_horse_box@0.25": 9
+ },
+ "yolo26l_masked_640": {
+  "horse@0.25": {
+   "day": 1.0,
+   "ALL": 0.684,
+   "wyze": 0.2,
+   "night": 0.444
+  },
+  "horse@0.1": {
+   "day": 1.0,
+   "ALL": 0.684,
+   "wyze": 0.2,
+   "night": 0.444
+  },
+  "horse@0.05": {
+   "day": 1.0,
+   "ALL": 0.684,
+   "wyze": 0.2,
+   "night": 0.444
+  },
+  "animal@0.25": {
+   "day": 1.0,
+   "ALL": 0.961,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 1.0,
+   "ALL": 0.974,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 1.0,
+   "ALL": 0.974,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.971,
+   "ALL": 0.961,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 0.971,
+   "ALL": 0.961,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 0.971,
+   "ALL": 0.961,
+   "wyze": 0.6,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 35,
+   "wyze:17": 1,
+   "wyze:0": 3,
+   "wyze:16": 1,
+   "night:19": 14,
+   "night:17": 13,
+   "night:16": 9
+  },
+  "empty_frames_with_horse_box@0.25": 1
+ },
+ "yolo26l_raw_640": {
+  "horse@0.25": {
+   "day": 0.829,
+   "ALL": 0.592,
+   "wyze": 0.2,
+   "night": 0.417
+  },
+  "horse@0.1": {
+   "day": 0.829,
+   "ALL": 0.592,
+   "wyze": 0.2,
+   "night": 0.417
+  },
+  "horse@0.05": {
+   "day": 0.829,
+   "ALL": 0.592,
+   "wyze": 0.2,
+   "night": 0.417
+  },
+  "animal@0.25": {
+   "day": 0.857,
+   "ALL": 0.895,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.1": {
+   "day": 0.857,
+   "ALL": 0.895,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "animal@0.05": {
+   "day": 0.857,
+   "ALL": 0.895,
+   "wyze": 0.4,
+   "night": 1.0
+  },
+  "any@0.25": {
+   "day": 0.857,
+   "ALL": 0.882,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.1": {
+   "day": 0.857,
+   "ALL": 0.882,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "any@0.05": {
+   "day": 0.857,
+   "ALL": 0.882,
+   "wyze": 0.2,
+   "night": 1.0
+  },
+  "class_of_best_iou_box(conf>=0.01)": {
+   "day:17": 34,
+   "day:19": 1,
+   "wyze:19": 2,
+   "wyze:0": 3,
+   "night:19": 13,
+   "night:17": 15,
+   "night:21": 1,
+   "night:16": 7
+  },
+  "empty_frames_with_horse_box@0.25": 9
+ }
+}

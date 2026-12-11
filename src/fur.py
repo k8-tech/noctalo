@@ -21,7 +21,7 @@ import variety as vr
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # project root (assets/ lives there, code in src/)
 MAP_DIR = os.path.join(HERE, "assets", "fur_maps")
 MAP_SIZE = int(os.environ.get("NOCTA_FUR_MAP", "2048"))
-MAPS_VERSION = 3
+MAPS_VERSION = 4
 ANISO_SIGN = -1.0       # Blender: positive anisotropy stretches the highlight along the tangent; a hair reflects a streak ACROSS its axis, so with the
                         # tangent along the hair the physical sign is negative (like grooves of brushed metal)
 
@@ -173,7 +173,7 @@ def relief_fields(P, N):
     r_ = y + 0.6 * (1.85 - z); ribs = 0.5 + 0.5 * np.cos(2 * np.pi * r_ / 0.085)                          # rib ridges, faint
     ribs = ribs * _gt(y, -0.55, -0.4) * _lt(y, 0.3, 0.45) * _gt(z, 1.1, 1.25) * _lt(z, 1.6, 1.72)
     ytend = np.where(y > 0.2, 0.85, -0.8); tend = R["leg"] * _gt(ax, 0.08, 0.13) * _gt(z, 0.3, 0.4) * _lt(z, 0.56, 0.6) * np.exp(-((y - ytend - 0.02) / 0.03) ** 2)
-    hh = 0.3 + 0.3 * np.clip(h, 0, 1.6) + 0.10 * vein - 0.05 * fold + 0.04 * ribs + 0.06 * tend
+    hh = 0.3 + 0.3 * np.clip(h, 0, 1.6) + 0.05 * vein - 0.012 * fold + 0.006 * ribs + 0.045 * tend
     return np.clip(hh, 0, 1), vein, fold, tend
 
 # ================================================================ 3. baking the maps into the UV layout
@@ -316,7 +316,7 @@ def finish_body(nt, bsdf, g, me, look, spec, col, R, p3, x, y, z, ir_fn=None, to
     c = g.mix(g.m('MULTIPLY', sawm, 0.9), c, g.mix(g.noise(p3, 90.0, 1.0), vr.rgb(S_(176, 146, 98)), vr.rgb(S_(218, 190, 140))))
     c = g.mix(g.m('MULTIPLY', sw, 0.9), c, g.mix(0.8, c, vr.rgb((0.22, 0.16, 0.12)), 'MULTIPLY'))      # wet hair: darker, saturated
     c = g.mix(lather, c, vr.rgb(S_(235, 232, 226)))
-    vein_tint = g.mul(vr_, thin, 0.22 * (1.0 - 0.6 * wint)); c = g.mix(vein_tint, c, g.mix(0.5, c, vr.rgb((0.12, 0.11, 0.2))))   # veins shine through thin skin as a bluish shadow
+    vein_tint = g.mul(vr_, thin, 0.10 * (1.0 - 0.6 * wint)); c = g.mix(vein_tint, c, g.mix(0.5, c, vr.rgb((0.12, 0.11, 0.2))))   # veins shine through thin skin as a bluish shadow
     if ir_fn: c = ir_fn(g, c)
     nt.links.new(c, bsdf.inputs["Base Color"])
     # ---- roughness / gloss / sheen / anisotropy
@@ -338,18 +338,18 @@ def finish_body(nt, bsdf, g, me, look, spec, col, R, p3, x, y, z, ir_fn=None, to
     nt.links.new(g.m('MINIMUM', g.m('MAXIMUM', sheen_w, 0.0), 1.0), bsdf.inputs["Sheen Weight"])
     sc_ = g.mix(0.2, c, vr.rgb((1, 1, 1))) if not ir_fn else c; nt.links.new(sc_, bsdf.inputs["Sheen Tint"])
     # ---- subsurface glow of ears and nostrils
-    ssm = g.mx(g.mul(R["ears"], R["head"], 0.9), g.mul(R["muzzle"], g.lt(z, 1.98, 2.02), 0.8))
+    ssm = g.mx(g.mul(R["ears"], R["head"], 0.3), g.mul(R["muzzle"], g.lt(z, 1.98, 2.02), 0.8))
     if "Subsurface Weight" in bsdf.inputs:
         nt.links.new(g.m('MULTIPLY', ssm, 0.55), bsdf.inputs["Subsurface Weight"]); bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.32, 0.18)
         bsdf.inputs["Subsurface Scale"].default_value = 0.012
         try: bsdf.subsurface_method = 'RANDOM_WALK_SKIN'
         except Exception: pass
     # ---- relief: macro (muscles, veins, folds from the map) then micro (hair grain, stretched along the flow; stronger on long hair, clumped when wet)
-    macro = vr.nd(nt, "ShaderNodeBump", Strength=2.2, Distance=0.03, Height=height)
+    macro = vr.nd(nt, "ShaderNodeBump", Strength=1.5, Distance=0.03, Height=height)
     grain = g.m('MULTIPLY', g.m('ADD', g.m('MULTIPLY', fine, 0.6), g.m('MULTIPLY', mid, 0.4)), g.m('ADD', 0.35, g.m('MULTIPLY', hl, 0.5)))
     grain = g.m('ADD', grain, g.m('MULTIPLY', g.m('ADD', sawm, g.m('MULTIPLY', mudm, 1.5)), 1.2))
     grain = g.m('ADD', grain, g.m('MULTIPLY', mid, g.m('MULTIPLY', sw, 1.5)))                             # wet hair sticks together in streaks
-    micro = vr.nd(nt, "ShaderNodeBump", Strength=1.0 + 0.5 * wint + 0.2 * st["sweat"], Distance=0.004, Height=grain, Normal=macro.outputs[0])
+    micro = vr.nd(nt, "ShaderNodeBump", Strength=0.65 + 0.5 * wint + 0.2 * st["sweat"], Distance=0.004, Height=grain, Normal=macro.outputs[0])
     nt.links.new(micro.outputs[0], bsdf.inputs["Normal"])
 
 # ================================================================ 5. hooves and eyes
@@ -417,7 +417,7 @@ def eye_materials(me, name, ir=False):
 NP = 9                                              # points per strand
 LAG_DT = 0.1                                        # s: strands trail the rigid pose of this long ago (clips)
 LAG_K = dict(mane=0.55, tail=0.6, forelock=0.35, tuft=0.15)
-HAIR_RADIUS = (0.0014, 0.0006)                      # m: root and tip radius of the ribbons (kept close to the particle hair of the asset)
+HAIR_RADIUS = (0.0008, 0.00025)                      # m: root and tip radius of the ribbons (kept close to the particle hair of the asset)
 
 def _skin(me, rig):
     """Dense skin weights (vertices x deform bones) and the bone names."""
@@ -476,18 +476,18 @@ class Hair:
         for sysn, kind in (("horse.tail", "tail"), ("mane", "mane")):
             if sysn in me.particle_systems:
                 a = _capture(me, sysn)
-                if kind == "mane":                                                  # the particle children are not converted: grow 3 more strands round every parent
+                if kind in ("mane", "tail"):                                        # the particle children are not converted: grow more thin strands round every parent
                     ch = []
-                    for _ in range(3):
+                    for _ in range(5 if kind == "mane" else 3):
                         off = rng.normal(0, 1, (len(a), 1, 3)) * np.linspace(0.004, 0.02, NP)[None, :, None] * np.array([1.0, 0.3, 0.6]); ch.append(a * rng.uniform(0.95, 1.03, (len(a), 1, 1)) + off)
                     a = np.concatenate([a] + ch)
-                    if look.get("mane_style") == "braided":                          # plaits: strands wind round each other
+                    if kind == "mane" and look.get("mane_style") == "braided":                          # plaits: strands wind round each other
                         s = np.linspace(0, 1, NP)[None, :, None]; ph = rng.uniform(0, 6.28, (len(a), 1)); a[:, :, 0] += 0.012 * np.sin(s[..., 0] * 18 + ph) * s[..., 0]
                 groups.append(a); self.kind += [kind] * len(a)
                 ps = me.particle_systems[sysn]; mod = [m for m in me.modifiers if m.type == 'PARTICLE_SYSTEM' and m.particle_system == ps][0]; mod.show_render = mod.show_viewport = False
         scale = look.get("feather", {"pony": 1.2, "light": 0.8, "warmblood": 1.0, "draught": 2.4}.get(look.get("build"), 1.0)) * (1.0 + 0.8 * state_of(look)["winter"])
         # forelock: between the ears, falls over the forehead
-        nf = int(90 * look.get("mane_density", 1.0))
+        nf = int(230 * look.get("mane_density", 1.0))
         r, nr = _skin_points(me, lambda c, n: (np.abs(c[:, 0]) < 0.05) & (c[:, 1] > -1.58) & (c[:, 1] < -1.44) & (c[:, 2] > 2.25), nf, rng) if nf > 0 else (np.zeros((0, 3)), 0)
         if len(r) and look.get("mane_style") != "roached":
             L = rng.uniform(0.18, 0.34, len(r)) * look.get("mane", 1.0); d0 = nr * 0.8 + np.array([0, -0.45, 0.1]) + rng.normal(0, 0.12, (len(r), 3))
@@ -529,7 +529,7 @@ class Hair:
             hi = vr.nd(nt, "ShaderNodeHairInfo"); var = g.m('ADD', g.m('MULTIPLY', hi.outputs["Random"], 0.3), 0.85)
             c = g.mix(1.0, vr.rgb(colr), var, 'MULTIPLY')
             if ir: c = coats._ir(g, c)
-            nt.links.new(c, bsdf.inputs["Base Color"]); bsdf.inputs["Roughness"].default_value = 0.5
+            nt.links.new(c, bsdf.inputs["Base Color"]); bsdf.inputs["Roughness"].default_value = 0.55; bsdf.inputs["Specular IOR Level"].default_value = 0.25
             cv.materials.append(m_); self.parts.append((ob, idx))
         self.objs = [o for o, _ in self.parts]
         self.P = None; self.update(bone_mats(me, rig, self.bones))

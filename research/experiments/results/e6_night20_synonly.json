@@ -1,0 +1,430 @@
+{
+ "name": "night20_synonly",
+ "n_train_real": 0,
+ "n_train_syn": 80,
+ "epochs": 12,
+ "approx_steps": 120,
+ "train_real_frames": [],
+ "test_same_video_frames": [
+  "night_stable1_021.jpg",
+  "night_stable1_022.jpg",
+  "night_stable1_023.jpg",
+  "night_stable1_024.jpg",
+  "night_stable1_025.jpg",
+  "night_stable1_026.jpg",
+  "night_stable1_027.jpg",
+  "night_stable1_028.jpg",
+  "night_stable1_029.jpg",
+  "night_stable1_036.jpg",
+  "night_stable1_037.jpg",
+  "night_stable1_038.jpg",
+  "night_stable1_039.jpg",
+  "night_stable1_040.jpg",
+  "night_stable1_041.jpg",
+  "night_stable1_042.jpg"
+ ],
+ "imgsz480": {
+  "same_video": {
+   "conf0.25": {
+    "night": {
+     "images": 16,
+     "found": 16,
+     "found_rate": 1.0,
+     "pck10_all": 0.753,
+     "pck10": {
+      "head": 0.96,
+      "body": 0.709,
+      "front_legs": 0.783,
+      "hind_legs": 0.688
+     },
+     "mean_err_diag_found": 0.073
+    },
+    "ALL": {
+     "images": 16,
+     "found": 16,
+     "found_rate": 1.0,
+     "pck10_all": 0.753,
+     "pck10": {
+      "head": 0.96,
+      "body": 0.709,
+      "front_legs": 0.783,
+      "hind_legs": 0.688
+     },
+     "mean_err_diag_found": 0.073
+    }
+   },
+   "conf0.05": {
+    "night": {
+     "images": 16,
+     "found": 16,
+     "found_rate": 1.0,
+     "pck10_all": 0.753,
+     "pck10": {
+      "head": 0.96,
+      "body": 0.709,
+      "front_legs": 0.783,
+      "hind_legs": 0.688
+     },
+     "mean_err_diag_found": 0.073
+    },
+    "ALL": {
+     "images": 16,
+     "found": 16,
+     "found_rate": 1.0,
+     "pck10_all": 0.753,
+     "pck10": {
+      "head": 0.96,
+      "body": 0.709,
+      "front_legs": 0.783,
+      "hind_legs": 0.688
+     },
+     "mean_err_diag_found": 0.073
+    }
+   }
+  },
+  "cross_group": {
+   "conf0.25": {
+    "day": {
+     "images": 35,
+     "found": 0,
+     "found_rate": 0.0,
+     "pck10_all": 0.0,
+     "pck10": {
+      "head": 0.0,
+      "body": 0.0,
+      "front_legs": 0.0,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": null
+    },
+    "ALL": {
+     "images": 40,
+     "found": 0,
+     "found_rate": 0.0,
+     "pck10_all": 0.0,
+     "pck10": {
+      "head": 0.0,
+      "body": 0.0,
+      "front_legs": 0.0,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": null
+    },
+    "wyze": {
+     "images": 5,
+     "found": 0,
+     "found_rate": 0.0,
+     "pck10_all": 0.0,
+     "pck10": {
+      "head": 0.0,
+      "body": 0.0,
+      "front_legs": 0.0,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": null
+    }
+   },
+   "conf0.05": {
+    "day": {
+     "images": 35,
+     "found": 9,
+     "found_rate": 0.257,
+     "pck10_all": 0.134,
+     "pck10": {
+      "head": 0.102,
+      "body": 0.166,
+      "front_legs": 0.134,
+      "hind_legs": 0.109
+     },
+     "mean_err_diag_found": 0.198
+    },
+    "ALL": {
+     "images": 40,
+     "found": 13,
+     "found_rate": 0.325,
+     "pck10_all": 0.137,
+     "pck10": {
+      "head": 0.119,
+      "body": 0.173,
+      "front_legs": 0.126,
+      "hind_legs": 0.11
+     },
+     "mean_err_diag_found": 0.197
+    },
+    "wyze": {
+     "images": 5,
+     "found": 4,
+     "found_rate": 0.8,
+     "pck10_all": 0.175,
+     "pck10": {
+      "head": 0.2,
+      "body": 0.235,
+      "front_legs": 0.0,
+      "hind_legs": 0.125
+     },
+     "mean_err_diag_found": 0.194
+    }
+   }
+  },
+  "syn_holdout_seq04_05": {
+   "conf0.25": {
+    "syn": {
+     "images": 40,
+     "found": 23,
+     "found_rate": 0.575,
+     "pck10_all": 0.182,
+     "pck10": {
+      "head": 0.321,
+      "body": 0.122,
+      "front_legs": 0.177,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": 0.272
+    },
+    "ALL": {
+     "images": 40,
+     "found": 23,
+     "found_rate": 0.575,
+     "pck10_all": 0.182,
+     "pck10": {
+      "head": 0.321,
+      "body": 0.122,
+      "front_legs": 0.177,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": 0.272
+    }
+   },
+   "conf0.05": {
+    "syn": {
+     "images": 40,
+     "found": 40,
+     "found_rate": 1.0,
+     "pck10_all": 0.24,
+     "pck10": {
+      "head": 0.396,
+      "body": 0.189,
+      "front_legs": 0.246,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": 0.31
+    },
+    "ALL": {
+     "images": 40,
+     "found": 40,
+     "found_rate": 1.0,
+     "pck10_all": 0.24,
+     "pck10": {
+      "head": 0.396,
+      "body": 0.189,
+      "front_legs": 0.246,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": 0.31
+    }
+   }
+  }
+ },
+ "imgsz640": {
+  "same_video": {
+   "conf0.25": {
+    "night": {
+     "images": 16,
+     "found": 10,
+     "found_rate": 0.625,
+     "pck10_all": 0.449,
+     "pck10": {
+      "head": 0.48,
+      "body": 0.354,
+      "front_legs": 0.609,
+      "hind_legs": 0.438
+     },
+     "mean_err_diag_found": 0.069
+    },
+    "ALL": {
+     "images": 16,
+     "found": 10,
+     "found_rate": 0.625,
+     "pck10_all": 0.449,
+     "pck10": {
+      "head": 0.48,
+      "body": 0.354,
+      "front_legs": 0.609,
+      "hind_legs": 0.438
+     },
+     "mean_err_diag_found": 0.069
+    }
+   },
+   "conf0.05": {
+    "night": {
+     "images": 16,
+     "found": 16,
+     "found_rate": 1.0,
+     "pck10_all": 0.697,
+     "pck10": {
+      "head": 0.88,
+      "body": 0.633,
+      "front_legs": 0.609,
+      "hind_legs": 0.792
+     },
+     "mean_err_diag_found": 0.074
+    },
+    "ALL": {
+     "images": 16,
+     "found": 16,
+     "found_rate": 1.0,
+     "pck10_all": 0.697,
+     "pck10": {
+      "head": 0.88,
+      "body": 0.633,
+      "front_legs": 0.609,
+      "hind_legs": 0.792
+     },
+     "mean_err_diag_found": 0.074
+    }
+   }
+  },
+  "cross_group": {
+   "conf0.25": {
+    "day": {
+     "images": 35,
+     "found": 0,
+     "found_rate": 0.0,
+     "pck10_all": 0.0,
+     "pck10": {
+      "head": 0.0,
+      "body": 0.0,
+      "front_legs": 0.0,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": null
+    },
+    "ALL": {
+     "images": 40,
+     "found": 0,
+     "found_rate": 0.0,
+     "pck10_all": 0.0,
+     "pck10": {
+      "head": 0.0,
+      "body": 0.0,
+      "front_legs": 0.0,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": null
+    },
+    "wyze": {
+     "images": 5,
+     "found": 0,
+     "found_rate": 0.0,
+     "pck10_all": 0.0,
+     "pck10": {
+      "head": 0.0,
+      "body": 0.0,
+      "front_legs": 0.0,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": null
+    }
+   },
+   "conf0.05": {
+    "day": {
+     "images": 35,
+     "found": 8,
+     "found_rate": 0.229,
+     "pck10_all": 0.045,
+     "pck10": {
+      "head": 0.041,
+      "body": 0.034,
+      "front_legs": 0.037,
+      "hind_legs": 0.062
+     },
+     "mean_err_diag_found": 0.397
+    },
+    "ALL": {
+     "images": 40,
+     "found": 11,
+     "found_rate": 0.275,
+     "pck10_all": 0.043,
+     "pck10": {
+      "head": 0.034,
+      "body": 0.037,
+      "front_legs": 0.034,
+      "hind_legs": 0.059
+     },
+     "mean_err_diag_found": 0.38
+    },
+    "wyze": {
+     "images": 5,
+     "found": 3,
+     "found_rate": 0.6,
+     "pck10_all": 0.025,
+     "pck10": {
+      "head": 0.0,
+      "body": 0.059,
+      "front_legs": 0.0,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": 0.316
+    }
+   }
+  },
+  "syn_holdout_seq04_05": {
+   "conf0.25": {
+    "syn": {
+     "images": 40,
+     "found": 16,
+     "found_rate": 0.4,
+     "pck10_all": 0.126,
+     "pck10": {
+      "head": 0.179,
+      "body": 0.11,
+      "front_legs": 0.169,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": 0.341
+    },
+    "ALL": {
+     "images": 40,
+     "found": 16,
+     "found_rate": 0.4,
+     "pck10_all": 0.126,
+     "pck10": {
+      "head": 0.179,
+      "body": 0.11,
+      "front_legs": 0.169,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": 0.341
+    }
+   },
+   "conf0.05": {
+    "syn": {
+     "images": 40,
+     "found": 40,
+     "found_rate": 1.0,
+     "pck10_all": 0.22,
+     "pck10": {
+      "head": 0.342,
+      "body": 0.201,
+      "front_legs": 0.231,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": 0.369
+    },
+    "ALL": {
+     "images": 40,
+     "found": 40,
+     "found_rate": 1.0,
+     "pck10_all": 0.22,
+     "pck10": {
+      "head": 0.342,
+      "body": 0.201,
+      "front_legs": 0.231,
+      "hind_legs": 0.0
+     },
+     "mean_err_diag_found": 0.369
+    }
+   }
+  }
+ }
+}

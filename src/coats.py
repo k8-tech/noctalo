@@ -186,7 +186,10 @@ def _regions(g, x, y, z):
     head = g.lt(y, -1.33, -1.43)
     legs = g.lt(z, 0.78, 0.9)
     trunk = g.mul(g.gt(z, 0.8, 0.95), g.inv(head))
-    muzzle = g.mul(g.lt(y, -1.73, -1.79), g.gt(z, 1.74, 1.78))
+    cxyz = g.nt.nodes.new("ShaderNodeCombineXYZ"); [g.nt.links.new(s_, cxyz.inputs[i]) for i, s_ in enumerate((x, y, z))]
+    md = g.m('SQRT', g.add(g.m('POWER', g.m('MULTIPLY', ax, 0.8), 2.0), g.m('POWER', g.m('SUBTRACT', y, -1.82), 2.0), g.m('POWER', g.m('SUBTRACT', z, 1.86), 2.0)))
+    md = g.add(md, g.m('MULTIPLY', g.m('SUBTRACT', g.noise(cxyz.outputs[0], 14.0, 3.0, 0.55), 0.5), 0.09))        # ragged, soft border
+    muzzle = g.mul(g.lt(md, 0.09, 0.21), g.lt(y, -1.62, -1.74))                                          # fades with distance from the nose tip
     dz = g.m('SUBTRACT', g.m('SUBTRACT', z, g.m('MULTIPLY', y, 0.82)), 3.466)         # height above the profile line of the face (centre line: ~0)
     face_on = g.mul(head, g.gt(dz, -0.075, -0.04))
     ears = g.mul(g.gt(z, 2.26, 2.32), g.gt(ax, 0.05, 0.08))
@@ -284,8 +287,15 @@ def _body(me, look, spec):
         m = g.mul(_leg_sel(g, xx, yy, kk), g.lt(zz, LEG_Z[h], LEG_Z[h] + 0.04)); marks = m if marks is None else g.mx(marks, m)
     if marks is not None: col = g.mix(marks, col, vr.rgb(WHITE))
     if detail is not None:                                                                 # painted shading of the model, weaker on light coats
-        L = 0.2126 * spec["body"][0] + 0.7152 * spec["body"][1] + 0.0722 * spec["body"][2]; kd = 0.75 if L < 0.25 else 0.5
+        L = 0.2126 * spec["body"][0] + 0.7152 * spec["body"][1] + 0.0722 * spec["body"][2]; kd = 0.45 if L < 0.25 else 0.35
         col = g.mix(1.0, col, g.mix(kd, vr.rgb((1, 1, 1)), detail), 'MULTIPLY')
+    # natural tone: darker topline, lighter underside and groin, soft mottling and hair-to-hair grain (a real coat is never one flat colour)
+    top = g.mul(g.gt(g.add(z, g.m('MULTIPLY', wob, 1.5)), 1.55, 1.9), R["trunk"]); under = g.mul(g.lt(zz, 1.02, 1.3), g.gt(z, 0.8, 0.95), g.inv(R["head"]))
+    col = g.mix(g.m('MULTIPLY', top, 0.55), col, g.mix(1.0, col, vr.rgb((0.62, 0.58, 0.58)), 'MULTIPLY'))
+    col = g.mix(g.m('MULTIPLY', under, 0.5), col, g.mix(1.0, col, vr.rgb((1.35, 1.3, 1.22)), 'MULTIPLY'))
+    for sc_, lo, hi in ((3.2, 0.82, 1.18), (14.0, 0.86, 1.13), (260.0, 0.80, 1.20)):
+        nn_ = g.gt(g.noise(g.scaled(p3, (1, 1, 1), (sc_, 2.3, 5.1)), sc_, 2.0, 0.55), 0.3, 0.7)
+        col = g.mix(1.0, col, g.mix(nn_, vr.rgb((lo, lo, lo)), vr.rgb((hi, hi, hi))), 'MULTIPLY')
     import fur                                                                             # coat shader: maps, anisotropic highlight, sheen, relief, states (fur.py)
     fur.finish_body(nt, bsdf, g, me, look, spec, col, R, p3, x, y, z, ir_fn=_ir if IR else None)
 

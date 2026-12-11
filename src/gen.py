@@ -19,7 +19,7 @@ import sys, os, math, random, json, time; sys.path.insert(0, os.path.dirname(os.
 import nocta_synth as ns, bpy, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 argv = sys.argv[1:]; opt = {}
-for key in ("--clip", "--fps", "--features", "--stall-share", "--stall-preset", "--light", "--crop-share", "--pose-source", "--lighting", "--plan", "--series"):
+for key in ("--clip", "--fps", "--features", "--stall-share", "--stall-preset", "--light", "--crop-share", "--pose-source", "--lighting", "--plan", "--series", "--clean", "--natural"):
     if key in argv: j = argv.index(key); opt[key] = argv[j + 1]; del argv[j:j + 2]
 out, n, seed = argv[0], int(argv[1]), int(argv[2])
 MODEL = argv[3] if len(argv) > 3 else ns.HORSE_MODEL      # horse model: "rig" (default) or "procedural"
@@ -31,6 +31,9 @@ for f_ in opt.get("--features", "all").split(","):
     if f_ == "all": FEATURES |= set(ALL_FEATURES)
     elif f_ and f_ != "none": FEATURES.add(f_)
 import variety as vr
+import posecheck
+if opt.get("--natural") == "1": os.environ["NOCTA_NATURAL"] = "1"
+if opt.get("--natural") == "1": vr.ASPECTS = {"4:3": (1440, 1080), "16:9": (1920, 1080)}     # natural mode: full HD, like the real camera
 assert FEATURES <= set(ALL_FEATURES) | set(EXTRA_FEATURES), FEATURES
 STALL_PRESET = opt.get("--stall-preset"); STALL_SHARE = 1.0 if STALL_PRESET else float(opt.get("--stall-share", 0.5))
 POSE_MIX = opt.get("--pose-source", "kinds") == "mix"           # stills: poses2 sampler and snapshots of the 14 clips instead of the 5 static kinds
@@ -42,6 +45,15 @@ CUR_POSE = {}
 LIGHTING = opt.get("--lighting") == "1"                          # task 5: the 20 light presets and the camera sensor model of lighting.py instead of the old light modes + camera_effects
 PLAN = json.load(open(opt["--plan"])) if "--plan" in opt else None   # balanced plan: one dict per frame number (stall, light, coat, base pose); keeps every variant in the dataset
 PL = {}                                                         # plan entry of the frame being built
+if opt.get("--clean") == "1": os.environ["NOCTA_CLEAN"] = "1"      # reference frames: no camera noise, glare, blur, JPEG, overlay (lighting.CLEAN)
+NATURAL = opt.get("--natural") == "1"                           # natural standing horse: natural coats, no rug / pattern / person / neighbour, side camera, horse whole in the frame
+NAT_COATS = dict(bay=26, bay_dark=11, bay_light=6, chestnut_dark=7, chestnut_light=5, karak=6, black=5, buckskin=3, grey_light=16, grey_flea=10, grey_dapple=5)
+if NATURAL:                                                     # grey coats a little deeper: the near-white albedo burns out under the open sky
+    import coats as _cn
+    for _k in ("grey_light", "grey_flea", "grey_dapple"):
+        for _p in ("body", "points", "hair"): _cn.COATS[_k][_p] = tuple(v * 0.68 for v in _cn.COATS[_k][_p][:3]) + tuple(_cn.COATS[_k][_p][3:])
+NAT_POSES = dict(stand_straight=9, stand_rest_hind=8, stand_head_left=6, stand_head_right=6, stand_head_high=7, head_low=8, stride_stand=8,
+                 eat_floor=12, graze_stride=14, over_front=11, over_front_turn=8)      # natural mode: poses seen on the real frames
 LCTX = {}                                                       # lighting context of the frame: camera model P for develop(), ctx for clear_lights
 FOCUS = [None]; PERSON = [None]
 if LIGHTING: import lighting as lt
@@ -50,10 +62,13 @@ def pick_pose(prng, base=None):
     half a random moment of one of the 14 action clips. Returns dict(src, label, lying, apply(horse, loc, yaw) -> K, info) or None."""
     if base or prng.random() < 0.5:
         for _ in range(60):
-            f_, mm, bad, rec = p2s.sample_one(prng, yaw=0.0, base=base)
+            f_, mm, bad, rec = p2s.sample_one(prng, yaw=0.0, base=base, **(dict(p_interp=0.0, scale=0.5) if NATURAL else {}))
             if not bad: break
         else: return None
         rp = p2_to_rig(rec["dofs"], mm)
+        if NATURAL: rp["tail_master.001"] = (prng.uniform(-2, 2), 0, rp["tail_master.001"][2] * 0.4)      # the tail hangs
+        if NATURAL and rec["base"] in ("eat_floor", "graze_stride"):      # muzzle down at the floor: the neck angles of the model's own eating pose
+            rp["spine_fk.006"] = (36, 0, 0); rp["neck"] = (prng.uniform(86, 92), 0, rp["neck"][2]); rp["head"] = (prng.uniform(24, 34), rp["head"][1], rp["head"][2])
         return dict(src="poses2", label=rec["base"] + (f"~{rec['other']}" if rec["other"] else ""), lying=rec["group"] in ("lie", "trans"),
                     apply=lambda h, loc, yaw: ns.pose_horse_rig(h, rp, loc, yaw), info=dict(base=rec["base"], other=rec["other"], t=rec["t"], mirrored=rec["mirrored"], group=rec["group"]))
     clip = prng.choice(list(ns.CLIPS)); dur, _fn, posture, actions = ns.CLIPS[clip]; t = prng.uniform(0, dur)
@@ -85,6 +100,7 @@ def font(sz):
     except TypeError: return ImageFont.load_default()
 
 def camera_effects(im, night, rng, salt=0, ev=0.0):
+    if os.environ.get("NOCTA_CLEAN") == "1": return im, {"clean": True}
     """What a surveillance camera does to the picture, with random strength (not tuned to one camera): colour washed out or tinted, contrast
     curve, lens haze and glare, for IR night frames a bright IR-LED hot spot, glow at the bottom and a vignette, luminance and colour sensor
     noise (stronger when the exposure was raised), softening, sharpening, the camera's own JPEG compression, then the on-screen overlay.
@@ -129,13 +145,18 @@ def build_scene_preset(rng, idx):
     """Scene from one of the 25 stall presets (stalls.py): footprint, walls, door, ceiling, floor, building, camera by the section 7 rules, light."""
     pid = PL["stall"] if "stall" in PL else idx % sl.N_PRESETS + 1 if STALL_PRESET == "all" else int(STALL_PRESET) if STALL_PRESET else rng.randint(1, sl.N_PRESETS)
     CAMSPEC.update(vr.camera_spec(rng, **{k: PL[k] for k in ("mount", "lens", "aspect") if k in PL})); ns.set_resolution(*vr.ASPECTS[CAMSPEC["aspect"]])
+    if NATURAL and pid != 26: CAMSPEC.update(lens="wide", fov=round(PL.get("fov") or rng.uniform(62, 70), 1))      # ordinary lens: no wide-angle stretching of the horse
     sc = ns.reset(); sc_ref[0] = sc
     if LIGHTING:
         lname = PL.get("light") or opt.get("--light") or lt.pick(rng); pr_ = lt.PRESETS[lname]
         SCENE["light"] = dict(mode=pr_["mode"], preset=lname, category=pr_["cat"]); night = bool(pr_["ir"])
     else:
         SCENE["light"] = dict(mode=opt.get("--light") or vr.light_mode(rng)); night = SCENE["light"]["mode"] == "night_ir"     # --light forces a mode (for contact sheets)
+    if pid == 26:
+        import refstall; refstall.OPT.clear(); refstall.OPT.update(PL.get("box") or {})
+        if "cam" in PL: CAMSPEC["cam"] = PL["cam"]
     st = sl.build(sc, rng, pid); STALL[0] = st
+    if NATURAL: sc.cycles.samples = 72                           # sharper straw, hair and wood
     if not LIGHTING and SCENE["light"]["mode"] == "day_window" and not st.room["window"] and st.room["ceiling"]:    # sun cannot get under a closed roof: diffuse daylight instead
         SCENE["light"].update(mode_requested="day_window", mode="day_diffuse")
     cam = st.camera(sc, rng, CAMSPEC); cam_ref[0] = cam; SCENE["stall"] = st.describe()
@@ -182,17 +203,18 @@ def add_distractors(rng, size, fl, avoid=()):
     buckets of several shapes); `avoid` = floor discs (x, y, r) the loose objects keep clear of (the horse)."""
     s2 = size / 2
     if STALL[0] is not None:                                    # preset stall: the neighbours stand where the preset built their stalls
-        if rng.random() < 0.6 and STALL[0].neigh:
+        if rng.random() < 0.6 and STALL[0].neigh and (not NATURAL or STALL[0].pid == 26):
             c = rng.choice(STALL[0].neigh)
             ns.make_horse("neighbour", rng.choice(["standing", "eating", "sternal"]), (c[0] + rng.uniform(-.5, .5), c[1] + rng.uniform(-.5, .5)), rng.uniform(0, 6.283),
                           scale=rng.uniform(0.88, 1.05), coat=rng.choice(COATS), rng=rng, model=MODEL, look=(vr.horse_look(rng) if "horses" in FEATURES else None)); fl["neighbour"] = True
-        if rng.random() < 0.3:
+        if rng.random() < 0.3 and not NATURAL:
             if rng.random() < 0.5 and (pl := STALL[0].spot(rng, avoid, 0.3, 0.2)): fl["person"] = "inside"
             else: pl = (rng.uniform(-.8, .8) * STALL[0].hx, -STALL[0].hy - rng.uniform(.4, 1.2)); fl["person"] = "outside"
             ns.make_person("person", pl, rng.uniform(0, 6.283), rng=rng); PERSON[0] = pl if fl["person"] == "outside" else None
         SCENE["interior"] = STALL[0].populate(sc_ref[0], rng, avoid); fl["props"] = True
         if LIGHTING:
             d = lt.setup(sc_ref[0], rng, cam_ref[0], STALL[0], SCENE["light"]["preset"], FOCUS[0], person=PERSON[0]); LCTX["ctx"] = d.pop("_ctx"); LCTX["P"] = d.pop("cam")
+            if NATURAL: LCTX["P"].update(awb_k=0.35, ae_target=0.45, ae_bias=0.0, ae_jitter=0.03, contrast=0.22, sat=1.05)      # neutral, not bluish, no burnt-out white coat
             SCENE["light"].update({k: v for k, v in d.items() if k not in ("preset", "category", "mode")}); SCENE["light"]["cam"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in LCTX["P"].items() if k != "bloom"}
         else: SCENE["light"].update(vr.setup_light(sc_ref[0], rng, cam_ref[0], size, STALL[0].room, SCENE["light"]["mode"]))
         return
@@ -247,6 +269,7 @@ def truth_json(name, lab, mk, crop):
 def write_frame(name, im, mask, mk, lab, q, title, fl, crop=None):
     """Save raw frame, mask, zone-masked frame, label, overlay and truth json. Returns the meta fields of the frame."""
     truth_json(name, lab, mk, crop)
+    if os.environ.get("NOCTA_CLEAN") == "1": q = 98                 # reference frames: near-lossless JPEG
     im.save(f"{out}/raw/train/{name}.jpg", quality=q)
     mask.save(f"{out}/masks/train/{name}.png")
     Image.composite(im, Image.new("RGB", im.size, (114, 114, 114)), mask).save(f"{out}/images/train/{name}.jpg", quality=q)
@@ -273,6 +296,12 @@ def zone_mask(cam, size):
     return mask, np.asarray(mask)
 
 meta = []; i = 0; tries = 0; T0 = time.time(); t_last = [T0]
+def over_fits(horse):
+    """Head and neck may cross the front wall, but only above its beam; the rest keeps the usual distance to the walls."""
+    st_ = STALL[0]; co, ev, _m = ns._eval_mesh(bpy.data.objects[horse]); ev.to_mesh_clear()
+    out_ = co[:, 1] < -st_.hy + 0.06
+    if out_.any() and co[out_, 2].min() < st_.front_h + 0.1: return False
+    return bool(st_.fits(co[~out_, :2], 0.06)) and bool(out_.any())
 def stall_fields():
     """Top-level meta fields for grouping by stall template."""
     s = SCENE.get("stall", {}); return dict(stall_preset=s.get("preset", 0), stall_name=s.get("name", "legacy"), stall_group=s.get("group", "legacy"))
@@ -375,7 +404,7 @@ else:                                                            # -------------
     def stinc(st, key):
         if st is not None: st[key] += 1
     ti = 0; last_i = -1; CROP_PATIENCE = 60; BASE_PATIENCE = 250     # a frame that cannot be built (e.g. a neighbour-horse crop in a small stall with a lying horse): drop the crop, then the planned pose
-    while i < n and tries < n * (40 if CROPS else 15):
+    while i < n and tries < n * (40 if CROPS or NATURAL else 15):
         tries += 1; rng = random.Random(seed * 1000 + tries)
         if i != last_i: ti = 0; last_i = i
         ti += 1
@@ -385,6 +414,11 @@ else:                                                            # -------------
         crng = random.Random(seed * 7919 + tries)                # own random stream: the crop code never changes the other frames
         PL.clear(); PL.update(PLAN[i] if PLAN else {}); PERSON[0] = None
         if ti > BASE_PATIENCE: PL.pop("base", None)
+        if NATURAL:
+            nrng = random.Random(seed * 31 + i)
+            PL.setdefault("mount", nrng.choice(["corner", "corner", "wall"])); PL.setdefault("lens", "wide"); PL.setdefault("aspect", "16:9")
+            PL.setdefault("stall", 26); PL.setdefault("view", nrng.choice([20, 50, 70, 90, 90, 110, 140, 160]))
+            PL.setdefault("light", nrng.choice(["day_overcast", "day_overcast", "day_aisle_door"] if PL["stall"] == 20 else ["day_overcast"])); PL.setdefault("coat", nrng.choices(list(NAT_COATS), weights=list(NAT_COATS.values()))[0]); PL.setdefault("base", nrng.choices(list(NAT_POSES), weights=list(NAT_POSES.values()))[0])
         sc, cam, night, size = build_scene(rng, i); s2 = size / 2; fl = {}
         if dropped: fl["crop_dropped"] = dropped
         CUR_POSE.clear(); pk = None
@@ -398,15 +432,41 @@ else:                                                            # -------------
         if PL.get("coat"):
             import coats as _c; force["coat"] = PL["coat"]
             if PL["coat"] in _c.NO_PATTERN: force["pattern"] = "none"
+        if NATURAL: force.update(pattern=PL.get("pattern") or "none", state="clean", face=PL.get("face") or rng.choice(["none", "none", "star", "star", "strip", "star_strip", "blaze"]))
+        if NATURAL:                                               # mostly dark legs: none, or one or two low markings
+            import coats as _c; legs_ = {k: "none" for k in _c.LEGS}
+            for k in rng.sample(list(_c.LEGS), rng.choice([0, 0, 0, 1, 1, 2])): legs_[k] = rng.choice(["coronet", "pastern", "pastern", "sock"])
+            force["legs"] = legs_
         look = vr.horse_look(rng, **force) if "horses" in FEATURES else None; SCENE["horse"] = look
+        if NATURAL:
+            look["rug"] = None; look["dorsal"] = None; look["state"].update(gloss=rng.uniform(0.32, 0.55), dust=rng.uniform(0.0, 0.12))
+            if look.get("mane_style") in ("braided", "roached"): look["mane_style"] = "natural"
         rug = look["rug"] if look else rng.choice(RUGS) if rng.random() < 0.3 else None; fl["rug"] = rug is not None
         hloc = (rng.uniform(-limx, limx), rng.uniform(-limy, limy)); hyaw = rng.uniform(0, 6.283)
+        if NATURAL and "view" in PL: hyaw = 0.0
+        over = NATURAL and str(PL.get("base", "")).startswith("over_front") and getattr(STALL[0], "front_h", None)
+        if over:                                                  # head over the front wall: the body faces the aisle, the chest close to the wall
+            hloc = (rng.uniform(-limx, limx), -STALL[0].hy + rng.uniform(0.85, 1.25))
         if pk:
             horse = ns.build_horse_rig("horse", scale=look["scale"] if look else rng.uniform(0.88, 1.05), coat=look["coat"] if look else rng.choice(COATS), rug=rug, look=look)
             ns.INFO[horse]["pose"] = kind; K = pk["apply"](horse, hloc, hyaw)
+            if over:
+                head0 = math.atan2(K["withers"].y - K["croup"].y, K["withers"].x - K["croup"].x)
+                hyaw = -math.pi / 2 - head0 + math.radians(rng.uniform(-28, 28)); K = pk["apply"](horse, hloc, hyaw)
+            elif NATURAL and "view" in PL:                        # turn the body (croup -> withers) to the wanted angle against the direction to the camera
+                head0 = math.atan2(K["withers"].y - K["croup"].y, K["withers"].x - K["croup"].x)
+                hyaw = math.atan2(cam.location.y - hloc[1], cam.location.x - hloc[0]) - head0 + math.radians(PL["view"] + rng.uniform(-12, 12))
+                K = pk["apply"](horse, hloc, hyaw)
         else:
             horse, K = ns.make_horse("horse", kind, hloc, hyaw, scale=look["scale"] if look else rng.uniform(0.88, 1.05), coat=look["coat"] if look else rng.choice(COATS), rug=rug, rng=rng, model=MODEL, look=look)
-        if (not STALL[0].fits(ns.INFO[horse].get("xy"), WALL_MARGIN + 0.02)) if STALL[0] is not None else ns.INFO[horse]["extent"] > s2 - WALL_MARGIN: stinc(st, "scene"); continue     # horse would stick through a wall: try again
+        if (not (over_fits(horse) if over else STALL[0].fits(ns.INFO[horse].get("xy"), WALL_MARGIN + 0.02))) if STALL[0] is not None else ns.INFO[horse]["extent"] > s2 - WALL_MARGIN: stinc(st, "scene"); continue     # horse would stick through a wall: try again
+        if NATURAL:                                              # aim at the horse; no part of it much closer to the camera than the rest (or the head swells: "llama")
+            from mathutils import Vector as _V
+            pts = [_V(K[k]) for k in K]; mid = _V([(min(p[a] for p in pts) + max(p[a] for p in pts)) / 2 for a in range(3)])
+            cam.rotation_euler = (mid - cam.location).to_track_quat('-Z', 'Y').to_euler(); bpy.context.view_layer.update()
+            dist = [(p - cam.location).length for p in pts]
+            if ti < 200 and (min(dist) < 1.9 or max(dist) / min(dist) > 1.9): continue
+        if NATURAL and posecheck.bad(K): continue                 # head or neck look broken: another try
         cinfo = None
         if ck in ("frame_edge", "close_camera"):                 # camera cuts first: the light and the loose objects are placed for the final camera
             cinfo = (cr.setup_frame_edge if ck == "frame_edge" else cr.setup_close)(crng, cam, K)
@@ -414,6 +474,7 @@ else:                                                            # -------------
         from mathutils import Vector as _V
         FOCUS[0] = sum([_V(K[k]) for k in ("withers", "croup", "l_shoulder", "r_shoulder", "l_stifle", "r_stifle")], _V()) / 6
         cxy = [(K[k].x, K[k].y) for k in K]; mx_, my_ = sum(p[0] for p in cxy) / len(cxy), sum(p[1] for p in cxy) / len(cxy)
+        if NATURAL and STALL[0] is not None: STALL[0].hay_at = (K["nose"].x, K["nose"].y) if K["nose"].z < 0.75 else None      # a hay heap under the muzzle of an eating horse
         add_distractors(rng, size, fl, [(x, y, 0.45) for x, y in cxy] + [(mx_, my_, 0.75)])
         bpy.context.view_layer.update()
         if ck in ("wall", "human", "other_horse"):
@@ -436,6 +497,10 @@ else:                                                            # -------------
                 elif sum(1 for k in lab["kp"] if k[2] == 2) < 3: st["v2_lt3"] += 1
                 else: st["box_lt24"] += 1
             continue
+        if NATURAL and ti < 200:                                 # the whole horse in the frame and large enough
+            x1, y1, x2, y2 = lab["box"]
+            inside = all(t is not None and 4 <= t[0] < ns.W - 4 and 4 <= t[1] < ns.H - 4 for t in lab["true_xy"].values())
+            if not inside or max(y2 - y1, x2 - x1) < 0.42 * ns.H or sum(1 for k in lab["kp"] if k[2] == 2) < 10: continue
         if ck and sum(r == cr.REASON_OF[ck] for r in lab["reasons"].values()) < 2: st["not_achieved"] += 1; continue      # the intended cause hides no point
         name = f"syn_{seed:02d}_{i:04d}"
         if os.environ.get("CROP_BLEND") == "1" and ck: bpy.ops.wm.save_as_mainfile(filepath=f"{out}/{name}.blend", copy=True)

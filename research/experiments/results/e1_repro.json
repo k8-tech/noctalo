@@ -1,0 +1,54 @@
+{
+ "day": {
+  "images": 35,
+  "found": 6,
+  "found_rate": 0.171,
+  "pck10_all": 0.134,
+  "pck10": {
+   "head": 0.102,
+   "body": 0.152,
+   "front_legs": 0.195,
+   "hind_legs": 0.086
+  },
+  "mean_err_diag_found": 0.142
+ },
+ "ALL": {
+  "images": 76,
+  "found": 30,
+  "found_rate": 0.395,
+  "pck10_all": 0.263,
+  "pck10": {
+   "head": 0.306,
+   "body": 0.261,
+   "front_legs": 0.338,
+   "hind_legs": 0.184
+  },
+  "mean_err_diag_found": 0.097
+ },
+ "wyze": {
+  "images": 5,
+  "found": 1,
+  "found_rate": 0.2,
+  "pck10_all": 0.05,
+  "pck10": {
+   "head": 0.1,
+   "body": 0.0,
+   "front_legs": 0.0,
+   "hind_legs": 0.125
+  },
+  "mean_err_diag_found": 0.119
+ },
+ "night": {
+  "images": 36,
+  "found": 23,
+  "found_rate": 0.639,
+  "pck10_all": 0.399,
+  "pck10": {
+   "head": 0.492,
+   "body": 0.381,
+   "front_legs": 0.463,
+   "hind_legs": 0.306
+  },
+  "mean_err_diag_found": 0.082
+ }
+}

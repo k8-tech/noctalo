@@ -1086,10 +1086,10 @@ def pixel_box(sc, name, path, mask=None, samples=64):
     old = (sc.render.film_transparent, sc.cycles.samples, sc.cycles.use_denoising, sc.render.image_settings.color_mode)
     sc.render.film_transparent = True; sc.cycles.samples = samples; sc.cycles.use_denoising = False; sc.render.image_settings.color_mode = 'RGBA'
     for o in sc.objects:
-        if o.type in ('MESH', 'CURVES') and o.name not in parts and o.name not in INFO[name].get("hair_objs", ()): o.is_holdout = True
+        if o.type in ('MESH', 'CURVES', 'CURVE') and o.name not in parts and o.name not in INFO[name].get("hair_objs", ()): o.is_holdout = True
     render(sc, path); a = np.asarray(Image.open(path).convert("RGBA"))[..., 3] > 127
     for o in sc.objects:
-        if o.type in ('MESH', 'CURVES'): o.is_holdout = False
+        if o.type in ('MESH', 'CURVES', 'CURVE'): o.is_holdout = False
     sc.render.film_transparent, sc.cycles.samples, sc.cycles.use_denoising, sc.render.image_settings.color_mode = old
     if mask is not None: a &= mask > 0
     ys, xs = np.nonzero(a)
@@ -1133,7 +1133,7 @@ def marker_pass(sc, name, K, path, mask=None):
     black = mat("mk_black", (0, 0, 0), 1.0); marks = []; saved_m = []; saved_h = []
     specs = {k: marker_spec(name, k, K[k]) for k in KPT}     # before the materials change (needs the evaluated mesh)
     for o in sc.objects:
-        if o.type in ('MESH', 'CURVES'):
+        if o.type in ('MESH', 'CURVES', 'CURVE'):
             for sl in o.material_slots: saved_m.append((sl, sl.material)); sl.material = black
         elif o.type == 'LIGHT': saved_h.append((o, o.hide_render)); o.hide_render = True
     for k, col in zip(KPT, MARKER_RGB):
@@ -1154,7 +1154,7 @@ def marker_pass(sc, name, K, path, mask=None):
         return [int((lit & (code == (c[0] // 127) * 9 + (c[1] // 127) * 3 + (c[2] // 127))).sum()) for c in MARKER_RGB]
     seen = count()
     if os.environ.get("NOCTA_KEEP_MARKERS") == "1": os.replace(path, path[:-4] + "_seen.png")   # keep the occluded pass too
-    hidden = [(o, o.hide_render) for o in sc.objects if o.type in ('MESH', 'CURVES') and o not in marks]
+    hidden = [(o, o.hide_render) for o in sc.objects if o.type in ('MESH', 'CURVES', 'CURVE') and o not in marks]
     for o, _h in hidden: o.hide_render = True
     alone = count()
     for o, h in hidden + saved_h: o.hide_render = h

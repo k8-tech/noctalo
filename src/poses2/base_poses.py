@@ -106,6 +106,18 @@ add("get_up_2", "trans", {"pitch": 16, **both(fr, sh_p=62, el=-6, ca=0, fe=20), 
 add("get_up_3", "trans", {"pitch": 6, **both(fr, sh_p=24, el=-2, ca=0, fe=6), **both(hd, hip_p=14, st=26, ho=30, hf=6), "n1_p": 4, "n2_p": 4},
     contacts=ST("FL", "FR", "HL", "HR"), static=False, com_tol=0.15, label="встаёт, фаза 3")
 
+# ═════════════ ПО РЕАЛЬНЫМ КАДРАМ (только режим --natural) ═════════════
+# Не входят в ORDER, поэтому обычная выборка поз и доли датасета не меняются; берутся только по имени (base=...).
+def real(name, group, dofs, label):
+    POSES[name] = (dict(dofs), Meta(name, group, "feet", ALL4, (), True, 0.05)); POSES[name][1].label = label
+
+
+real("graze_stride", "eat", {"n1_p": -95, "n2_p": -4, "h_p": 34, "pitch": -4, **fr("L", sh_p=24, el=2), **fr("R", sh_p=-10), **hd("L", hip_p=-8), **hd("R", hip_p=8)}, "ест с пола, ноги вразножку")
+real("head_low", "stand", {"n1_p": -48, "n2_p": -14, "h_p": -8, **hd("L", hip_p=-5)}, "голова опущена")
+real("stride_stand", "stand", {**fr("L", sh_p=16), **fr("R", sh_p=-9), **hd("L", hip_p=-10), **hd("R", hip_p=9), "n1_p": -8, "n1_y": 10, "h_y": 8}, "стоит, ноги вразножку")
+real("over_front", "stand", {"n1_p": -18, "n2_p": -6, "h_p": 12}, "тянет голову через переднюю стенку")
+real("over_front_turn", "stand", {"n1_p": -14, "n2_p": 0, "h_p": 14, "n1_y": 18, "n2_y": 16, "h_y": 14}, "смотрит в проход")
+
 # соседи для интерполяции (рёбра графа переходов); внутри группы соседями считаются все позы группы
 CHAINS = [["stand_straight", "sniff_floor", "lie_down_1", "lie_down_2", "lie_down_3", "lie_chest_legs_tucked"],
           ["lie_chest_legs_tucked", "lie_chest_legs_stretched", "get_up_1", "get_up_2", "get_up_3", "stand_straight"],

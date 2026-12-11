@@ -17,6 +17,7 @@ from mathutils import Vector
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import nocta_synth as ns
 
+CLEAN = os.environ.get("NOCTA_CLEAN") == "1"   # reference frames: no sensor noise, glare, vignette, blur, JPEG or on-screen text (exposure and white balance stay)
 LUX_PER_UNIT = 25000.0                     # lux in one Blender sun unit (sunny day: sun 4.0 = 100 klux)
 # Blender light power -> irradiance (measured): sun S: E = S;  point/spot P: E = P / (4 pi d^2);  area P: E = P / (pi d^2)   [units of sun strength]
 def _E(lux): return lux / LUX_PER_UNIT
@@ -432,7 +433,7 @@ def meter(L, P, rng):
 def develop(lin, P, rng=None, salt=0):
     """Scene-linear render -> what the camera outputs (8-bit RGB). Returns (PIL image, info dict)."""
     rng = rng or random.Random(P["seed"]); nrng = np.random.default_rng(P["seed"] + 7919 * (salt + 1)); jr = random.Random(P["seed"] + 31 * salt)
-    a = optics(np.asarray(lin, np.float32), P, rng); H, W, _ = a.shape; mono = P["mode"] == "ir"
+    a = np.asarray(lin, np.float32) if CLEAN else optics(np.asarray(lin, np.float32), P, rng); H, W, _ = a.shape; mono = P["mode"] == "ir"
     if mono: a = np.repeat(a.mean(axis=2, keepdims=True), 3, axis=2)                          # IR-cut filter out: all channels see the same IR light
     L = a.mean(axis=2)
     # --- auto exposure: shutter first, then gain
@@ -441,7 +442,8 @@ def develop(lin, P, rng=None, salt=0):
     s = a * Xc                                                                                         # sensor signal, 1.0 = full scale
     # --- sensor: shot noise (grows with gain: fewer photons per output level) + read noise, rolling flicker, row noise
     nf, rd = P["nf"], P["read"]; sd = np.sqrt(np.clip(gain * s, 0, None) / nf + (gain * rd / nf) ** 2)
-    amp = float(P["banding"])
+    if CLEAN: sd = sd * 0.0
+    amp = 0.0 if CLEAN else float(P["banding"])
     if amp > 0:
         yy = np.arange(H, dtype=np.float32)[:, None, None]
         s = s * (1 + amp * np.sin(2 * math.pi * yy / P["banding_period"] + P["banding_phase"]))
@@ -452,7 +454,7 @@ def develop(lin, P, rng=None, salt=0):
     if gain > 12: s = s + nrng.normal(0, 1, (H, 1, 1)).astype(np.float32) * (0.15 * float(sd.mean()))     # row noise at high gain
     s = np.clip(s, 0, 1)                                                                               # the sensor saturates per channel
     # --- ISP: denoise (smears what the noise left, stronger at high gain), white balance, colour, tone
-    nr = P["nr"] * min(1.0, 0.25 + math.log2(gain + 1) / 5)
+    nr = 0.0 if CLEAN else P["nr"] * min(1.0, 0.25 + math.log2(gain + 1) / 5)
     if nr > 0.12:
         sg = float(np.median(sd)) * 2.5 * nr + 1e-4; s = cv2.bilateralFilter(s.astype(np.float32), d=5 if gain < 20 else 7, sigmaColor=sg * 2.5, sigmaSpace=1.5 + 2.0 * nr)
         if not mono: lum = s.mean(axis=2, keepdims=True); s = lum + _blur(s - lum, 0.8 + 1.8 * nr)           # chroma blotches
@@ -461,10 +463,10 @@ def develop(lin, P, rng=None, salt=0):
         m = (s > 0.01) & (s < 0.92); w = np.exp(-(((np.mgrid[0:H, 0:W][1] - W / 2) / W) ** 2 + ((np.mgrid[0:H, 0:W][0] - H / 2) / H) ** 2) / 0.3)[..., None] * m.all(axis=2, keepdims=True)
         if w.sum() < 50: w = np.ones_like(w)
         mr, mg, mb = [(s[..., k:k + 1] * w).sum() / w.sum() + 1e-6 for k in range(3)]
-        k = P["awb_k"]; gr = np.clip((mg / mr) ** k * (1 + P["awb_err"][0]), 0.45, 3.0); gb = np.clip((mg / mb) ** k * (1 + P["awb_err"][1]), 0.45, 3.0)   # R/B only: green cast stays
+        k = P["awb_k"]; ae_ = (0.0, 0.0) if CLEAN else P["awb_err"]; gr = np.clip((mg / mr) ** k * (1 + ae_[0]), 0.45, 3.0); gb = np.clip((mg / mb) ** k * (1 + ae_[1]), 0.45, 3.0)   # R/B only: green cast stays
         gains = (float(gr), 1.0, float(gb)); s = np.clip(s * np.array(gains, np.float32), 0, 1)
         sat = P["sat"] * float(np.clip(1.0 - 0.18 * math.log2(gain), 0.3, 1.0)); lum = (s * np.array([.2126, .7152, .0722], np.float32)).sum(axis=2, keepdims=True); s = np.clip(lum + (s - lum) * sat, 0, 1)
-    y = s ** (1 / 2.2); k = P["contrast"]; y = (1 - k) * y + k * (y * y * (3 - 2 * y)); y = P["black"] / 255 + y * (1 - P["black"] / 255)
+    y = s ** (1 / 2.2); k = P["contrast"]; y = (1 - k) * y + k * (y * y * (3 - 2 * y)); bl_ = 0.0 if CLEAN else P["black"]; y = bl_ / 255 + y * (1 - bl_ / 255)
     out = np.clip(y * 255 + 0.5, 0, 255).astype(np.uint8)
     info = dict(gain_db=round(20 * math.log10(gain), 1), shutter_s=round(shutter, 5), ev_vs_ref=round(math.log2(Xc / X0), 2), wb_gains=[round(g, 2) for g in gains], mode=P["mode"],
                 noise_sd_dn=round(float(np.median(sd)) * 255, 1), clipped_pct=round(float((s.max(axis=2) >= 0.995).mean() * 100), 2), under_exposed=bool(X > Xmax * 1.0001), over_exposed=bool(X < Xmin / 1.0001))
@@ -472,6 +474,7 @@ def develop(lin, P, rng=None, salt=0):
 
 def finish(im, rng, overlay=True, salt=0):
     """The camera's own softening, sharpening, JPEG and the on-screen text (same as gen.camera_effects after the sensor part)."""
+    if CLEAN: return im
     im = im.filter(ImageFilter.GaussianBlur(rng.uniform(0.3, 0.8)))
     if rng.random() < 0.5: im = im.filter(ImageFilter.UnsharpMask(radius=rng.uniform(1.0, 2.0), percent=int(rng.uniform(60, 140)), threshold=1))
     if rng.random() < 0.7:
