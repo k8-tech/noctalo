@@ -36,7 +36,7 @@ WEIGHTS = {  # share of the preset inside its category (normalised per category)
 # CCTV profile (0.9): the real stall cameras are in IR night mode about half of the time (research/00_SUMMARY.md: ~50 % of real frames are night),
 # so IR presets make 42 % of the frames (night .50 x IR weight .84); the remaining night is duty lamp / torch / very dark.
 CCTV_SHARES = {"day": 0.27, "twilight": 0.07, "artificial": 0.16, "night": 0.50}
-CCTV_WEIGHTS = {**WEIGHTS, "night_ir_weak": .26, "night_ir_medium": .36, "night_ir_strong": .22, "night_duty_lamp": .08, "night_flashlight": .03, "edge_very_dark": .05}
+CCTV_WEIGHTS = {**WEIGHTS, "night_ir_weak": .26, "night_ir_medium": .36, "night_ir_strong": .22, "night_duty_lamp": .08, "night_flashlight": .03, "edge_very_dark": .02}   # v0.10: very dark 5 % -> 2 % (pure noise)
 
 def parse_shares(s):
     """'day=.4,twilight=.1,artificial=.2,night=.3' -> dict (normalised to 1). Missing categories keep their default."""

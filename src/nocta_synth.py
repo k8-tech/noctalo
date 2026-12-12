@@ -812,6 +812,16 @@ P_STERNAL = {**leg_pose((-5, -88, 168, 40), (-78, 118, -128, 30)), "neck": (10, 
 def P_LATERAL(side):      # side: "l" or "r" = the side the horse lies on
     return {**leg_pose((-14, -10, 22, 15), (-10, 14, -12, 15)), "neck": (28, 0, 0), "_roll": 90.0 if side == "l" else -90.0}
 
+def _p2rig(pose, mirrored=False):
+    """Rig pose of a poses2 base pose (v0.10: the clips lie in the same anatomically checked poses as the stills)."""
+    from poses2 import base_poses as _bp, rig_map as _rm
+    d, m = _bp.mirror(*_bp.POSES[pose]) if mirrored else _bp.POSES[pose]
+    return _rm.to_rig(d, m)
+P_STERNAL_V09, P_LATERAL_V09 = P_STERNAL, P_LATERAL
+P_STERNAL = {**_p2rig("lie_chest_legs_tucked"), "neck": (10, 0, 0), "head": (10, 0, 0), "tail_master.001": (11, 0, 0)}
+def P_LATERAL(side):      # side: "l" or "r" = the side the horse lies on (the base pose lies on its right side)
+    return {**_p2rig("lie_side_flat", mirrored=(side == "l")), "neck": (28, 0, 0)}
+
 def _lie_down(t):
     """Standing -> head down, legs gathered -> on the knees -> hindquarters down -> on the chest."""
     keys = [(0.00, P_STAND),

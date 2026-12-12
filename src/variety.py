@@ -9,7 +9,7 @@ import nocta_synth as ns
 # ---------------------------------------------------------------- 1. cameras
 MOUNTS = ("center", "corner", "wall")
 LENSES = ("fisheye", "wide")             # equisolid fisheye / ordinary rectilinear wide angle
-CCTV_LENS = dict(fov=(90.0, 125.0), barrel=(0.35, 0.85))   # lens "cctv" (2.8-4 mm CCTV lens): horizontal FOV, barrel parameter a of nocta_synth.cctv_lens
+CCTV_LENS = dict(fov=(95.0, 128.0), barrel=(0.35, 0.85))   # lens "cctv" (2.8-4 mm CCTV lens): horizontal FOV, barrel parameter a of nocta_synth.cctv_lens
 ASPECTS = {"4:3": (640, 480), "16:9": (640, 360)}
 
 def camera_pose(rng, size, mount):
@@ -264,10 +264,20 @@ WALLS = {"planks": lambda M, c, r: wall_planks(M, c, r), "planks_weathered": lam
          "plywood": wall_plywood, "concrete": wall_concrete, "brick": wall_brick, "metal": wall_metal,
          "painted_boards": wall_painted_boards, "plaster": wall_plaster, "wood_and_plaster": wall_mixed}
 
+REAL_SCENE = lambda: os.environ.get("NOCTA_REAL_SCENE") == "1"     # v0.10 realistic stalls (CCTV profile): muted paint, relief bedding, fewer props
+
+def muted(nt, col, rng, lo=0.45, hi=0.8):
+    """Real stable paint and wood seen through a cheap camera are far less saturated than our base colours: scale the saturation."""
+    h = nt.nodes.new("ShaderNodeHueSaturation"); h.inputs["Saturation"].default_value = rng.uniform(lo, hi)
+    if isinstance(col, bpy.types.NodeSocket): nt.links.new(col, h.inputs["Color"])
+    else: h.inputs["Color"].default_value = rgb(col)
+    return h.outputs["Color"]
+
 def wall_material(name, style, axis, rng, dirty=None):
     """Material of one stall wall of the given style; axis "x"/"y" = the direction the wall runs in."""
     M = Mat(name); co = world_coords(M.nt, "wall" + axis, rng); col, bump, rough, bs = WALLS[style](M, co, rng)
     col = dirt(M, col, co, rng, "wall", rng.uniform(0.2, 0.9) if dirty is None else dirty)
+    if REAL_SCENE(): col = muted(M.nt, col, rng, *((0.75, 1.0) if style in ("planks", "planks_weathered", "plywood", "brick") else (0.4, 0.7)))
     return M.finish(col, rough=rough, bump=bump, bump_strength=bs, metallic=0.6 if style == "metal" else 0.0, spec=0.3)
 
 # --- floors

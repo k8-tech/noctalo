@@ -14,6 +14,11 @@ SERIES = [
          what="night IR: rolls on the floor"),
     dict(id=5, stall=22, light="day_sun_hard",    coat="bay",            mount="center", lens="wide",    aspect="4:3",  segments=[("walk", 0, 1, 20)], edge=True,
          what="day: walks around the stall and partly leaves the frame at the edge"),
+    # v0.10, CCTV profile (run with --cctv 1): fixed barrel-lens camera high on the wall, realistic box, no lying
+    dict(id=6, stall=26, light="day_overcast",    coat="chestnut_light", cctv_mount="wall",   lens="cctv", aspect="16:9", segments=[("walk", 0, 1, 10), ("eat", 0, 1, 10)], edge=False,
+         what="CCTV day: walks a few steps, then eats from the floor"),
+    dict(id=7, stall=26, light="night_ir_medium", coat="bay",            cctv_mount="corner", lens="cctv", aspect="16:9", segments=[("stand", 0, 0.5, 5), ("flank_watch", 0, 1, 9), ("paw", 0, 1, 6)], edge=False,
+         what="CCTV night IR: stands, looks at its flank, then paws (discomfort / unstable)"),
 ]
 def frame_plan(spec):
     """-> list of (clip, fraction of the clip, frame index) for the series."""

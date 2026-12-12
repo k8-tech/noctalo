@@ -1,4 +1,4 @@
-"""Balanced plan: python make_plan.py <out_dir> [n=1000] [seed=1] [--profile v1|cctv] [--chunk 100] [--val-iid 0.05] [--val-ood 0.10] [--clip-share 0.25]
+"""Balanced plan: python make_plan.py <out_dir> [n=1000] [seed=1] [--profile v1|cctv] [--chunk 100] [--val-iid 0.05] [--val-ood 0.10] [--clip-share 0.25] [--ref-share 0.30]
 Writes plan_01.json ... (chunks) and plan_all.json, plus plan_summary.json.
 
 --profile v1 (default, unchanged 0.8 behaviour): every stall template n/25 times, every base pose >= 15, every coat >= 10, light presets by
@@ -14,7 +14,7 @@ Writes plan_01.json ... (chunks) and plan_all.json, plus plan_summary.json.
            (every val_ood frame has at least one held-out factor, half of them all three); "val_iid" frames come from the training distribution."""
 import sys, os, json, random, re, ast, collections
 args = sys.argv[1:]; opt = {}
-for k in ("--profile", "--chunk", "--val-iid", "--val-ood", "--clip-share"):
+for k in ("--profile", "--chunk", "--val-iid", "--val-ood", "--clip-share", "--ref-share"):
     if k in args: j = args.index(k); opt[k] = args[j + 1]; del args[j:j + 2]
 out = args[0]; n = int(args[1]) if len(args) > 1 else 1000; seed = int(args[2]) if len(args) > 2 else 1
 PROFILE = opt.get("--profile", "v1"); CHUNK = int(opt.get("--chunk", 100))
@@ -79,6 +79,8 @@ else:
         st = [tr_stalls[i % len(tr_stalls)] for i in range(k)]; rng.shuffle(st)
         return st, expand(quota(tr_lights, k, minimum)), expand(quota(tr_coats, k, 0))
     st_tr, li_tr, co_tr = draw_train(n_tr + n_iid, 3 if n >= 500 else 0)
+    REF_SHARE = float(opt.get("--ref-share", 0.30))                   # v0.10: stall 26 (the box rebuilt from the real camera frames) in this share
+    for i in rng.sample(range(len(st_tr)), int(round(REF_SHARE * len(st_tr)))): st_tr[i] = 26
     # val_ood: each frame gets one, two or all three held-out factors (half all three); the rest from the training pools
     st_o, li_o, co_o = [], [], []
     for i in range(n_ood):
@@ -91,8 +93,8 @@ else:
     beh = expand(quota(BEH, n)); use = collections.Counter()
     poses = []
     for c in beh:
-        if rng.random() < CLIP_SHARE and bh.CLIPS_OF[c]:
-            cands = bh.CLIPS_OF[c]
+        if rng.random() < CLIP_SHARE and [x for x in bh.CLIPS_OF[c] if x != "roll"]:
+            cands = [x for x in bh.CLIPS_OF[c] if x != "roll"]                # v0.10: no rolling snapshots (on the back, legs up)
             if c == "lying": cands = [x for x in cands if (bh.LYING_SUB.get(x, "sternal") == "lateral") == (rng.random() < LYING_LATERAL)] or cands
             k = min(cands, key=lambda x: (use["clip:" + x], rng.random())); use["clip:" + k] += 1; poses.append(dict(clip=k))
         else:

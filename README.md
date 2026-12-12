@@ -28,3 +28,12 @@ caffeinate -i scripts/run_train_v1.sh                      # обучение, r
 Every output folder gets `env_<seed>.json` (commit, versions). Details: docs/CHANGELOG.md, section 0.9.
 
 Проверка проекции: `.venv/bin/python src/calib.py`. Отчёт первого обучения: runs/pose_v1/REPORT.md.
+
+## v0.10: realistic stalls, lying poses, horse size (see docs/GENERATION.md)
+
+```bash
+.venv/bin/python src/make_plan.py out/v10_plans 1000 10 --profile cctv --chunk 100
+.venv/bin/python src/gen.py out/v10/chunk_01 100 1001 --features all,stalls --stall-share 1 --pose-source mix --lighting 1 --cctv 1 --plan out/v10_plans/plan_01.json
+.venv/bin/python src/gen.py out/v10_series 1 1101 --features all,stalls --stall-share 1 --pose-source mix --lighting 1 --cctv 1 --series 6,7
+.venv/bin/python scripts/pack_v09.py out/v10/packed out/v10/chunk_*
+```

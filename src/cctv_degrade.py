@@ -18,12 +18,17 @@ from PIL import Image, ImageDraw, ImageFont
 
 # ranges are per camera (drawn once per scene / clip); colour vs IR night
 PARAMS = dict(
-    colour=dict(noise=(3.5, 9.0), chroma=(0.15, 0.45), sharpen_p=0.95, sharpen_radius=(0.6, 1.4), sharpen_amount=(1.2, 3.0), jpeg_q=(70, 93), sat=(1.0, 1.25)),
-    ir=dict(noise=(0.2, 1.0), chroma=(0.0, 0.0), sharpen_p=0.75, sharpen_radius=(0.8, 1.6), sharpen_amount=(0.6, 1.5), jpeg_q=(55, 85), sat=(1.0, 1.0)),
+    colour=dict(noise=(2.5, 7.5), chroma=(0.15, 0.45), sharpen_p=0.95, sharpen_radius=(0.6, 1.4), sharpen_amount=(1.2, 3.0), jpeg_q=(70, 93), sat=(1.0, 1.25)),
+    ir=dict(noise=(0.15, 0.8), chroma=(0.0, 0.0), sharpen_p=0.75, sharpen_radius=(0.8, 1.6), sharpen_amount=(0.6, 1.5), jpeg_q=(55, 85), sat=(1.0, 1.0)),
 )
 DEVELOP_OVER = dict(sat=(1.25, 1.65), nr=(0.05, 0.3), contrast=(0.12, 0.35))   # lighting.develop() settings of a CCTV camera in colour mode
 DEVELOP_OVER_IR = dict(nr=(0.6, 0.9))                                           # IR night: strong in-camera denoise (real IR frames are smooth)
 OSD_P = 0.85            # share of frames with an on-screen display
+# v0.10: a share of cameras are "clean" (a good camera in good light): little noise, mild sharpening, high JPEG quality
+CLEAN_P = 0.18
+CLEAN_OVER = dict(colour=dict(noise=(0.6, 2.2), chroma=(0.05, 0.15), sharpen_amount=(0.6, 1.4), jpeg_q=(88, 96)),
+                  ir=dict(noise=(0.05, 0.3), sharpen_amount=(0.5, 1.0), jpeg_q=(80, 92)))
+CLEAN_DEVELOP = dict(nr=(0.35, 0.6))
 H264_P = 0.0            # share of frames compressed with H.264 instead of JPEG (needs ffmpeg; 0 in the generator by default: speed, determinism)
 
 
@@ -32,7 +37,12 @@ def camera(P_develop, seed):
     the output-stage parameters. Used by gen.py and by scripts/tools/degrade_stats.py --redevelop (so re-developing follows the current ranges)."""
     rng = random.Random(seed); ir = P_develop["mode"] == "ir"
     P_develop.update({k: rng.uniform(*v) for k, v in (DEVELOP_OVER_IR if ir else DEVELOP_OVER).items()})
-    return sample(rng, ir)
+    clean = rng.random() < CLEAN_P
+    if clean and not ir: P_develop.update({k: rng.uniform(*v) for k, v in CLEAN_DEVELOP.items()})
+    # v0.10: a little less sensor noise overall (bigger full-well "nf" = more photons per level); clean cameras much less
+    if "nf" in P_develop: P_develop["nf"] = P_develop["nf"] * (rng.uniform(3.0, 5.0) if clean else rng.uniform(1.3, 2.2))
+    o = sample(rng, ir, CLEAN_OVER["ir" if ir else "colour"] if clean else None); o["clean"] = clean
+    return o
 
 
 def sample(rng, ir, over=None):

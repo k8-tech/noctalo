@@ -6,6 +6,45 @@
 
 Изменения в 0.3: новая модель лошади, зона денника по полу и стенам, точки в закрашенной области получают v=1, проверка бокса против попиксельной маски. В 0.2: соседняя лошадь, человек, ведро и кормушка, попона, эффекты камеры, наложения.
 
+## Version 0.10: realistic stalls, lying poses, more standing poses, horse size, less noise (2026-12-12)
+
+Driven by Lex's review of the v0.9 trial batch and reference frames (the stall-26 natural renders were judged good). Everything below applies to
+the CCTV profile (`--cctv 1`, `make_plan --profile cctv`); `NOCTA_REAL_SCENE=0` turns the stall changes off. Full description of the pipeline:
+docs/GENERATION.md.
+
+- **Realistic stalls** (`stalls.py`, `variety.py`, `make_plan.py`). The relief bedding of the natural mode (`bedding.py`: an uneven ground mesh
+  with straw / hay strands, shavings or soil clods) now covers the stall floor in the CCTV profile; rubber-mat floors are the exception.
+  - Wall paint, plaster and metal are desaturated to 40–70 % saturation, and wood and brick to 75–100 %. Floor materials go to 55–85 %.
+  - Hay nets appear in 25 % of stalls (was 55 %) and hay piles in 20 % (was 50 %).
+  - Stall 26, the box rebuilt from the real camera frames, now takes 30 % of the train / val_iid frames (`--ref-share`).
+- **Horse size.** In the v0.9 trial the median box area was 0.16–0.19 of the frame, against 0.118 for the real frames.
+  - Template footprints are scaled by 1.05–1.3 and capped at 5.6 m. The real boxes are 3.6–4.5 m and the templates were on the small side.
+  - The CCTV lens HFOV is 95–128° (it was 90–125°).
+  - The spread of sizes is kept (horse near the camera wall, small horse at the far wall). See the batch table below.
+- **Lying poses** (`poses2/base_poses.py`, `poses2/sampler.py`, `poses2/horse_skel.py`).
+  - Sternal: the body leans 12° onto one hip, both hind legs fold to the upper side (the upper one along the belly with the hoof near the
+    elbow, the lower one under the belly), and the forelegs fold under the chest. The old poses were symmetric "frog" poses with both hind
+    legs splayed, which a horse does not do and which is very visible from a high camera.
+  - Lateral: roll 82° instead of 90°, so the legs come down to the bedding. The legs are relaxed and slightly flexed, the upper legs rest
+    over the lower ones, and the head lies flat.
+  - The sampler no longer blends poses whose body roll differs by more than 30°. In v0.9, half the lateral frames were a blend with a
+    sternal pose: a horse half-rolled with the legs in the air.
+  - Plan clip snapshots no longer include "roll" (on the back, legs up).
+  - Plausibility check, lying only: hooves and legs may press 7 cm into the bedding. A folded hind cannon may overlap the thigh by
+    17 cm (soft tissue).
+- **More standing / eating poses.** 8 new base poses: look_over_shoulder, doze_head_low, stand_wide_front, stand_nose_forward,
+  stand_alert_tail_up, groom_foreleg (class other), eat_hay_net, eat_corner_feeder. The 5 poses taken from real frames for the natural mode
+  (graze_stride, head_low, stride_stand, over_front, over_front_turn) join the general sampler. Standing group: 12 → 22 poses, eating: 3 → 6.
+  Acceptance rate is 69–82 % per base, apart from graze_stride 31 % and stride_stand 45 %. `poses2/render_rig.py library out.png group:stand`
+  renders a chosen subset.
+- **Less noise** (`cctv_degrade.py`, `lighting.py`).
+  - Colour noise σ is 2.5–7.5 (it was 3.5–9) and IR σ is 0.15–0.8 (it was 0.2–1.0).
+  - The sensor full-well `nf` is scaled ×1.3–2.2, so there is less gain noise in the dark.
+  - 18 % of cameras are "clean": nf ×3–5, stronger ISP denoise, σ 0.6–2.2, mild sharpening, JPEG 88–96. Meta: `cctv.clean`.
+  - The `edge_very_dark` light preset drops from 5 % to 2 % of frames (it was almost pure noise).
+- **Video-like series**: `series.py` ids 6 (day, walks then eats) and 7 (night IR, stands, looks at the flank, paws), CCTV camera, stall 26,
+  20 frames at 5 fps. Run with `--cctv 1 --series 6,7`.
+
 ## Version 0.9: CCTV camera profile, behaviour quotas, held-out validation, provenance (2026-12-12)
 
 Driven by research/00_SUMMARY.md sections 5 and 8 (synthetic geometry and degradation did not match the real stall CCTV). Default behaviour without

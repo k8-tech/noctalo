@@ -26,7 +26,10 @@ BASE = {
     # unstable (0.9)
     "point_front": "unstable", "rocked_back": "unstable", "shift_hind": "unstable", "step_in_place": "unstable",
     "camped_under": "unstable", "look_flank_shift": "unstable",
-    # natural-mode poses
+    # v0.10 standing / eating
+    "look_over_shoulder": "resting", "doze_head_low": "resting", "stand_wide_front": "resting", "stand_nose_forward": "resting",
+    "stand_alert_tail_up": "resting", "groom_foreleg": "other", "eat_hay_net": "feeding", "eat_corner_feeder": "feeding",
+    # natural-mode poses (in the general sampler since v0.10)
     "graze_stride": "feeding", "head_low": "resting", "stride_stand": "resting", "over_front": "resting", "over_front_turn": "resting",
 }
 

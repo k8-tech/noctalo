@@ -1,5 +1,5 @@
 """Рендер поз на риге из assets/horse-rigged.blend.
-  python poses2/render_rig.py library out.png      — все базовые позы
+  python poses2/render_rig.py library out.png [names|group:lie]  — все базовые позы (или выбранные)
   python poses2/render_rig.py variation out.png    — 12 кадров разброса вокруг одной позы
 """
 import sys, os, math, random
@@ -37,7 +37,9 @@ def sheet(tiles, out, cols):
 def main(what, out):
     sc = setup(); tmp = os.path.join(os.path.dirname(out) or ".", "_rig_tmp.png"); tiles = []
     if what == "library":
-        for i, n in enumerate(bp.ORDER, 1):
+        only = sys.argv[3].split(",") if len(sys.argv) > 3 else None          # optional: comma-separated pose names (or a group: group:lie)
+        names = [n for n in bp.ORDER if not only or n in only or f"group:{bp.POSES[n][1].group}" in only]
+        for i, n in enumerate(names, 1):
             d, m = bp.POSES[n]; f, P, root, info = hs.solve(d, m); bad = hs.check(f, P, m, info)
             tiles.append((shot(sc, P, m, path=tmp), f"{i}. {m.label}", not bad)); print(i, n, flush=True)
         sheet(tiles, out, 6)

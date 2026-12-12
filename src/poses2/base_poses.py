@@ -46,20 +46,38 @@ add("eat_floor", "eat", {"n1_p": -95, "n2_p": 0, "h_p": 36, "pitch": -4, **fr("L
 add("eat_feeder", "eat", {"n1_p": -38, "n2_p": -8, "h_p": 24, "pitch": 1, "t0_y": 6}, label="ест из кормушки")
 add("drink", "eat", {"n1_p": -78, "n2_p": -10, "h_p": 24, "pitch": -2, **fr("L", sh_p=10), **fr("R", sh_p=-8), "t0_y": -8}, label="пьёт")
 
+# ═════════════ СТОИТ / ЕСТ: добавлено в v0.10 (разнообразие стоячих поз, без лёжа) ═════════════
+add("look_over_shoulder", "stand", {"n1_y": 50, "n2_y": 46, "h_y": 28, "n1_p": 8, "n2_p": 6, "h_p": 10, "roll": -2}, label="оглядывается назад через плечо")
+add("doze_head_low", "stand", {**hd("L", hip_p=16, st=24, ho=28, hf=34, hip_a=-3), **hd("R", hip_a=-6), "roll": -3, "n1_p": -60, "n2_p": -14, "h_p": 0},
+    contacts={**ST("FL", "FR", "HR"), "HL": ("hoof", "touch")}, label="дремлет: задняя нога на зацепе, голова низко")
+add("stand_wide_front", "stand", {**fr("L", sh_a=8, sh_p=6), **fr("R", sh_a=8, sh_p=-4), "n1_p": -14, "n2_p": -4}, label="передние ноги широко")
+add("stand_nose_forward", "stand", {"n1_p": -6, "n2_p": -16, "h_p": 34, **fr("L", sh_p=6), "pitch": -1}, label="тянет нос вперёд (к стене / двери)")
+add("stand_alert_tail_up", "stand", {"n1_p": 22, "n2_p": 20, "h_p": 26, "n1_y": -20, "n2_y": -18, "h_y": -14, "t0_p": -50}, label="насторожилась, хвост поднят")
+add("groom_foreleg", "stand", {"n1_p": -70, "n2_p": -20, "h_p": 10, "n1_y": 30, "n2_y": 26, "h_y": 20, **fr("L", sh_p=8)}, label="чешет зубами переднюю ногу")
+add("eat_hay_net", "eat", {"n1_p": -4, "n2_p": 4, "h_p": 30, "n1_y": 14, "n2_y": 12, "h_y": 8}, label="ест из сенной сетки")
+add("eat_corner_feeder", "eat", {"n1_p": -40, "n2_p": -10, "h_p": 22, "n1_y": -26, "n2_y": -22, "h_y": -10, **fr("R", sh_p=10)}, label="ест из угловой кормушки")
+
 # ═════════════ ЛЁЖА ═════════════
-SIT_F = {**both(fr, sh_p=-15, sh_a=22, el=88, ca=125, fe=55)}
-SIT_H = {**hd("L", hip_p=38, hip_a=28, st=68, ho=78, hf=28), **hd("R", hip_p=30, hip_a=38, st=72, ho=82, hf=30)}
-add("lie_chest_head_up", "lie", {**SIT_F, **SIT_H, "roll": 0, "n1_p": 4, "n2_p": 4, "t0_p": -4}, mode="body", label="на груди, голова поднята")
-add("lie_chest_head_down", "lie", {**SIT_F, **SIT_H, "roll": 0, "n1_p": -62, "n2_p": -10, "h_p": 14}, mode="body", label="на груди, голова опущена")
-add("lie_chest_legs_tucked", "lie", {**SIT_F, **SIT_H, "roll": 0, "n1_p": -10, "n2_p": -4, "h_p": 4}, mode="body", label="на груди, ноги поджаты")
-add("lie_chest_legs_stretched", "lie", {**both(fr, sh_p=70, sh_a=6, el=-4, ca=0, fe=14), **SIT_H, "roll": 0, "n1_p": 0, "n2_p": 0, "h_p": 0},
+# Sternal recumbency (v0.10): a real horse never lies symmetric "frog-style". The body leans ~12 deg onto one hip (roll), both
+# hind legs fold to the same, upper side: the upper hind leg lies along the belly with its hoof near the elbow, the lower one is folded
+# under the belly. Forelegs fold under the chest with the carpi flexed. Mirroring (sampler) gives the other hip.
+SIT_F = {**both(fr, sh_p=-15, sh_a=8, el=88, ca=125, fe=55)}
+SIT_H = {**hd("L", hip_p=62, hip_a=16, st=100, ho=112, hf=10), **hd("R", hip_p=50, hip_a=-15, st=100, ho=112, hf=30)}
+SR = 12.0                                                    # lean onto the right hip (+roll lifts the left side)
+add("lie_chest_head_up", "lie", {**SIT_F, **SIT_H, "roll": SR, "n1_p": 4, "n2_p": 4, "t0_p": -4}, mode="body", label="на груди, голова поднята")
+add("lie_chest_head_down", "lie", {**SIT_F, **SIT_H, "roll": SR, "n1_p": -48, "n2_p": -10, "h_p": 12}, mode="body", label="на груди, голова опущена")
+add("lie_chest_legs_tucked", "lie", {**SIT_F, **SIT_H, "roll": SR, "n1_p": -10, "n2_p": -4, "h_p": 4, "n1_y": 10}, mode="body", label="на груди, ноги поджаты")
+add("lie_chest_legs_stretched", "lie", {**both(fr, sh_p=70, sh_a=6, el=-4, ca=0, fe=14), **SIT_H, "roll": SR - 4, "n1_p": 0, "n2_p": 0, "h_p": 0},
     mode="body", air_ok=("FL", "FR"), label="на груди, ноги вытянуты")
-SIDE_L = {**fr("L", sh_p=-4, el=12, ca=8, fe=8), **fr("R", sh_p=-4, el=10, ca=8, fe=8), **hd("L", hip_p=-6, st=10, ho=12, hf=8), **hd("R", hip_p=-6, st=10, ho=12, hf=8)}
-add("lie_side_flat", "lie", {**SIDE_L, "roll": 90, "n1_y": -34, "n2_y": -22, "h_y": -8, "n1_p": -8, "t0_p": 0},
+# Lateral recumbency (v0.10): flat on the right side, the legs relaxed and slightly flexed, the lower legs on the ground, the upper legs
+# resting just above them (roll < 90 tips the back up a little so the hooves come down to the floor), the head flat on the ground.
+SIDE_L = {**fr("R", sh_p=8, sh_a=4, el=22, ca=26, fe=12), **fr("L", sh_p=24, sh_a=-15, el=40, ca=55, fe=20),
+          **hd("R", hip_p=0, hip_a=4, st=22, ho=26, hf=12), **hd("L", hip_p=18, hip_a=-15, st=45, ho=52, hf=18)}
+add("lie_side_flat", "lie", {**SIDE_L, "roll": 82, "n1_y": -34, "n2_y": -22, "h_y": -8, "n1_p": -8, "t0_p": 0},
     mode="body", air_ok=LEGS, label="на боку, плоско")
-add("lie_side_head_up", "lie", {**SIDE_L, "roll": 76, "n1_y": 12, "n2_y": 14, "n1_p": 6, "n2_p": 4},
-    mode="body", air_ok=LEGS, label="на боку, голова поднята")
-add("sleep_lying", "lie", {**SIT_F, **SIT_H, "roll": 0, "n1_p": -88, "n2_p": -12, "h_p": 18, "n1_y": 12}, mode="body", label="спит лёжа")
+add("lie_side_head_up", "lie", {**SIDE_L, **fr("R", sh_p=8, sh_a=2, el=22, ca=26, fe=12), **hd("R", hip_p=0, hip_a=2, st=22, ho=26, hf=12),
+                                "roll": 74, "n1_y": 12, "n2_y": 14, "n1_p": 6, "n2_p": 4}, mode="body", air_ok=LEGS, label="на боку, голова поднята")
+add("sleep_lying", "lie", {**SIT_F, **SIT_H, "roll": SR, "n1_p": -70, "n2_p": -12, "h_p": 16, "n1_y": 12}, mode="body", label="спит лёжа, морда на подстилке")
 
 # ═════════════ ПЕРЕХОДЫ И ДВИЖЕНИЯ ═════════════
 SW_F = dict(sh_p=34, el=58, ca=70, fe=28); SW_H = dict(hip_p=30, st=44, ho=52, hf=22)
@@ -91,7 +109,7 @@ add("lie_down_1", "trans", {"pitch": -22, **both(hd, hip_p=22), **both(fr, sh_p=
     contacts={"FL": ("carpus", "stance"), "FR": ("carpus", "stance"), **ST("HL", "HR")}, air_ok=("FL", "FR"), static=False, com_tol=0.12, label="ложится, фаза 1")
 add("lie_down_2", "trans", {"pitch": -14, **both(fr, sh_p=24, el=14, ca=150, fe=90), **both(hd, hip_p=26, st=52, ho=58, hf=10), "n1_p": -30, "n2_p": -6, "h_p": 18},
     contacts={"FL": ("carpus", "stance"), "FR": ("carpus", "stance"), **ST("HL", "HR")}, air_ok=("FL", "FR"), static=False, com_tol=0.12, label="ложится, фаза 2")
-add("lie_down_3", "trans", {"pitch": -6, **SIT_F, **SIT_H, "roll": 0, "n1_p": -20, "n2_p": -4}, mode="body", label="ложится, фаза 3")
+add("lie_down_3", "trans", {"pitch": -6, **SIT_F, **SIT_H, "roll": SR / 2, "n1_p": -20, "n2_p": -4}, mode="body", label="ложится, фаза 3")
 add("roll_1", "trans", {**both(fr, sh_p=64, sh_a=12, el=70, ca=90, fe=30), **both(hd, hip_p=26, hip_a=12, st=40, ho=46, hf=20), "roll": 10, "n1_y": -20, "n2_y": -16, "h_y": -6}, mode="body", air_ok=LEGS, label="катается, фаза 1")
 add("roll_2", "trans", {**both(fr, sh_p=18, el=40, ca=50, fe=20), **both(hd, hip_p=22, st=36, ho=40, hf=18), "roll": 130, "n1_y": -22, "n2_y": -14},
     mode="body", air_ok=LEGS, label="катается, фаза 2")
@@ -134,6 +152,8 @@ real("head_low", "stand", {"n1_p": -48, "n2_p": -14, "h_p": -8, **hd("L", hip_p=
 real("stride_stand", "stand", {**fr("L", sh_p=16), **fr("R", sh_p=-9), **hd("L", hip_p=-10), **hd("R", hip_p=9), "n1_p": -8, "n1_y": 10, "h_y": 8}, "стоит, ноги вразножку")
 real("over_front", "stand", {"n1_p": -18, "n2_p": -6, "h_p": 12}, "тянет голову через переднюю стенку")
 real("over_front_turn", "stand", {"n1_p": -14, "n2_p": 0, "h_p": 14, "n1_y": 18, "n2_y": 16, "h_y": 14}, "смотрит в проход")
+# v0.10: the poses taken from real frames also join the general sampler (more variety in standing / grazing)
+for _n in ("graze_stride", "head_low", "stride_stand", "over_front", "over_front_turn"): ORDER.append(_n)
 
 # соседи для интерполяции (рёбра графа переходов); внутри группы соседями считаются все позы группы
 CHAINS = [["stand_straight", "sniff_floor", "lie_down_1", "lie_down_2", "lie_down_3", "lie_chest_legs_tucked"],

@@ -18,6 +18,10 @@ def _neighbors():
         nb[n] |= {m for m in bp.ORDER if bp.POSES[m][1].group == g and m != n}
     for ch in bp.CHAINS:
         for a, b in zip(ch, ch[1:]): nb[a].add(b); nb[b].add(a)
+    # never blend a sternal and a lateral lying pose (or anything across a >30 deg body roll): the halfway pose is a horse
+    # half-rolled onto its side with the legs in the air, which real horses do not hold (v0.10)
+    roll = {n: float(bp.POSES[n][0].get("roll", 0.0)) for n in bp.ORDER}
+    for n in nb: nb[n] = {m for m in nb[n] if abs(roll[n] - roll[m]) <= 30.0}
     return {k: sorted(v) for k, v in nb.items()}
 
 

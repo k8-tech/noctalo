@@ -28,6 +28,7 @@ def RNG(stream, *k):
     seed 2 try 1 (0.8 used seed * 1000 + tries and seed * 31 + i, which overlap between neighbouring seeds)."""
     return random.Random(f"noctalo:{seed}:{stream}:" + ":".join(str(x) for x in k))
 CCTV = opt.get("--cctv") == "1"                                 # CCTV camera profile (0.9): building-fixed camera, barrel lens, IR-heavy light shares, calibrated degradation
+if CCTV and os.environ.get("NOCTA_REAL_SCENE") is None: os.environ["NOCTA_REAL_SCENE"] = "1"   # v0.10: realistic stalls with the CCTV profile (NOCTA_REAL_SCENE=0 turns it off)
 DRY = opt.get("--dry") == "1"                                   # geometry dry run: scene, horse and labels (vertex box), no render and no images
 import provenance; provenance.write_env(out, seed, sys.argv)
 MODEL = argv[3] if len(argv) > 3 else ns.HORSE_MODEL      # horse model: "rig" (default) or "procedural"
@@ -344,7 +345,7 @@ if "--series" in opt:                                            # -------------
         fpl = srs.frame_plan(sp); nf = len(fpl); ok_series = False
         for tries in range(1, 80):
             rng = RNG("series", sp["id"], tries); crng = RNG("series_crop", sp["id"], tries)
-            PL.clear(); PL.update({k: sp[k] for k in ("stall", "light", "coat", "mount", "lens", "aspect")}); PERSON[0] = None
+            PL.clear(); PL.update({k: sp[k] for k in ("stall", "light", "coat", "mount", "lens", "aspect", "cctv_mount") if k in sp}); PERSON[0] = None
             sc, cam, night, size = build_scene(rng, 0); s2 = size / 2; fl = {}
             look = vr.horse_look(rng, coat=sp["coat"], **({"pattern": "none"} if sp["coat"] in __import__("coats").NO_PATTERN else {})); SCENE["horse"] = look
             rug = look["rug"]; fl["rug"] = rug is not None

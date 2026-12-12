@@ -183,7 +183,8 @@ def _build_pairs():
         u = ("hum", "fore", "can", "pas") if l[0] == "F" else ("fem", "tib", "can", "pas")
         setp("barrel", f"{l}_{u[0]}", 9)
         for a, b in zip(u, u[1:]): setp(f"{l}_{u[u.index(a)]}", f"{l}_{b}", 9)
-        setp(f"{l}_{u[0]}", f"{l}_{u[2]}", 0.05); setp(f"{l}_{u[0]}", f"{l}_{u[3]}", 0.09); setp(f"{l}_{u[1]}", f"{l}_{u[3]}", 0.06)
+        # hind femur-cannon: a fully folded hind leg (lying) presses the cannon against the gaskin/thigh muscle, ~15 cm of soft overlap
+        setp(f"{l}_{u[0]}", f"{l}_{u[2]}", 0.05 if l[0] == "F" else 0.17); setp(f"{l}_{u[0]}", f"{l}_{u[3]}", 0.09); setp(f"{l}_{u[1]}", f"{l}_{u[3]}", 0.06)
         for s in u[1:]: setp("barrel", f"{l}_{s}", 0.14 if l[0] == "F" else 0.22)          # нога у груди/живота: грудь мягкая
         setp("tail0", f"{l}_{u[0]}", 0.045); setp("tail1", f"{l}_{u[0]}", 0.045)
         setp("neck1", f"{l}_{u[0]}", 0.07); setp("neck2", f"{l}_{u[0]}", 0.05)
@@ -385,14 +386,16 @@ def check(f, P, meta, info=None, root=None):
     low = np.minimum(f.A[:, 2], f.B[:, 2]) - RAD
     nt = [IDX[f"tail{k}"] for k in range(3)]; low[nt] = 0
     pas = [IDX[f"{l}_pas"] for l in LEGS]
-    if (np.delete(low, pas) < -0.02).any(): bad.append("body_in_floor")
-    if (low[pas] < -0.02).any(): bad.append("hoof_in_floor")
+    # lying (body mode): the legs under the body press into the bedding (5-15 cm of straw/shavings), so allow 7 cm (v0.10)
+    ftol = 0.07 if meta.mode == "body" else 0.02
+    if (np.delete(low, pas) < -ftol).any(): bad.append("body_in_floor")
+    if (low[pas] < -ftol).any(): bad.append("hoof_in_floor")
     # 3. копыта: на полу или поджаты под корпус (или нога явно разрешена в воздухе в этой позе)
     ax, bx = f.A[0][:2], f.B[0][:2]; zt = (f.A[0][2] + f.B[0][2]) / 2
     for l in LEGS:
         i = IDX[f"{l}_pas"]; hz = f.B[i][2] - RAD[i]
         if hz <= 0.035: continue
-        h = f.B[i]; tucked = _pt_seg(h[:2], ax, bx) <= 0.30 + 0.10 and h[2] < zt + 0.05
+        h = f.B[i]; tucked = _pt_seg(h[:2], ax, bx) <= 0.30 + (0.25 if meta.mode == "body" else 0.10) and h[2] < zt + 0.05
         if not tucked and l not in meta.air_ok: bad.append("hoof_in_air"); break
     # 4. корпус не парит: что-то должно касаться пола
     if meta.mode == "feet" and not meta.contacts: bad.append("floating")

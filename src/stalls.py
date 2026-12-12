@@ -168,6 +168,7 @@ ALL_FLOORS = dict(vr.FLOORS, pellets=floor_pellets, dirt=floor_dirt, gravel=floo
 def floor_mat(style, rng, dirty):
     M = Mat("floor_" + style); co = world_coords(M.nt, "floor", rng); col, bump, rough, bs = ALL_FLOORS[style](M, co, rng); M.base_rough = rough
     col = dirt(M, col, co, rng, "floor", dirty)
+    if vr.REAL_SCENE(): col = vr.muted(M.nt, col, rng, 0.55, 0.85)
     return M.finish(col, rough=M.rough, bump=bump, bump_strength=bs, spec=0.2)
 
 def tarp_material(rng, dirty):
@@ -325,7 +326,7 @@ class Stall:
             p, n, ang = self.edge_pt(i, a, off); return p, n, math.atan2(-n[0], n[1])
         if rng.random() < 0.55 and (sl := slot(0.5)):
             p, n, yaw = at(*sl, 0.08); vr.make_waterer((p[0], p[1], rng.uniform(.65, .95)), yaw, rng); d["waterer"] = True
-        if rng.random() < 0.55 and os.environ.get("NOCTA_NATURAL") != "1" and (sl := slot(0.6)):
+        if rng.random() < (0.25 if vr.REAL_SCENE() else 0.55) and os.environ.get("NOCTA_NATURAL") != "1" and (sl := slot(0.6)):
             p, n, yaw = at(*sl, 0.22); vr.make_net_hay((p[0], p[1], rng.uniform(1.2, 1.7)), rng, n); d["hay_net"] = True
         if rng.random() < 0.35 and (sl := slot(1.2)) and self.edges[sl[0]]["solid"]:
             p, n, yaw = at(*sl, 0.0); vr.make_blanket((p[0], p[1], rng.uniform(1.0, 1.3)), yaw, rng); d["wall_rug"] = True
@@ -338,7 +339,7 @@ class Stall:
         for kind in ("pail", "tub"):
             if rng.random() < (0.5 if kind == "pail" else 0.35) and (p := self.spot(rng, avoid, 0.4, 0.4)):
                 vr.make_bucket(kind, (p[0], p[1], 0.14 if kind == "pail" else 0.09), rng); d["buckets"] = d.get("buckets", []) + [kind]
-        if rng.random() < 0.5 and os.environ.get("NOCTA_NATURAL") != "1" and (p := self.spot(rng, avoid, 0.5, 0.6)): vr.make_hay_pile(p, rng); d["hay_pile"] = True
+        if rng.random() < (0.2 if vr.REAL_SCENE() else 0.5) and os.environ.get("NOCTA_NATURAL") != "1" and (p := self.spot(rng, avoid, 0.5, 0.6)): vr.make_hay_pile(p, rng); d["hay_pile"] = True
         mn = self.P0.get("manure"); nm = rng.randint(*mn) if mn else rng.choice([0, 0, 1, 2, 3])
         for _ in range(nm):
             if (p := self.spot(rng, avoid, 0.3, 0.45)): vr.make_manure(p, rng); d["manure"] = d.get("manure", 0) + 1
@@ -374,6 +375,9 @@ def build(sc, rng, pid, dirty_override=None):
         import refstall; return refstall.build(sc, rng)
     P0 = PRESETS[pid]; P = {k: rv(v, rng) for k, v in P0.items() if k not in ("name", "group")}
     st = Stall(); st.P = P; st.P0 = P0; st.pid = pid; st.name = P0["name"]; st.group = P0["group"]
+    if vr.REAL_SCENE():                                         # v0.10: the templates are on the small side of real boxes (3.6-4.5 m), which made the
+        k = rng.uniform(1.05, 1.3)                              # horse ~1.5x too large in CCTV frames: scale the footprint up, capped at 5.6 m
+        P["sx"], P["sy"] = min(P["sx"] * k, 5.6), min(P["sy"] * k, 5.6)
     sx, sy, H = P["sx"], P["sy"], P["H"]; hx, hy = sx / 2, sy / 2; st.hx, st.hy, st.cx, st.cy, st.H = hx, hy, 0.0, 0.0, H
     dirty = P.get("dirty", rng.uniform(0.15, 1.0)); dirty = round(dirty if not isinstance(dirty, tuple) else rng.uniform(*dirty), 2)
     if os.environ.get("NOCTA_NATURAL") == "1": dirty = min(dirty, 0.25)
@@ -486,7 +490,7 @@ def build(sc, rng, pid, dirty_override=None):
     bed = P.get("thick_bed"); bed = bed if bed is not None else (0.0 if P["floor"] == "rubber_mats" else rng.uniform(0.0, 0.05))
     fstyle = P["floor"]; fdirt = dirty
     natural = os.environ.get("NOCTA_NATURAL") == "1"
-    if natural:                                                 # relief bedding (bedding.py) over a plain floor
+    if (natural or vr.REAL_SCENE()) and P["floor"] != "rubber_mats":   # relief bedding (bedding.py) over a plain floor (v0.10: also the CCTV profile)
         import bedding
         kinds = list(bedding.KINDS); bkind = os.environ.get("NOCTA_BEDDING") or rng.choices(kinds, weights=[bedding.KINDS[k] for k in kinds])[0]
         fstyle = "dirt"; bed = 0.0; bedding.build(rng, bkind, hx, hy); st.bedding = bkind
