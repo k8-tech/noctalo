@@ -93,7 +93,7 @@ coats brown, grey_flea, roan_red.
      lateral one, and there are no rolling (legs-up) snapshots.
 7. **Placement, distractors, props.** The horse is kept inside the stall, with a margin from the walls. Other content:
    - a neighbour horse behind the side wall (60 %), never labelled;
-   - a person (30 %, not in stall 26);
+   - a person (30 %), inside or just outside the stall;
    - waterer, buckets, feeder trough, rug on the wall, halter, droppings.
 8. **Labels** (`nocta_synth.label_horse`). There are 22 keypoints, with v=2 visible, v=1 in frame but occluded (by the horse itself,
    a wall, bars, a person) and v=0 outside the frame. The bbox comes from the visible horse pixels. Outputs per frame: a YOLO-pose
