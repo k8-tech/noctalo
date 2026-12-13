@@ -45,6 +45,24 @@ def camera(P_develop, seed):
     return o
 
 
+# v0.11m "mild" camera (NOCTA_MILD=1 or gen.py --mild 1): the same pipeline, weaker. Factors on the drawn parameters of one camera:
+# about half the sensor noise (shot noise sd ~ 1/sqrt(nf): nf x4; read-noise sd ~ read/nf: read x2 keeps it at half too), half the output-stage
+# grain and chroma noise, half the sharpening amount (smaller halo), JPEG quality moved halfway towards 97, half the white-balance error
+# and half the raised black level.
+MILD = dict(nf=4.0, read=2.0, noise=0.5, chroma=0.5, sharpen_amount=0.5, jpeg_q_to=97, jpeg_q_frac=0.5, awb_err=0.5, black=0.5)
+
+def mild(P_develop, P_out, M=None):
+    """Apply MILD to one camera's develop() parameters and output-stage parameters (in place). Returns the factors used (for provenance)."""
+    M = dict(MILD, **(M or {}))
+    if "nf" in P_develop: P_develop["nf"] *= M["nf"]
+    if "read" in P_develop: P_develop["read"] *= M["read"]
+    if "awb_err" in P_develop: P_develop["awb_err"] = tuple(x * M["awb_err"] for x in P_develop["awb_err"])
+    if "black" in P_develop: P_develop["black"] *= M["black"]
+    for k in ("noise", "chroma", "sharpen_amount"): P_out[k] *= M[k]
+    P_out["jpeg_q"] = int(round(P_out["jpeg_q"] + (M["jpeg_q_to"] - P_out["jpeg_q"]) * M["jpeg_q_frac"])); P_out["mild"] = M
+    return M
+
+
 def sample(rng, ir, over=None):
     """Draw one camera's output parameters."""
     P = {**PARAMS["ir" if ir else "colour"], **(over or {})}; o = dict(ir=bool(ir))

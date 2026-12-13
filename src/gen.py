@@ -20,7 +20,7 @@ import nocta_synth as ns, bpy, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 argv = sys.argv[1:]; opt = {}
 for key in ("--clip", "--fps", "--features", "--stall-share", "--stall-preset", "--light", "--crop-share", "--pose-source", "--lighting", "--plan", "--series", "--clean", "--natural",
-            "--cctv", "--dry"):
+            "--cctv", "--dry", "--motion", "--mild"):
     if key in argv: j = argv.index(key); opt[key] = argv[j + 1]; del argv[j:j + 2]
 out, n, seed = argv[0], int(argv[1]), int(argv[2])
 def RNG(stream, *k):
@@ -29,7 +29,8 @@ def RNG(stream, *k):
     return random.Random(f"noctalo:{seed}:{stream}:" + ":".join(str(x) for x in k))
 CCTV = opt.get("--cctv") == "1"                                 # CCTV camera profile (0.9): building-fixed camera, barrel lens, IR-heavy light shares, calibrated degradation
 if CCTV and os.environ.get("NOCTA_REAL_SCENE") is None: os.environ["NOCTA_REAL_SCENE"] = "1"   # v0.10: realistic stalls with the CCTV profile (NOCTA_REAL_SCENE=0 turns it off)
-DRY = opt.get("--dry") == "1"                                   # geometry dry run: scene, horse and labels (vertex box), no render and no images
+DRY = opt.get("--dry") == "1"
+MILD = opt.get("--mild") == "1" or os.environ.get("NOCTA_MILD") == "1"   # v0.11m mild CCTV degradation (cctv_degrade.MILD)                                   # geometry dry run: scene, horse and labels (vertex box), no render and no images
 import provenance; provenance.write_env(out, seed, sys.argv)
 MODEL = argv[3] if len(argv) > 3 else ns.HORSE_MODEL      # horse model: "rig" (default) or "procedural"
 CLIP = opt.get("--clip"); FPS = float(opt.get("--fps", 10))
@@ -95,7 +96,7 @@ if "stalls" in FEATURES:
     assert {"cams", "horses", "light"} <= FEATURES, "stalls need the cams, horses and light features"
     import stalls as sl
 for d in ("images/train", "raw/train", "masks/train", "labels/train", "overlay", "truth") + (("markers",) if os.environ.get("CHECK_VIS") in ("1", "crop") else ()) \
-        + (("clips",) if (CLIP or "--series" in opt) else ()):
+        + (("clips",) if (CLIP or "--series" in opt or "--motion" in opt) else ()):
     os.makedirs(f"{out}/{d}", exist_ok=True)
 SK = [(2,0),(2,1),(0,1),(0,17),(1,18),(17,3),(18,3),(2,3),(3,19),(19,20),(20,4),(4,21),(19,5),(5,6),(6,7),(19,8),(8,9),(9,10),
       (20,11),(11,12),(12,13),(20,14),(14,15),(15,16)]
@@ -158,7 +159,7 @@ def build_scene_preset(rng, idx):
     cctv = CCTV or PL.get("profile") == "cctv"
     if cctv:                                                    # CCTV profile: lens "cctv" (barrel) unless the plan asks for the fisheye; mount decided by Stall.cctv_pose
         CAMSPEC.update(vr.camera_spec(rng, "corner", PL.get("lens") or "cctv", PL.get("aspect") or rng.choices(["16:9", "4:3"], [0.75, 0.25])[0]), profile="cctv")
-        CAMSPEC.update({k: PL[k] for k in ("cctv_mount", "cctv_wall", "height_range", "fov", "barrel") if k in PL})
+        CAMSPEC.update({k: PL[k] for k in ("cctv_mount", "cctv_wall", "height_range", "fov", "barrel", "ring_az", "ring_jit") if k in PL})
     else: CAMSPEC.update(vr.camera_spec(rng, **{k: PL[k] for k in ("mount", "lens", "aspect") if k in PL}))
     ns.set_resolution(*vr.ASPECTS[CAMSPEC["aspect"]])
     if NATURAL and pid != 26: CAMSPEC.update(lens="wide", fov=round(PL.get("fov") or rng.uniform(62, 70), 1))      # ordinary lens: no wide-angle stretching of the horse
@@ -234,6 +235,7 @@ def add_distractors(rng, size, fl, avoid=()):
             LCTX.pop("cctv", None)
             if CAMSPEC.get("profile") == "cctv":                  # CCTV output stage (cctv_degrade): more saturated colour, little ISP smoothing in colour mode
                 import cctv_degrade as cd_; LCTX["cctv"] = cd_.camera(LCTX["P"], LCTX["P"]["seed"] + 17)
+                if MILD: cd_.mild(LCTX["P"], LCTX["cctv"])            # v0.11m: about half the noise, lighter JPEG, smaller halo, weaker WB error / black lift
             SCENE["light"].update({k: v for k, v in d.items() if k not in ("preset", "category", "mode")}); SCENE["light"]["cam"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in LCTX["P"].items() if k != "bloom"}
         else: SCENE["light"].update(vr.setup_light(sc_ref[0], rng, cam_ref[0], size, STALL[0].room, SCENE["light"]["mode"]))
         return
@@ -337,7 +339,9 @@ def stall_fields():
 def frame_time():
     """Wall time since the previous accepted frame (includes the rejected tries), for the before/after render-time comparison."""
     t = time.time(); dt = round(t - t_last[0], 2); t_last[0] = t; return dt
-if "--series" in opt:                                            # ---------------------------------------------- test series (stage 3)
+if "--motion" in opt:                                            # ---------------------------------------------- v0.11m motion series
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen_motion.py")).read())
+elif "--series" in opt:                                            # ---------------------------------------------- test series (stage 3)
     import series as srs
     assert LIGHTING and "stalls" in FEATURES and MODEL == "rig"
     if opt["--series"].endswith(".json"): SER = json.load(open(opt["--series"])); ids = [x["id"] for x in SER]     # v0.10: a series plan (make_series_plan.py)

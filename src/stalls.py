@@ -275,6 +275,7 @@ class Stall:
         (under the ceiling), looking down into the stall at a floor point drawn around the stall centre; slight roll. The horse is placed
         independently, so it can be small, at the far wall or at the edge of the frame. Fills spec (mount, wall, height, aim, roll)."""
         U = rng.uniform; cx, cy, hx, hy = self.cx, self.cy, self.hx, self.hy; zmax = self.H - self.cam_clear
+        if spec.get("ring_az") is not None: return self.ring_pose(rng, spec)
         z = min(U(*spec.get("height_range", (2.5, 3.5))), zmax); mount = spec.get("cctv_mount") or rng.choices(["corner", "wall"], [0.45, 0.55])[0]
         e = U(0.05, 0.25)                                         # inset from the wall line (outside the wall the camera could see the back of a solid wall)
         if mount == "corner":
@@ -290,6 +291,54 @@ class Stall:
         tg = (cx + ox + (cx - p[0]) * u, cy + oy + (cy - p[1]) * u, U(0.0, 0.6)); roll = rng.gauss(0, 2.0)
         spec.update(mount=mount if mount == "corner" else "wall", cctv_wall=wall, height=round(z, 2), aim=[round(x, 2) for x in tg], roll=round(roll, 2), aim_u=round(u, 2))
         return p, tg, roll
+
+    def ring_pose(self, rng, spec):
+        """v0.11m: camera on a ring around the box. spec["ring_az"] = azimuth (degrees, from the box centre) of the mount; the mount sits on
+        the wall line in that direction (walls and corners alike), inset 8-20 cm, 2.4-3.5 m high (under the ceiling), pitched down at the box
+        centre (a floor point 0.2-0.6 m high) with a small random yaw / pitch jitter (spec["ring_jit"] = (yaw, pitch) maximum, degrees)."""
+        U = rng.uniform; cx, cy = self.cx, self.cy; zmax = self.H - self.cam_clear
+        a = math.radians(spec["ring_az"]); d = (math.cos(a), math.sin(a)); tmin = None
+        for e in self.edges:                                       # first wall crossed by the ray from the centre
+            ax_, ay_ = e["a"]; bx_, by_ = e["b"]; ex, ey = bx_ - ax_, by_ - ay_; den = d[0] * ey - d[1] * ex
+            if abs(den) < 1e-9: continue
+            t = ((ax_ - cx) * ey - (ay_ - cy) * ex) / den; u = ((ax_ - cx) * d[1] - (ay_ - cy) * d[0]) / den
+            if t > 0 and -1e-6 <= u <= 1 + 1e-6 and (tmin is None or t < tmin): tmin = t
+        tmin = tmin or min(self.hx, self.hy); inset = U(0.08, 0.2)
+        z = min(U(*spec.get("height_range", (2.4, 3.5))), zmax); p = (cx + (tmin - inset) * d[0], cy + (tmin - inset) * d[1], z)
+        tg = (cx + U(-0.25, 0.25), cy + U(-0.25, 0.25), U(0.2, 0.6))
+        jy, jp = spec.get("ring_jit", (4.0, 3.0)); vx, vy, vz = tg[0] - p[0], tg[1] - p[1], tg[2] - p[2]; L = math.sqrt(vx * vx + vy * vy + vz * vz)
+        az = math.atan2(vy, vx) + math.radians(U(-jy, jy)); el = math.atan2(vz, math.hypot(vx, vy)) + math.radians(U(-jp, jp))
+        tg = (p[0] + L * math.cos(el) * math.cos(az), p[1] + L * math.cos(el) * math.sin(az), p[2] + L * math.sin(el)); roll = rng.gauss(0, 1.5)
+        spec.update(mount="ring", cctv_wall="ring", height=round(z, 2), aim=[round(x, 2) for x in tg], roll=round(roll, 2), cam_xyz=[round(x, 3) for x in p],
+                    pitch_deg=round(math.degrees(el), 1), wall_dist=round(tmin, 2))
+        return p, tg, roll
+
+    def zone_mask_rays(self, cam, step=4, margin=-0.12, dilate=7):
+        """v0.11m zone mask by ray casting (replaces the clamped convex hull of zone_polygon, which cut frame corners and parts of the box
+        under the barrel lens): a pixel is in the zone if its viewing ray passes through the stall volume (core polygon grown by -margin,
+        floor to zone_h). Exact for the cctv lens model; other lenses fall back to zone_polygon. Returns a uint8 HxW array (0 / 255)."""
+        cd = cam.data
+        if cam.get("lens_model") != "cctv":
+            from PIL import Image as _I, ImageDraw as _D
+            m = _I.new("L", (ns.W, ns.H), 0); _D.Draw(m).polygon(self.zone_polygon(cam), fill=255); return np.asarray(m).copy()
+        cc = cam["cctv"]; c1, c2, c3, c4 = cc["coeffs"]; sw = cd.sensor_width; sh = sw * ns.H / ns.W
+        xs = np.arange(0, ns.W, step) + step / 2; ys = np.arange(0, ns.H, step) + step / 2; px, py = np.meshgrid(xs, ys)
+        mx = (px / ns.W - 0.5) * sw; my = (0.5 - py / ns.H) * sh; r = np.hypot(mx, my); phi = np.arctan2(my, mx)
+        th = c1 * r + c2 * r ** 2 + c3 * r ** 3 + c4 * r ** 4; ok = r <= cc["r_max"]
+        dc = np.stack([np.sin(th) * np.cos(phi), np.sin(th) * np.sin(phi), -np.cos(th)], -1)
+        R = np.array(cam.matrix_world.to_3x3()); dw = dc @ R.T; o = np.array(cam.location)
+        dz = dw[..., 2]; down = dz < -1e-4; dzs = np.where(down, dz, -1.0)
+        t0 = np.clip((self.zone_h - o[2]) / dzs, 0, None); t1 = (0.0 - o[2]) / dzs; inside = np.zeros(px.shape, bool)
+        A = np.array([a for a, n in self.core_edges]); N = np.array([n for a, n in self.core_edges])
+        for k in range(25):
+            t = t0 + (t1 - t0) * k / 24; x = o[0] + dw[..., 0] * t; y = o[1] + dw[..., 1] * t
+            d = np.min((x[..., None] - A[:, 0]) * N[:, 0] + (y[..., None] - A[:, 1]) * N[:, 1], axis=-1)
+            inside |= d >= margin
+        inside &= ok & down
+        import cv2
+        m = cv2.resize(inside.astype(np.uint8) * 255, (ns.W, ns.H), interpolation=cv2.INTER_LINEAR); m = (m > 127).astype(np.uint8) * 255
+        if dilate: m = cv2.dilate(m, np.ones((dilate, dilate), np.uint8))
+        return m
 
     def camera(self, sc, rng, spec):
         if spec.get("profile") == "cctv":
