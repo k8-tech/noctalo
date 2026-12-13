@@ -143,10 +143,44 @@ much like resting, so the per-frame label records what the pose was built as. Se
 - Overlay sheets: occluded legs marked v=1, nothing labelled outside the horse, no hooves in the floor, no half-rolled lying poses.
 - `src/check_labels.py` and `CHECK_VIS=1` + `src/check_vis.py` for label consistency.
 
-## 7. Known limitations (v0.10)
+## 7. Series datasets (v0.10s: video-like training data)
+
+A series is one scene, one camera and one horse, rendered as 30-40 consecutive frames at 5 fps. Series datasets are for training on
+video-like data and for measuring temporal stability (jitter).
+
+```
+.venv/bin/python scripts/make_series_plan.py out/v10s_plan.json 1000 1          # ~30 series, 70 % day / 30 % night, 4 val series
+caffeinate -i scripts/run_overnight_v10s.sh 09:30 2.5                           # render -> pack -> train -> eval, finishes by 09:30
+```
+
+- **Plan** (`make_series_plan.py <out.json> [frames] [seed] [--day 0.7] [--val 4] [--eat 0.15]`): only standing and walking behaviour.
+  Six templates mix stand, walk, tail swish, head shake and head down at the floor (eat), for example stand / walk / stand or
+  walk / stand / walk. Variety: every series gets its own stall template (all 26 are used before any repeats), coats cycle through
+  all 21 before repeating, lights cycle through every preset of their day or night group, and camera mounts alternate between corner
+  and wall. Place, heading, build, markings, rug and person are drawn per series by `gen.py`.
+- **Split**: by whole series, never by frame. The val series (`split: val_iid`) only use stalls and coats that no train series uses.
+- **Walking**: the walk animation plays at 0.6x speed (2.8 s per cycle, a slow walk in a stall with planted hooves) and may run past
+  one cycle. Each frame takes the first turn that keeps the whole horse inside the stall: the preferred random turn of the segment,
+  then sharper turns to both sides. If no turn fits, the series is drawn again. Stand and eat segments happen where the walk ended.
+- **Render**: `gen.py <out> 1 <seed> ... --cctv 1 --series <plan.json>` (same flags as a normal CCTV chunk). The overnight script
+  renders in chunks of 5 series, so a crash costs at most one chunk, and a restart skips the chunks that are already done.
+- **Pack**: `scripts/pack_v09.py datasets/noctalo22_v10s out/v10s/chunk_*` gives `images/{train,val_iid}`, labels, truth,
+  `meta.json` (with `series`, `frame`, `clip`, `behaviour`) and per-series contact sheets in `sheets/`.
+- **Train**: `scripts/train_v10s.py <hours> [pose_v1|coco]`: yolo26s-pose, 640 px, batch 16, MPS. The default warm-starts from
+  `runs/pose_v1` (already trained on NOCTALO-22 v1); `coco` starts from the plain Ultralytics checkpoint.
+- **Evaluate**: `scripts/eval_v10s.py <weights> <out>` scores the held-out series (per series, per behaviour, day / night and jitter),
+  the 100-frame v0.10 test set (standing frames only, and all frames) and the 85 real CCTV frames (day / night / wyze).
+  `scripts/metrics_table.py <old eval.json> <new eval.json>` writes the side-by-side Markdown table.
+
+Caveat: neighbouring frames of a series are nearly the same image, so 1000 series frames carry much less information than 1000
+independent frames. Compare models on the real frames and the held-out series, not on the train loss.
+
+## 8. Known limitations (v0.10)
 
 - One mesh: shape variety only through builds; no foals.
 - Clip transitions (lie_down / get_up) are hand-made, so hooves can slide.
 - Drinking and eating are not tied to the bucket or feeder position.
 - Colours are still not validated against real photos of each coat.
 - Lying poses were rebuilt by eye from anatomy, so they need a check against real lying frames.
+- Series walking turns the whole body while the legs play a straight walk cycle, so hooves slide a little on sharp turns; at the end
+  of a walk the legs jump to the stand pose in one frame.

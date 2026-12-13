@@ -6,6 +6,17 @@
 
 Изменения в 0.3: новая модель лошади, зона денника по полу и стенам, точки в закрашенной области получают v=1, проверка бокса против попиксельной маски. В 0.2: соседняя лошадь, человек, ведро и кормушка, попона, эффекты камеры, наложения.
 
+## Version 0.10s: series training dataset (2026-12-13)
+
+- `scripts/make_series_plan.py`: plans of 30-40 frame series (standing and walking only, 70 % day / 30 % night). Every series has
+  its own stall, coat, light and camera mount. Val is made of whole series with stalls and coats that train does not use.
+- `gen.py --series <plan.json>`: series from a JSON plan. A walk can run several slow cycles (0.6x speed) and is steered so that
+  the horse stays inside the stall. Stand and eat segments continue from where the walk ended.
+- `series.segment_of()`; frame plans accept a per-series `nframes`.
+- New scripts: `train_v10s.py`, `eval_v10s.py` (held-out series with jitter, test100 standing frames, real frames),
+  `metrics_table.py` (old model compared with new) and `run_overnight_v10s.sh` (render, pack, train and evaluate in one run).
+- Docs: GENERATION.md section 7.
+
 ## Version 0.10: realistic stalls, lying poses, more standing poses, horse size, less noise (2026-12-12)
 
 Driven by Lex's review of the v0.9 trial batch and reference frames (the stall-26 natural renders were judged good). Everything below applies to
