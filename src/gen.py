@@ -340,8 +340,9 @@ def frame_time():
 if "--series" in opt:                                            # ---------------------------------------------- test series (stage 3)
     import series as srs
     assert LIGHTING and "stalls" in FEATURES and MODEL == "rig"
-    ids = [int(x) for x in opt["--series"].split(",")] if opt["--series"] != "all" else [x["id"] for x in srs.SERIES]
-    for sp in [x for x in srs.SERIES if x["id"] in ids]:
+    if opt["--series"].endswith(".json"): SER = json.load(open(opt["--series"])); ids = [x["id"] for x in SER]     # v0.10: a series plan (make_series_plan.py)
+    else: SER = srs.SERIES; ids = [int(x) for x in opt["--series"].split(",")] if opt["--series"] != "all" else [x["id"] for x in srs.SERIES]
+    for sp in [x for x in SER if x["id"] in ids]:
         fpl = srs.frame_plan(sp); nf = len(fpl); ok_series = False
         for tries in range(1, 80):
             rng = RNG("series", sp["id"], tries); crng = RNG("series_crop", sp["id"], tries)
@@ -352,14 +353,36 @@ if "--series" in opt:                                            # -------------
             lying = any(c in ("lie_down", "lying_sternal", "roll", "get_up") for c, _ in fpl); mm = 0.9 if lying else 0.7
             limx, limy = STALL[0].limits(mm); loc = (rng.uniform(-limx, limx) * (0.4 if sp["edge"] else 1), rng.uniform(-limy, limy) * (0.4 if sp["edge"] else 1)); yaw = rng.uniform(0, 6.283)
             horse = ns.build_horse_rig("horse", scale=look["scale"], coat=look["coat"], rug=rug, look=look)
-            def Kat(f):
-                clip, fr = fpl[f]; t = fr * ns.CLIPS[clip][0]; P, ovl = ns.clip_pose(horse, clip, t)
-                return ns.pose_horse_rig(horse, P, loc, yaw, overlay=ovl, prev=ns.clip_pose(horse, clip, max(0.0, t - 0.1)))
-            ok = True
+            # v0.10 path: walk segments may run several cycles (fraction > 1); the horse keeps the place and heading it reached, so stand / eat
+            # after a walk happen where the walk ended. Walking is steered greedily: each frame takes the first turn (preferred random turn
+            # first, then turns of growing size to both sides) that keeps the whole horse inside the stall; no turn fits -> new try.
+            def pose_at(f, x_, y_, h_):
+                clip, fr = fpl[f]
+                if clip == "walk":                                    # unclamped cycles; the place comes from the path, not from _fwd
+                    P, ovl = ns.CLIPS["walk"][1](fr); P["_fwd"] = 0.0; Pp, ovp = ns.CLIPS["walk"][1](max(0.0, fr - 0.06)); Pp["_fwd"] = 0.0
+                    return ns.pose_horse_rig(horse, P, (x_, y_), h_, overlay=ovl, prev=(Pp, ovp))
+                t = fr * ns.CLIPS[clip][0]; P, ovl = ns.clip_pose(horse, clip, t)
+                return ns.pose_horse_rig(horse, P, (x_, y_), h_, overlay=ovl, prev=ns.clip_pose(horse, clip, max(0.0, t - 0.1)))
+            path = []; px, py, ph = loc[0], loc[1], yaw; wseg = -1; turn = 0.0; prev_fr = 0.0; ok = True
             for f in range(nf):
-                Kat(f)
-                if not STALL[0].fits(ns.INFO[horse].get("xy"), WALL_MARGIN + 0.02): ok = False; break
+                clip, fr = fpl[f]; seg = srs.segment_of(sp, f); cand = [(px, py, ph)]
+                if clip == "walk":
+                    if seg != wseg: wseg = seg; turn = math.radians(rng.choice([-1, 1]) * rng.uniform(*sp.get("turn", (15, 60)))); prev_fr = fr
+                    d = (fr - prev_fr) * 40.0 * ns.WALK_STEP[horse] * ns.INFO[horse]["scale"]; prev_fr = fr; cand = []
+                    for tr in [turn] + [math.radians(a) * sg for a in (40, 80, 120, 170, 240) for sg in ((1, -1) if turn >= 0 else (-1, 1))]:
+                        x_, y_, h_ = px, py, ph
+                        for _k in range(4): h_ += tr * d / 4; x_ += d / 4 * math.cos(h_); y_ += d / 4 * math.sin(h_)
+                        cand.append((x_, y_, h_, tr))
+                for c in cand:
+                    pose_at(f, *c[:3])
+                    if STALL[0].fits(ns.INFO[horse].get("xy"), WALL_MARGIN + 0.02):
+                        px, py, ph = c[:3]
+                        if clip == "walk" and len(c) > 3: turn = c[3] if abs(c[3]) <= math.radians(80) else turn * 0.5
+                        break
+                else: ok = False; break
+                path.append((px, py, ph))
             if not ok: continue
+            def Kat(f): return pose_at(f, *path[f])
             from mathutils import Vector as _V
             Km = Kat(nf // 2); FOCUS[0] = sum([_V(Km[k]) for k in ("withers", "croup", "l_shoulder", "r_shoulder", "l_stifle", "r_stifle")], _V()) / 6
             add_distractors(rng, size, fl, [(loc[0], loc[1], 1.7)]); bpy.context.view_layer.update()
@@ -379,7 +402,7 @@ if "--series" in opt:                                            # -------------
                 raw = render_checks(sc, horse, K, lab, mk, name, ffl, ae=False, vis=CHECK_VIS, salt=f)
                 im = finish_frame(raw, ffl, salt=f)
                 m = write_frame(name, im, mask, mk, lab, q, f"{sid} {clip} t={f / srs.FPS:.1f}s", ffl)
-                meta.append(dict(image=name, series=sid, frame=f, t=round(f / srs.FPS, 3), clip=clip, clip_phase=round(fr, 3), pose=clip, behaviour=behaviour.of_clip(clip), posture=posture, actions=actions,
+                meta.append(dict(image=name, series=sid, split=sp.get("split", "train"), frame=f, t=round(f / srs.FPS, 3), clip=clip, clip_phase=round(fr, 3), pose=clip, behaviour=behaviour.of_clip(clip), posture=posture, actions=actions,
                                  night=night, model=MODEL, camera=dict(CAMSPEC), scene=dict(SCENE), size=[ns.W, ns.H], **stall_fields(), crop=edge, plan=dict(PL), **m, **ffl)); frames.append(name)
             json.dump(dict(series=sid, what=sp["what"], fps=srs.FPS, frames=frames, segments=sp["segments"], edge=edge, tries=tries), open(f"{out}/clips/{sid}.json", "w"), indent=1)
             print("SERIES", sid, nf, "frames, tries", tries, flush=True); ok_series = True; break

@@ -25,5 +25,13 @@ def frame_plan(spec):
     out = []
     for clip, a, b, n in spec["segments"]:
         for k in range(n): out.append((clip, a + (b - a) * k / max(n - 1, 1)))
-    assert len(out) == NFRAMES, spec["id"]
+    assert len(out) == spec.get("nframes", NFRAMES), spec["id"]
     return out
+
+def segment_of(spec, f):
+    """Index of the segment that frame f belongs to."""
+    n = 0
+    for i, (_c, _a, _b, k) in enumerate(spec["segments"]):
+        n += k
+        if f < n: return i
+    return len(spec["segments"]) - 1
