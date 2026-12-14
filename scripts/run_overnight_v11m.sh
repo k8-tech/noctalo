@@ -46,7 +46,7 @@ st["render_stats"] = tries; st["rejects"] = rej
 json.dump(st, open(f"{D}/dataset_stats.json", "w"), indent=1); print(json.dumps(st, indent=1))
 EOF
 mkdir -p datasets/noctalo22_v11m/sheets
-for c in out/v11m/chunk_*; do for j in $c/clips/seq_*.json; do sid=$(basename $j .json)
+for c in out/v11m/chunk_*/; do c=${c%/}; for j in $c/clips/seq_*.json; do sid=$(basename $j .json)
   $PY scripts/tools/contact_sheet.py $c datasets/noctalo22_v11m/sheets/$sid --sub raw --series $sid --cols 8 --per 40 --w 320 >> $L 2>&1
   $PY scripts/tools/motion_sheet.py $c $sid datasets/noctalo22_v11m/sheets/${sid}_motion.jpg --cols 10 --h 200 >> $L 2>&1; done; done
 for s in train val_iid; do log "$s frames: $(ls datasets/noctalo22_v11m/images/$s | wc -l)"; done
