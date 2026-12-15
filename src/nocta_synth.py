@@ -367,6 +367,8 @@ MODEL_ACTIONS = ("horse.walk", "horse.trot", "horse.canter", "horse.gallop", "ho
                  "horse.head.toss.down", "horse.head.toss.down.shake", "horse.tail.flick.left", "horse.tail.flick.right",
                  "horse.tail.flick.up")                      # animations that come with the model
 
+LEGFIX = os.environ.get("NOCTA_LEGFIX", "1") == "1"   # v0.11m2 leg fix (no IK stretch, reach-limited foot planner); 0 = v0.11m behaviour
+
 def load_rig_horse(name):
     """Append the horse mesh and its rig, strip the demo animation, put the rig in its rest pose.
     Returns (mesh_object, rig_object). The mesh keeps the mane and tail hair; body fur and eyelashes are off by default."""
@@ -387,6 +389,13 @@ def load_rig_horse(name):
         pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0); pb.rotation_euler = (0, 0, 0); pb.scale = (1, 1, 1)
     for n in ("upper_arm_parent.L", "upper_arm_parent.R", "thigh_parent.L", "thigh_parent.R"):
         rig.pose.bones[n]["IK_FK"] = 1.0                     # FK legs: zeroed controls give the exact rest pose (the IK front legs do not)
+        if LEGFIX: rig.pose.bones[n]["IK_Stretch"] = 0.0     # v0.11m2: no IK stretch (default 1.0 let the legs stretch up to 20 %)
+    if LEGFIX:                                               # v0.11m2: the leg IK solver bones may not stretch either (rig default 0.1)
+        for pb in rig.pose.bones:
+            if pb.ik_stretch > 0 and any(k in pb.name for k in ("thigh", "lower_leg", "hind_foot", "upper_arm", "forearm", "forefoot")): pb.ik_stretch = 0.0
+        for s_ in "LR":                                      # the fore IK chain is straight at rest, so the solver may bend the elbow either
+            for b_ in ("MCH-forearm_ik", "MCH-forearm_ik2"):  # way (elbow / carpus hyper-extended, "rubber" fore leg); a small pre-bend of the
+                _rot(rig, f"{b_}.{s_}", -8, 0, 0)            # solver bones picks the anatomical direction (elbow flexes, forearm comes forward)
     for s_ in "LR":                                          # front IK legs: in this Blender version the helper that tilts the
         for c in rig.pose.bones["MCH-forefoot_track." + s_].constraints:   # cannon towards the elbow turns it 56 degrees at rest
             if c.type == 'DAMPED_TRACK': c.influence = 0.0   # and the forelegs never straighten; without it the rest pose is exact
@@ -648,6 +657,7 @@ def apply_pose(rig, P):
     fk = 0.0 if P.get("_ik") else 1.0
     for n in ("upper_arm_parent.L", "upper_arm_parent.R", "thigh_parent.L", "thigh_parent.R"):
         if rig.pose.bones[n]["IK_FK"] != fk: rig.pose.bones[n]["IK_FK"] = fk; rig.update_tag()
+        if P.get("_ik") and LEGFIX and rig.pose.bones[n]["IK_Stretch"] != 0.0: rig.pose.bones[n]["IK_Stretch"] = 0.0; rig.update_tag()
 
 def blend_pose(A, B, w):
     """Pose between two pose dictionaries (w = 0 gives A, w = 1 gives B); a missing control counts as rest."""
@@ -718,6 +728,10 @@ def build_horse_rig(name, scale=1.0, coat="bay", rug=None, look=None):
                       actions=getattr(load_rig_horse, "actions", {}).get(name, {}), aniso=(1.0, 1.0, 1.0))
     if look:                                                 # build, markings, hair length (variety.py)
         import variety; variety.apply_look(me, rig, name, coat, look); INFO[name]["aniso"] = tuple(look.get("aniso", (1, 1, 1)))
+        if LEGFIX and INFO[name]["aniso"] != (1.0, 1.0, 1.0):   # v0.11m2: a non-uniform object scale breaks the rig's world-space constraints
+            a_ = INFO[name]["aniso"]; g_ = (a_[0] * a_[1] * a_[2]) ** (1 / 3)   # (Stretch To / Copy Scale): the hind cannon changes length by
+            INFO[name]["s0"] *= g_; INFO[name]["aniso_build"] = a_; INFO[name]["aniso"] = (1.0, 1.0, 1.0)   # 1-5 % even at rest. Keep the
+            look["aniso_applied"] = [1.0, 1.0, 1.0]; look["scale_aniso_mean"] = round(g_, 4)               # build's volume as a uniform scale.
     WALK_STEP[name] = action_speed(name, "horse.walk") * rig.scale.x
     if HAIR_MODE == "curves":                                # strands as curves (fur.py): after the look has set length, density and style of the particle hair
         import fur, coats

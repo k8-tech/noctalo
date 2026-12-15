@@ -34,6 +34,14 @@ KP = dict(LF="l_front_hoof", RF="r_front_hoof", LH="l_hind_hoof", RH="r_hind_hoo
 WALK_PH = dict(LH=0.0, LF=0.27, RH=0.5, RF=0.77)          # lateral-sequence walk: LH, LF, RH, RF
 DIAG_PH = dict(LH=0.0, RF=0.03, RH=0.5, LF=0.53)          # rein-back: diagonal pairs
 SIM_HZ = 30
+import os
+LEGFIX = os.environ.get("NOCTA_LEGFIX", "1") == "1"       # v0.11m2: reach-limited feet + rigid-bone legs (0 = v0.11m behaviour)
+# v0.11m2 reach envelope of a planted hoof around its home, body frame, metres for the reference horse (s0 = 0.8626; scaled by K_SCALE):
+# forward / back / lateral in (under the body) / lateral out. Inside it the leg reaches the hoof with no bone stretch: the fore limb as a
+# straight column with at most ~4.5 cm of withers drop, the hind limb without opening the hock / stifle past their limits (legqa.LIMITS).
+ENV = {"F": dict(fwd=0.20, back=0.30, lat_in=0.08, lat_out=0.14), "H": dict(fwd=0.38, back=0.10, lat_in=0.08, lat_out=0.14)}
+LIFT_R, BRAKE_R, LAND_R = 0.72, 0.96, 0.80                  # step when a planted hoof passes LIFT_R of its envelope; the body never moves a
+K_SCALE = [1.0]                                             # planted hoof past BRAKE_R; landing targets are pulled inside LAND_R
 # activity -> behaviour class (behaviour.py classes) and whether the horse is "moving" (Martin-Cirera's moving / non-moving output)
 ACT = {"walk": ("moving", True), "sniff_walk": ("feeding", True), "turn_fore": ("moving", True), "turn_haunch": ("moving", True),
        "back": ("moving", True), "onspot": ("unstable", False), "paw": ("unstable", False), "shift": ("unstable", False), "point": ("unstable", False)}
@@ -91,6 +99,8 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
     L = min(max(rng.uniform(0.22, 0.32) * min(sx, sy), 0.9), 1.45); Tw = rng.uniform(1.15, 1.45); v_walk = L / Tw
     duty = rng.uniform(0.60, 0.65); lift_f, lift_h = rng.uniform(0.07, 0.11), rng.uniform(0.05, 0.08)
     flex_f, flex_h = rng.uniform(22, 32), rng.uniform(28, 38); toe_f, toe_h = rng.uniform(-45, -30), rng.uniform(-20, -12)
+    if LEGFIX:                                             # v0.11m2: stance sweep (stride x duty) must fit in the shortest envelope
+        L = min(L, 0.9 * K_SCALE[0] * min(E["fwd"] + E["back"] for E in ENV.values()) / duty); v_walk = L / Tw
     P = dict(stride_m=round(L, 3), walk_T=round(Tw, 3), v_walk=round(v_walk, 3), duty=round(duty, 3), lift_front=round(lift_f, 3), lift_hind=round(lift_h, 3))
     fp = np.asarray(foot2d, float)
     def fits_at(x, y, h, m=margin):
@@ -135,6 +145,17 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
                   flex=(flex_f if front else flex_h) * flexmul, toe=(toe_f if front else toe_h), yaw0=ft["yaw"], yaw1=yaw if yaw is not None else ft["yaw"],
                   rest1=toe_rest)
     def n_planted(): return sum(1 for g in HOOVES if feet[g]["st"] == "stance")
+    def env_r(f, pos, X, Y, H):
+        """v0.11m2: where a hoof at world pos sits in its reach envelope for the body at (X, Y, H): 0 = home, 1 = edge."""
+        hx, hy = home_world(f, X, Y, H); ox, oy = _rot2(pos[0] - hx, pos[1] - hy, -H); E = ENV[f[1]]; k = K_SCALE[0]
+        out_ = (oy > 0) == (f[0] == "L")
+        return math.hypot(ox / (k * (E["fwd"] if ox > 0 else E["back"])), oy / (k * (E["lat_out"] if out_ else E["lat_in"])))
+    def clamp_target(f, tgt, X, Y, H, rmax=LAND_R):
+        """v0.11m2: pull a landing target towards the home at (X, Y, H) until it is inside rmax of the envelope."""
+        r = env_r(f, tgt, X, Y, H)
+        if r <= rmax: return tgt
+        hx, hy = home_world(f, X, Y, H); w = rmax / r; return (hx + (tgt[0] - hx) * w, hy + (tgt[1] - hy) * w)
+    def centre(f): E = ENV[f[1]]; return (K_SCALE[0] * (E["fwd"] - E["back"]) / 2, 0.0)
     def home_world(f, X, Y, H, extra=(0.0, 0.0)):
         hx, hy = homes[f][0] + extra[0], homes[f][1] + extra[1]; dx, dy = _rot2(hx, hy, H); return X + dx, Y + dy
     for step in range(n_steps):
@@ -194,7 +215,16 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
                 if fits_at(*Bt.predict(0.5)): turn_dir = -turn_dir
                 else: ovr_stuck = tt + 0.6
         if tt < ovr_stuck: B.w *= 0.5; B.vy *= 0.5; B.vx *= 0.5
-        dx, dy = _rot2(B.vx, B.vy, B.h); B.x += dx * dt; B.y += dy * dt; B.h += B.w * dt
+        if LEGFIX:                                           # v0.11m2 brake: no body step that pulls a planted hoof out of reach
+            for frac in (1.0, 0.5, 0.25, 0.0):
+                dx, dy = _rot2(B.vx, B.vy, B.h); Xn, Yn, Hn = B.x + dx * dt * frac, B.y + dy * dt * frac, B.h + B.w * dt * frac
+                worst = max([env_r(g, feet[g]["pos"], Xn, Yn, Hn) - max(env_r(g, feet[g]["pos"], B.x, B.y, B.h), BRAKE_R)
+                             for g in HOOVES if feet[g]["st"] == "stance"] or [-1.0])
+                if worst <= 0 or frac == 0.0: break
+            if frac < 1.0: B.vx *= 0.6; B.vy *= 0.6; B.w *= 0.6
+            B.x, B.y, B.h = Xn, Yn, Hn
+        else:
+            dx, dy = _rot2(B.vx, B.vy, B.h); B.x += dx * dt; B.y += dy * dt; B.h += B.w * dt
         T += (Tk - T) * a; phi_prev = phi; phi += dt / T
         gait = GAIT[kind]
         # ---- swing updates (landing)
@@ -215,6 +245,9 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
                 Xp, Yp, Hp = B.predict(sw + (duty * T * 0.5 if kind in ("walk", "sniff_walk", "back") else 0.0))
                 jit = (rng.uniform(-0.04, 0.04), rng.uniform(-0.025, 0.025)) if kind == "onspot" else (0.0, 0.0)
                 tgt = home_world(f, Xp, Yp, Hp, jit)
+                if LEGFIX:
+                    c_ = centre(f) if kind in ("walk", "sniff_walk") else (0.0, 0.0); tgt = home_world(f, Xp, Yp, Hp, (jit[0] + c_[0], jit[1]))
+                    tgt = clamp_target(f, tgt, *B.predict(sw))
                 d = math.hypot(tgt[0] - ft["pos"][0], tgt[1] - ft["pos"][1])
                 hgt = (lift_f if f[1] == "F" else lift_h) * (0.45 + 0.55 * min(1.0, d / 0.35)) * (0.7 if kind == "onspot" else 1.0)
                 lift(f, tt, T, tgt, sw, hgt, flexmul=0.6 + 0.4 * min(1.0, d / 0.35), yaw=Hp)
@@ -227,6 +260,7 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
             ft = feet[paw_foot]
             if ft["st"] == "stance" and n_planted() >= 4:
                 per = rng.uniform(0.8, 1.1); fwd = rng.uniform(0.18, 0.30)
+                if LEGFIX: fwd = min(fwd, 0.7 * K_SCALE[0] * ENV["F"]["fwd"])
                 ft.update(st="paw", p0=list(ft["pos"]), t0=tt, t1=tt + per, per=per, fwd=fwd, base=home_world(paw_foot, B.x, B.y, B.h),
                           yaw0=ft["yaw"], yaw1=B.h, rest1=0.0, flex=flex_f, toe=toe_f, h=lift_f * 1.3,
                           p1=list(home_world(paw_foot, B.x, B.y, B.h, (rng.uniform(-0.03, 0.06), 0.0))) + [homes[paw_foot][2]])
@@ -236,6 +270,7 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
                 ft = feet[f]
                 if ft["st"] != "stance" or n_planted() < 4: continue
                 ex = (rng.uniform(0.2, 0.3), 0.0) if (gait == "point" and f == point_foot) else (0.0, 0.0)
+                if LEGFIX: ex = (min(ex[0], 0.66 * K_SCALE[0] * ENV["F"]["fwd"]), 0.0)
                 hw = home_world(f, B.x, B.y, B.h, ex)
                 if math.hypot(hw[0] - ft["pos"][0], hw[1] - ft["pos"][1]) > (0.12 if ex[0] else 0.18): lift(f, tt, T, hw, 0.5, lift_f, yaw=B.h)
             if tt >= next_swap and all(feet[g]["st"] == "stance" for g in HOOVES):
@@ -251,6 +286,14 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
         # safety: any planted hoof far from its home (leg would over-stretch) steps back under the body
         for f in HOOVES:
             ft = feet[f]
+            if LEGFIX:                                       # v0.11m2: step before the leg runs out of reach (keep >= 2 hooves planted)
+                if ft["st"] != "stance" or n_planted() < 3 or (gait in ("shift", "point") and ft["toe_rest"] > 0): continue
+                rlim = 0.92 if (gait == "point" and f == point_foot) else LIFT_R
+                if env_r(f, ft["pos"], B.x, B.y, B.h) > rlim:
+                    sw_ = 0.45; Xp, Yp, Hp = B.predict(sw_ + 0.25); c_ = centre(f) if abs(B.vx) > 0.05 else (0.0, 0.0)
+                    hw = clamp_target(f, home_world(f, Xp, Yp, Hp, c_), *B.predict(sw_))
+                    lift(f, tt, T, hw, sw_, lift_f if f[1] == "F" else lift_h, yaw=Hp)
+                continue
             if ft["st"] == "stance" and n_planted() >= 4 and not (gait in ("shift", "point") and ft["toe_rest"] > 0):
                 hw = home_world(f, B.x, B.y, B.h)
                 if math.hypot(hw[0] - ft["pos"][0], hw[1] - ft["pos"][1]) > 0.42: lift(f, tt, T, hw, 0.45, lift_f if f[1] == "F" else lift_h, yaw=B.h)
@@ -358,6 +401,21 @@ def setup(name):
         h = rig.matrix_world @ rig.pose.bones[IK[f]].bone.head_local; homes[f] = (h.x, h.y, h.z)
         sel[f] = np.where((np.hypot(co[:, 0] - h.x, co[:, 1] - h.y) < 0.13 * inf["s0"] / 0.8626) & (co[:, 2] < 0.12))[0]
     inf["motion"] = dict(homes=homes, sel=sel, sole0={f: float(co[sel[f], 2].min()) for f in HOOVES})
+    K_SCALE[0] = inf["s0"] / 0.8626
+    if LEGFIX:                                               # v0.11m2: rest lengths of the leg chains (armature units) for _legfix
+        pb = rig.pose.bones; L = {}
+        for s_ in "LR":
+            L["F" + s_] = dict(chain=pb[f"DEF-upper_arm.{s_}"].bone.length * 2 + pb[f"DEF-forearm.{s_}"].bone.length * 2,
+                               cannon=(pb[f"forefoot_heel_ik.{s_}"].bone.tail_local - pb[f"forefoot_heel_ik.{s_}"].bone.head_local).length)
+            L["H" + s_] = dict(rest=(pb[f"DEF-thigh.{s_}"].bone.head_local - pb[f"MCH-thigh_ik2_target.{s_}"].bone.head_local).length)
+            L["F" + s_]["rest_dy"] = (pb[f"forefoot_heel_ik.{s_}"].bone.head_local - pb[f"DEF-upper_arm.{s_}"].bone.head_local).y
+            bb = rig.data.bones; fa = bb[f"DEF-forearm.{s_}.001"].tail_local - bb[f"DEF-forearm.{s_}"].head_local; cn = bb[f"DEF-forefoot.{s_}.001"].tail_local - bb[f"DEF-forefoot.{s_}"].head_local
+            fa.x = 0.0; cn.x = 0.0; L["F" + s_]["c0"] = math.degrees(math.atan2(fa.cross(cn).x, fa.dot(cn)))   # carpus angle at rest
+            a_ = pb[f"forefoot_heel_ik.{s_}"].bone.tail_local - pb[f"forefoot_heel_ik.{s_}"].bone.head_local
+            b_ = pb[f"DEF-upper_arm.{s_}"].bone.head_local - pb[f"forefoot_heel_ik.{s_}"].bone.head_local; a_.x = 0.0; b_.x = 0.0
+            L["F" + s_]["col0"] = math.degrees(math.atan2(a_.cross(b_).x, a_.dot(b_)))   # cannon vs fetlock->shoulder line at rest
+        L["lever"] = abs(pb["DEF-upper_arm.L"].bone.head_local.y - pb["torso"].bone.head_local.y)
+        inf["motion"]["legs"] = L
     return homes, foot2d
 
 
@@ -375,6 +433,60 @@ def _apply(name, fr):
         pb.location = Mi @ Vector(ft["T"]) - pb.bone.head_local
         ns._rot(rig, IK[f], ft["flex"], 0, math.degrees(ft["yaw"] - fr["body"][2])); ns._rot(rig, TOE[f], ft["toe"], 0, 0)
     bpy.context.view_layer.update()
+    if LEGFIX: _legfix(rig, inf, fr, s)
+
+
+FORE_SLACK, HIND_SLACK, MAX_DROP = 0.997, 0.008, 0.045     # v0.11m2: fore chain may reach 99.7 % of its length; hind hip-fetlock 8 mm past rest
+SCAP_K, SCAP_MAX = 60.0, 14.0                               # scapula retraction: degrees per metre of the fore hoof behind its rest place, cap
+
+
+def _legfix(rig, inf, fr, s):
+    """v0.11m2 rigid-bone legs (armature units inside; s = metres per armature unit, vertical).
+    1) Scapula: a fore hoof behind the point of shoulder rotates the scapula back (the joint goes back and down, like retraction in a real
+       walk), so the column reaches it without stretching.
+    2) Trunk: the front end (withers) and the hind end (croup) drop just enough that every planted leg reaches its hoof (inverted-pendulum
+       vertical motion: lowest when the hooves are far from under the body); front and hind are separated by a small trunk pitch.
+    3) A planted fore limb is a straight column: the cannon is turned about the coffin joint (the hoof stays flat) to point at the point
+       of shoulder, so the carpus neither buckles forward nor bends back. (The rig's own helper, a damped track on MCH-forefoot_track, is
+       off: see nocta_synth.load_rig_horse.)"""
+    import bpy, nocta_synth as ns
+    pb = rig.pose.bones; L = inf["motion"]["legs"]; base_z = fr["dz"] / s; lever = L["lever"]
+    toe = {f: fr["feet"][f]["toe"] for f in HOOVES}; d_f = d_h = 0.0; mx = MAX_DROP / s
+    for f in ("LF", "RF"):                                   # 1) scapula
+        s_ = f[0]; off = (pb[f"forefoot_heel_ik.{s_}"].head - pb[f"DEF-upper_arm.{s_}"].head).y - L["F" + s_]["rest_dy"]
+        ns._rot(rig, f"shoulder.{s_}", max(0.0, min(SCAP_MAX, SCAP_K * off * s)), 0, 0)
+    bpy.context.view_layer.update()
+    for _it in range(4):
+        need = dict(F=0.0, H=0.0)
+        for f in HOOVES:
+            s_ = f[0]
+            if not (fr["feet"][f]["planted"] or fr["feet"][f]["toe_rest"]): continue      # only weight-bearing legs lower the trunk
+            if f[1] == "F":
+                S = pb[f"DEF-upper_arm.{s_}"].head; F = pb[f"forefoot_heel_ik.{s_}"].head; lmax = L["F" + s_]["chain"] * FORE_SLACK + L["F" + s_]["cannon"]
+            else:
+                S = pb[f"DEF-thigh.{s_}"].head; F = pb[f"MCH-thigh_ik2_target.{s_}"].head; lmax = L["H" + s_]["rest"] + HIND_SLACK / s
+            v = S - F; h2 = lmax * lmax - v.x * v.x - v.y * v.y
+            n_ = (v.z - math.sqrt(h2)) if h2 > 0 else mx
+            need[f[1]] = max(need[f[1]], n_)
+        d_f = min(max(d_f + need["F"], 0.0), mx); d_h = min(max(d_h + need["H"], 0.0), mx)
+        pb["torso"].location = (0.0, 0.0, base_z - d_h)       # 2) trunk: croup drop by translation, withers by pitch about the torso pivot
+        ns._rot(rig, "torso", math.degrees(math.atan2(d_f - d_h, lever)), 0, 0)
+        for f in ("LF", "RF"):                               # 3) fore column: planted = straight; swinging = never hyper-extended
+            ft = fr["feet"][f]; s_ = f[0]
+            for _k in range(2):
+                bpy.context.view_layer.update()
+                if not (ft["planted"] or ft["toe_rest"]):
+                    fa = pb[f"DEF-forearm.{s_}.001"].tail - pb[f"DEF-forearm.{s_}"].head; cn = pb[f"DEF-forefoot.{s_}.001"].tail - pb[f"DEF-forefoot.{s_}"].head
+                    fa.x = 0.0; cn.x = 0.0
+                    if math.degrees(math.atan2(fa.cross(cn).x, fa.dot(cn))) - L["F" + s_]["c0"] >= -1.0: break      # flexed carpus: leave it
+                S = pb[f"DEF-upper_arm.{s_}"].head; F = pb[f"forefoot_heel_ik.{s_}"].head; Cd = pb[f"forefoot_heel_ik.{s_}"].tail
+                a_, b_ = Cd - F, S - F; a_.x = 0.0; b_.x = 0.0
+                d_ = math.degrees(math.atan2(a_.cross(b_).x, a_.dot(b_))) - L["F" + s_]["col0"]
+                if abs(d_) < 0.3: break
+                toe[f] += d_; ns._rot(rig, TOE[f], toe[f], 0, 0)
+        bpy.context.view_layer.update()
+        if max(need.values()) < 2e-4 / s and _it: break
+    inf["motion"]["last_drop"] = (round(d_f * s, 4), round(d_h * s, 4))
 
 
 def _soles(name, co):

@@ -137,7 +137,8 @@ def sheet(imgs, P, path, cols=8, w=320):
 
 # ---------------------------------------------------------------- sets
 SETS = {}
-D11 = "datasets/noctalo22_v11m"; meta11 = {m["image"]: m for m in json.load(open(f"{D11}/meta.json"))} if os.path.exists(f"{D11}/meta.json") else {}
+# v0.11m2: NOCTA_EVAL_D=datasets/noctalo22_v11m2 scores the rigid-leg val instead of the v0.11m val
+D11 = os.environ.get("NOCTA_EVAL_D", "datasets/noctalo22_v11m"); meta11 = {m["image"]: m for m in json.load(open(f"{D11}/meta.json"))} if os.path.exists(f"{D11}/meta.json") else {}
 v = sorted(glob.glob(f"{D11}/images/val_iid/*.jpg"))
 if v:
     SETS["syn_v11m_val"] = (v, [os.path.basename(i).split("_f")[0] for i in v])
