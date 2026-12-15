@@ -42,3 +42,6 @@ research/_scratch/
 # secrets
 .env
 .env.*
+
+# external datasets (scripts/tools/fetch_external_datasets.sh)
+data/external/
