@@ -50,7 +50,7 @@ mkdir -p $D/sheets $D/sheets_legs
 for c in out/v11m2/chunk_*/; do c=${c%/}; for j in $c/clips/seq_*.json; do sid=$(basename $j .json)
   $PY scripts/tools/contact_sheet.py $c $D/sheets/$sid --sub raw --series $sid --cols 8 --per 40 --w 320 >> $L 2>&1
   $PY scripts/tools/motion_sheet.py $c $sid $D/sheets/${sid}_motion.jpg --cols 10 --h 200 >> $L 2>&1
-  $PY scripts/tools/leg_sheet.py "$c/raw/*.jpg" $c/truth $sid $D/sheets_legs/${sid}_legs.jpg --cols 9 --h 200 --meta $D/meta.json --title "v11m2 $sid legs" >> $L 2>&1; done; done
+  $PY scripts/tools/leg_sheet.py "$c/raw/*/*.jpg" $c/truth $sid $D/sheets_legs/${sid}_legs.jpg --cols 9 --h 200 --meta $D/meta.json --title "v11m2 $sid legs" >> $L 2>&1; done; done
 for s in train val_iid; do log "$s frames: $(ls $D/images/$s | wc -l)"; done
 [ "$SKIP_TRAIN" = "1" ] && { log "SKIP_TRAIN"; exit 0; }
 log "train 54 epochs"
