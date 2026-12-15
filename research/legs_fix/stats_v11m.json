@@ -1,0 +1,67 @@
+{
+ "frames": 1075,
+ "series": 32,
+ "stretch_gt1pct": 1061,
+ "share_stretch_gt1pct": 0.987,
+ "stretch_gt5pct": 742,
+ "stretch_gt10pct": 558,
+ "max_stretch_median": 0.1069,
+ "max_stretch_p90": 0.5958,
+ "max_stretch_max": 1.5192,
+ "frames_any_rule_broken": 1064,
+ "rule_counts": {
+  "angle": 881,
+  "stretch": 1061,
+  "cannon_gap": 5,
+  "hoof_gap": 3
+ },
+ "worst_bone_when_stretched": {
+  "upper_arm.R": 406,
+  "upper_arm.L": 358,
+  "hind_foot.L": 129,
+  "hind_foot.R": 129,
+  "lower_leg.L": 18,
+  "lower_leg.R": 9,
+  "thigh.R": 6,
+  "thigh.L": 6
+ },
+ "angle_min": {
+  "elbow.L": -63.8,
+  "carpus.L": -56.1,
+  "f_fetlock.L": -5.5,
+  "stifle.L": -24.2,
+  "hock.L": -44.4,
+  "h_fetlock.L": -33.7,
+  "elbow.R": -64.5,
+  "carpus.R": -60.8,
+  "f_fetlock.R": -3.7,
+  "stifle.R": -24.2,
+  "hock.R": -44.7,
+  "h_fetlock.R": -39.7
+ },
+ "angle_max": {
+  "elbow.L": 55.6,
+  "carpus.L": 52.3,
+  "f_fetlock.L": 14.6,
+  "stifle.L": 40.7,
+  "hock.L": 32.1,
+  "h_fetlock.L": 58.8,
+  "elbow.R": 53.6,
+  "carpus.R": 42.1,
+  "f_fetlock.R": 15.7,
+  "stifle.R": 41.8,
+  "hock.R": 32.2,
+  "h_fetlock.R": 57.5
+ },
+ "stretch_gt1pct_by_activity": {
+  "back": "71/72",
+  "onspot": "92/98",
+  "paw": "106/106",
+  "point": "55/55",
+  "shift": "71/72",
+  "sniff_walk": "99/100",
+  "turn_fore": "60/61",
+  "turn_haunch": "385/389",
+  "walk": "122/122"
+ }
+}
