@@ -10,7 +10,7 @@ Rule: a point that is not in the table gets v=0 and is masked from the loss. Do 
 |---|---|---|---|---|
 | AP-10K / APTv2 (17) | 17 | **13** (eyes, nose, tail_base, carpus, hooves, stifle, hock) | poll, shoulders, ears, withers, croup, tail_tip | **neck (3), shoulder (5, 8)**: different landmarks |
 | Animal-Pose (20) | 20 | **17** (eyes, nose, ears, tail_base, carpus, hooves, stifle, hock, withers) | poll, shoulders, croup, tail_tip | front elbow, throat |
-| Horse-30 (22, one side) | 22 | **12** (1 eye, nose, near shoulder, 4 carpus/hoof, near stifle, 2 hocks, 2 hind hooves, withers) | right eye, poll, tail_base, right shoulder/stifle, ears, croup, tail_tip | Hip, Ischium, fetlocks, Girth, Elbow, Midshoulder |
+| Horse-30 (22, one side) | 22 | **12** (1 eye, nose, near shoulder, 4 carpus/hoof, near stifle, 2 hocks, 2 hind hooves, withers) | left eye, poll, tail_base, left shoulder/stifle, ears, croup, tail_tip | Hip, Ischium, fetlocks, Girth, Elbow, Midshoulder |
 | Mu 2020 synthetic / TigDog (18) | 18 | **15** (nose only approx = chin) | poll, ears, withers, croup, tail_tip | index 7 (rump point, unnamed) |
 | VarenPoser (21) | 21 | about 15 after naming | poll, withers, shoulders | neck side point |
 | PFERD (132 markers, 3D) | 132 | **21** (all except tail_tip; eyes from temple markers) | tail_tip | — |
@@ -27,7 +27,7 @@ Rule: a point that is not in the table gets v=0 and is masked from the loss. Do 
    - Spec 0.5 section 2 should change "приблизительное" to "different landmark" for neck and shoulder.
 4. **AP-10K "elbow" = our carpus, "hip" = stifle, "knee" = hock** on horses: confirmed on the overlays, as the spec says.
 5. **Animal-Pose** is the closest real schema: it has withers and tail base. Its ears are marked at the top of the ear (good for our ear tips, check a few more). Front "elbow" is the true elbow (we have none). Back "elbow" = stifle, back "knee" = hock.
-6. **Horse-30** labels only the near side; all 4,491 frames with nose and ischium face right, so near = left. "Foot" is the ground contact of the hoof; our hoof point is the front of the coronet, a few cm higher. Hip (tuber coxae) and Ischium are not croup / tail base.
+6. **Horse-30** labels only the near side; all 4,491 frames with nose and ischium face right, so the camera sees the horse's right side: near = RIGHT (corrected 2026-12-16; the earlier "near = left" was wrong and swapped L/R in the map). "Foot" is the ground contact of the hoof; our hoof point is the front of the coronet, a few cm higher. Hip (tuber coxae) and Ischium are not croup / tail base.
 7. **Mu 2020 synthetic**: 18 points are fixed mesh vertices (indices in the json). The nose is the chin. Index 7 sits on the rump and has no name in the repo. Left/right order is not verified.
 8. **PFERD** has markers for almost every NOCTALO point, in 3D, so it can check our rig after retargeting: poll, ear tops, nostrils, shoulder/carpal/stifle/hock joints, hoof fronts, tail base. Withers ≈ `C_Back_1`, croup ≈ `C_Back_5` (judged from marker heights on one frame). Markers sit on the skin, so joint centres lie 2–8 cm deeper.
 
