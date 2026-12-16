@@ -18,6 +18,20 @@ TH = dict(mean_disp_px=1.5, hoof_2f_px=2.0, sole_z_m=0.015, slip_m=0.010, legs_m
 if os.environ.get("NOCTA_MDIAG"): TH.update(mean_disp_px=0.0, hoof_2f_px=0.0); LEGQA = "log"   # high-fps leg QA diagnosis (dry runs)
 HOOF_KP = [mo.KP[f] for f in mo.HOOVES]
 img_md5 = {}
+REPOSE37 = os.environ.get("NOCTA_REPOSE37") == "1"                   # K3: re-pose a finished plan, write truth37/ only (no render)
+def write_truth37(name, lab, lx, mk, extra=None):
+    """truth37/<frame>.json: the 22 labelled points (x, y, v as in labels/) + the 15 S37 extras (x, y, v, true x/y, reason).
+    Coordinates in px of the generated frame; v by the same rules as the 22 (spec section 3)."""
+    os.makedirs(f"{out}/truth37", exist_ok=True)
+    def pts(names, L):
+        r = []
+        for j, n in enumerate(names):
+            x, y, v = L["kp"][j]; t = L["true_xy"].get(n)
+            r.append(dict(name=n, x=round(float(x), 4), y=round(float(y), 4), v=int(v), true=None if t is None else [round(float(t[0]), 4), round(float(t[1]), 4)],
+                          reason=L["reasons"].get(n) or "visible"))
+        return r
+    json.dump(dict(image=name, size=[ns.W, ns.H], vertex_box=[round(float(b), 3) for b in lab["box"]] if lab.get("box") else None,
+                   points22=pts(ns.KPT, lab), extra=pts(ns.KPT_EXTRA, lx) if lx else None, **(extra or {})), open(f"{out}/truth37/{name}.json", "w"), indent=1)
 def motion_try(mrng):
     """Plan a motion and run the geometry checks in the current scene. Returns a reason string (rejected) or a dict of results."""
     MP = mo.plan(mrng, nf, fps, homes, foot2d, lambda xy, m: st_.fits(xy, m), box, cam_xy=(cam.location.x, cam.location.y), script=sp.get("script"))
@@ -100,19 +114,26 @@ for sp in SER:
         add_distractors(rng, size, fl, avoid); bpy.context.view_layer.update()
         mk = st_.zone_mask_rays(cam); mask = Image.fromarray(mk)
         # ---- label pass
-        labs = []; out_zone = 0; why = None
+        labs = []; out_zone = 0; why = None; labx = []
         for f in range(nf):
             K, so = mo.pose_frame(horse, MP["frames"][f], MP["prev"][f]); lab = ns.label_horse(sc, cam, horse, K, mask=mk)
+            if REPOSE37: labx.append(ns.label_extra(sc, cam, horse, mask=mk))      # S37 extras of the same pose (K3)
             if not ns.valid(lab): why = "label"; break
             out_zone += sum(1 for k, t_ in lab["true_xy"].items() if t_ is not None and 0 <= t_[0] < ns.W and 0 <= t_[1] < ns.H and mk[int(t_[1]), int(t_[0])] == 0)
             labs.append((K, lab))
         if why: MREJ[sp["id"]][why] += 1; continue
         if out_zone: MREJ[sp["id"]]["points_outside_zone_mask(kept)"] += out_zone
+        if REPOSE37:                                               # K3 re-pose: labels of all 37 points, no render
+            sid = f"seq_{sp['id']:03d}"; os.makedirs(f"{out}/truth37", exist_ok=True)
+            for f in range(nf):
+                write_truth37(f"{sid}_f{f:03d}", labs[f][1], labx[f], mk, extra=dict(series=sid, frame=f, tries=tries, activity=MP["frames"][f]["activity"]))
+            print("REPOSE", sid, nf, "frames, tries", tries, flush=True); ok_series = True; MSTATS["series_ok"] += 1; break
         # ---- render pass
         sid = f"seq_{sp['id']:03d}"; q = 95; frames = []; rng_dup = 0
         for f in range(nf):
             fr = MP["frames"][f]; K, so = mo.pose_frame(horse, fr, MP["prev"][f]); lab = ns.label_horse(sc, cam, horse, K, mask=mk)
             name = f"{sid}_f{f:03d}"; ffl = dict(fl)
+            if ns.KPT_EXTRA_ON: write_truth37(name, lab, ns.label_extra(sc, cam, horse, mask=mk), mk)
             raw = render_checks(sc, horse, K, lab, mk, name, ffl, ae=False, vis=CHECK_VIS, salt=f)
             im = finish_frame(raw, ffl, salt=f)
             h5 = hashlib.md5(np.asarray(raw).tobytes()).hexdigest()

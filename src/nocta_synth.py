@@ -510,14 +510,16 @@ def bind_rig_keypoints(me, rig):
     p = drop(0, head("DEF-tail.001").y); S["tail_base"] = (p, *near(p))                           # top of the dock root
     p = drop(0, head("DEF-shoulder.L").y); S["withers"] = (p, *near(p))                           # above the tops of the shoulder blades
     p = drop(0, rig.data.bones["DEF-pelvis.L"].tail_local.y); S["croup"] = (p, *near(p))          # top of the rump between the hip points
+    if KPT_EXTRA_ON: _bind_extra(B, S, m, co, bvh, vmat, slot, u, rig, head, near, drop)            # S37 extra points (K3)
     for k, (c, verts, w) in S.items(): B[k] = dict(kind="surf", c=c, verts=verts, weights=w)
     B["tail_tip"] = dict(kind="hair", c=None)
     for k, b in B.items():                                   # skin groups (stored as real vertex groups on the mesh)
         if b["kind"] == "hair": b["reach"] = 0.02 * u; continue
         dmin = kd.find(b["c"])[2]
-        R = dmin + GROUP_MARGIN * u if b["kind"] == "bone" else GROUP_SURF_R * u
+        jk = b["kind"] in ("bone", "bonept", "skinmid")      # joint-like (inside the body); only "bone" among the 22
+        R = dmin + GROUP_MARGIN * u if jk else GROUP_SURF_R * u
         # radius of the marker sphere: a joint's must just break through the skin around it, a surface point's is fixed
-        b["reach"] = max(dmin + 0.012 * u, 0.015 * u) if b["kind"] == "bone" else 0.015 * u
+        b["reach"] = max(dmin + 0.012 * u, 0.015 * u) if jk else 0.015 * u
         grp = [i for _c, i, _d in kd.find_range(b["c"], R)]
         while len(grp) < GROUP_MIN_VERTS and R < GROUP_MAX_R * u:            # coarse mesh (back, rump): widen a little
             R += 0.005 * u; grp = [i for _c, i, _d in kd.find_range(b["c"], R)]
@@ -560,6 +562,59 @@ def bind_rig_keypoints(me, rig):
         vg.add(grp, 1.0, 'REPLACE'); b["group"] = grp; b["dmin"] = dmin / u
     return B
 
+# ---------------------------------------------------------------- S37 extra points (K3; definitions: research/10_keypoint_schema.md section 10)
+# The 22 NOCTALO points are unchanged: the extras get their own binding entries, are returned apart from K (INFO[name]["K_extra"])
+# and are labelled by label_extra(), so every frame's S22 label stays exactly what it was (checked by scripts/k3/repose_s37.py).
+KPT_EXTRA = ["neck_base", "l_elbow", "r_elbow", "l_tuber_coxae", "r_tuber_coxae", "l_hind_fetlock", "r_hind_fetlock",
+             "l_front_fetlock", "r_front_fetlock", "l_ischium", "r_ischium", "l_hind_heel", "r_hind_heel", "throat", "mid_back"]
+KPT37 = KPT + KPT_EXTRA
+KPT_EXTRA_ON = os.environ.get("NOCTA_KPT37", "1") == "1"
+RIG_JOINTS_EXTRA = {"l_front_fetlock": "DEF-f_toe.L", "r_front_fetlock": "DEF-f_toe.R",   # cannon / pastern joints (fetlock)
+                    "l_hind_fetlock": "DEF-r_toe.L", "r_hind_fetlock": "DEF-r_toe.R"}
+OLECRANON_FRAC = 0.45     # point of the elbow: this share of the way from the elbow joint centre to the caudal skin (about 6 cm behind the joint)
+ISCHIUM_X = 0.11          # rig units (about 9.5 cm): half the distance between the two points of the buttock
+
+def _bind_extra(B, S, m, co, bvh, vmat, slot, u, rig, head, near, drop):
+    """Rest-pose binding of the 15 extra points. Kinds: 'bone' = joint centre (bone head), 'bonept' = fixed point in a bone's frame
+    (moves rigidly with that bone), 'skinmid' = midpoint of two skin points (follows the skin, visibility like a joint), and surface
+    points added to S (bound to the face under them, visibility by the surface probe)."""
+    for k, bone in RIG_JOINTS_EXTRA.items(): B[k] = dict(kind="bone", bone=bone, c=head(bone))
+    for s in ("l", "r"):
+        S_ = s.upper(); g = 1 if s == "l" else -1
+        # elbow (olecranon): behind the elbow joint (head of the forearm bone), moves with the forearm (the olecranon is part of the ulna)
+        bn = "DEF-forearm." + S_; c = head(bn); hit = bvh.ray_cast(c, Vector((0, 1, 0)))[0]
+        p = c + (hit - c) * OLECRANON_FRAC if hit is not None and (hit - c).length < 0.25 * u else c + Vector((0, 0.06 * u, 0))
+        B[s + "_elbow"] = dict(kind="bonept", bone=bn, c=p, off=rig.data.bones[bn].matrix_local.inverted() @ p)
+        # tuber coxae: the skin over the tail of the pelvis bone (dorsolateral end of the ilium wing), level with the croup point
+        p = bvh.find_nearest(rig.data.bones["DEF-pelvis." + S_].tail_local)[0]; S[s + "_tuber_coxae"] = (p, *near(p))
+        # ischium (point of the buttock): the most caudal skin point at ISCHIUM_X from the midline, below the dock
+        best = None
+        for z in np.arange(1.25, 1.75, 0.005):
+            h = bvh.ray_cast(Vector((g * ISCHIUM_X, 10, z)), Vector((0, -1, 0)))[0]
+            if h is not None and (best is None or h.y > best.y): best = h
+        S[s + "_ischium"] = (best, *near(best))
+        # hind heel bulb: the most caudal part of the coronet of the hind hoof
+        hoof = slot.get("horse_hooves"); hp = head("DEF-r_hoof." + S_)
+        edge = [i for i, mm in enumerate(vmat) if hoof in mm and len(mm) > 1 and (co[i] - hp).length < 0.25 * u]
+        back = sorted(edge, key=lambda i: -co[i].y)[:3]
+        p = bvh.find_nearest(sum((co[i] for i in back), Vector()) / 3)[0]; S[s + "_hind_heel"] = (p, *near(p))
+    # neck base: middle of the neck cross-section perpendicular to the neck axis through the neck root (head of DEF-neck.001),
+    # i.e. halfway between the crest and the lower neck contour, just cranial to the scapula
+    a = rig.data.bones["DEF-neck.001"]; c = a.head_local.copy(); ax = (a.tail_local - a.head_local).normalized(); pv = Vector((0, ax.z, -ax.y))
+    pa, pb = bvh.ray_cast(c, pv)[0], bvh.ray_cast(c, -pv)[0]
+    (va, wa), (vb, wb) = near(pa), near(pb)
+    B["neck_base"] = dict(kind="skinmid", c=(pa + pb) / 2, verts=va + vb, weights=[w / 2 for w in wa] + [w / 2 for w in wb])
+    # throat (throatlatch): highest point of the ventral midline contour between the jaw and the neck (the concave angle)
+    best = None
+    for y in np.arange(-1.55, -1.05, 0.005):
+        h = bvh.ray_cast(Vector((0, y, 1.3)), Vector((0, 0, 1)))[0]
+        if h is not None and h.z < 2.0 and (best is None or h.z > best.z): best = h
+    S["throat"] = (best, *near(best))
+    # mid back: lowest point of the dorsal midline between the withers and the croup
+    y0, y1 = head("DEF-shoulder.L").y, rig.data.bones["DEF-pelvis.L"].tail_local.y
+    best = min((drop(0, y) for y in np.linspace(y0, y1, 120)), key=lambda p: p.z if p is not None else 1e9)
+    S["mid_back"] = (best, *near(best))
+
 def rig_hair(me, dg, system, every=1, steps=(1.0,), with_ids=False):
     """World coordinates of hair strands of one particle system on the posed mesh, sampled at the given fractions of the
     strand length (1.0 = tip). Returns an Nx3 array. Needs the particle modifier to be enabled for the viewport."""
@@ -577,7 +632,8 @@ def rig_keypoints(name, dg=None):
     re = rig.evaluated_get(dg); K = {}; G = {}; C = {}; inf["core"] = C
     for k, b in B.items():
         if b["kind"] == "bone": K[k] = re.matrix_world @ re.pose.bones[b["bone"]].head
-        elif b["kind"] == "surf": K[k] = Vector(np.average(co[b["verts"]], axis=0, weights=b["weights"]))
+        elif b["kind"] in ("surf", "skinmid"): K[k] = Vector(np.average(co[b["verts"]], axis=0, weights=b["weights"]))
+        elif b["kind"] == "bonept": K[k] = re.matrix_world @ (re.pose.bones[b["bone"]].matrix @ b["off"])
         if "inner" in b: inf.setdefault("inner_c", {})[k] = co[b["inner"]].mean(axis=0)
         if "wi" in b:
             G[k] = (co[b["wi"]] * b["ww"][:, :, None]).sum(axis=1); C[k] = (co[b["ci"]] * b["cw"][:, :, None]).sum(axis=1)
@@ -588,6 +644,7 @@ def rig_keypoints(name, dg=None):
     tip = np.median(far, axis=0); K["tail_tip"] = Vector(tip)
     g = tips[np.linalg.norm(tips - tip, axis=1) < 0.06 * inf["scale"]]
     G["tail_tip"] = C["tail_tip"] = g[:: max(1, len(g) // 60)] if len(g) else tip[None]
+    inf["K_extra"] = {k: K.pop(k) for k in KPT_EXTRA if k in K}   # S37 extras live apart: K keeps exactly the 22 points
     fr = (0.2, 0.4, 0.6, 0.8, 1.0)                           # hair samples for the box (the mesh vertices do not include hair)
     if H:
         inf["hair_pts"] = H.box_points(); inf["hair_dense"], inf["hair_ids"] = H.dense_points(); return K, G
@@ -1026,7 +1083,7 @@ def blocker_category(obname, name):
         if other != name and (obname in oi["parts"] or obname in oi.get("hair_objs", ())): return "other_horse"
     return "human" if obname.startswith(("person", "crop_person")) else "wall"
 
-def label_horse(sc, cam, name, K, mask=None):
+def label_horse(sc, cam, name, K, mask=None, names=None, with_box=True):
     """mask: optional HxW array, 0 = painted over. Points in the painted area become v=1, the box uses only what stays visible.
     Visibility: the rigged horse uses its skin vertex groups (INFO[name]["groups"], spec section 3: v=2 if the camera sees at
     least MIN_GROUP_FRACTION of the group); the procedural horse has no such groups and finds the skin around a joint with rays."""
@@ -1086,8 +1143,8 @@ def label_horse(sc, cam, name, K, mask=None):
             elif blk is not None:
                 c_ = blocker_category(_ob.name, name); blk[c_] = blk.get(c_, 0) + 1
         return seen / len(pts) if len(pts) else 0.0
-    kp = []; reasons = {}; true_xy = {}
-    for n in KPT:
+    kp = []; reasons = {}; true_xy = {}; bind = INFO[name].get("bind") or {}
+    for n in (names or KPT):
         p = K[n]; uv = project(cam, p); true_xy[n] = uv; blk = {}; fb = "own_body"
         if uv is None or not (0 <= uv[0] < W and 0 <= uv[1] < H): kp.append((0.0, 0.0, 0)); reasons[n] = "out_of_frame"; continue
         if groups is not None:
@@ -1100,9 +1157,10 @@ def label_horse(sc, cam, name, K, mask=None):
                 if DEBUG_FRACTIONS: frac_nohair[n] = [round(group_fraction(groups[n], hair=True), 3), round(group_fraction(probe, hair=False, tol=0.002), 3)]
             else:
                 # joint, ear tip, tail tip: share of the skin group around it that the camera sees
-                hr = n not in RIG_JOINTS and n != "tail_tip"  # strands of hair do not hide a whole joint
+                jt = n in RIG_JOINTS or bind.get(n, {}).get("kind") in ("bone", "bonept", "skinmid")   # == n in RIG_JOINTS for the 22
+                hr = not jt and n != "tail_tip"  # strands of hair do not hide a whole joint
                 frac[n] = group_fraction(groups[n], hair=hr, blk=blk)
-                v = 2 if frac[n] >= (MIN_JOINT_FRACTION if n in RIG_JOINTS else MIN_GROUP_FRACTION) else 1
+                v = 2 if frac[n] >= (MIN_JOINT_FRACTION if jt else MIN_GROUP_FRACTION) else 1
                 if DEBUG_FRACTIONS: frac_nohair[n] = [frac[n], round(group_fraction(groups[n], hair=False), 3)]
         elif n in SURF_TOL:
             ok, loc, ob, dist = first_hit(p)
@@ -1115,6 +1173,7 @@ def label_horse(sc, cam, name, K, mask=None):
         # reason of v=1 (the order is the order of what the camera sees first: the painted area covers everything, then the nearest thing in the way)
         reasons[n] = None if v == 2 else "zone" if not in_mask(uv) else (max(blk, key=blk.get) if blk else fb)
         kp.append((uv[0], uv[1], v))
+    if not with_box: return dict(box=None, kp=kp, frac=frac, frac_nohair=frac_nohair, reasons=reasons, true_xy=true_xy)
     xs = []; ys = []
     for part in parts:
         ev = bpy.data.objects[part].evaluated_get(dg); me = ev.to_mesh(); step = max(1, len(me.vertices) // 15000)
@@ -1133,6 +1192,13 @@ def label_horse(sc, cam, name, K, mask=None):
         xs.append(uv[0]); ys.append(uv[1])
     if not xs: return None
     return dict(box=(min(xs), min(ys), max(xs), max(ys)), kp=kp, frac=frac, frac_nohair=frac_nohair, reasons=reasons, true_xy=true_xy)
+
+def label_extra(sc, cam, name, mask=None):
+    """Labels of the 15 S37 extra points (KPT_EXTRA) for the current pose, same projection and visibility rules as label_horse.
+    Call right after label_horse on the same pose. Returns dict(kp, reasons, true_xy, frac) or None when extras are off."""
+    Kx = INFO[name].get("K_extra")
+    if not Kx: return None
+    return label_horse(sc, cam, name, Kx, mask=mask, names=KPT_EXTRA, with_box=False)
 
 def yolo_line(lab):
     x1, y1, x2, y2 = lab["box"]

@@ -1,0 +1,35 @@
+# K3 keypoint-set ablation, variant D (research/14_keypoint_ablation_plan.md section 2).
+# S29 proposed training set
+# Build the view: python scripts/k3/build_views.py configs/k3/variant_D.yaml
+# Train (NVIDIA): python scripts/k3/train_k3.py configs/k3/variant_D.yaml --device 0
+# Smoke (Mac):    python scripts/k3/train_k3.py configs/k3/variant_D.yaml --smoke --device mps
+variant: D
+purpose: "S29 proposed training set"
+set: S29
+synthetic:
+  dataset: datasets/noctalo22_v11m2        # labels_S29/ (points 0-21 = pose_v11m2 labels, extras re-posed)
+  splits: {train: train, val: val_iid}
+real:
+  dataset: datasets/ext_real_v1            # instances.jsonl + manifest.csv (builder: scripts/k3/build_ext_real.py)
+  sources: [aptv2, ap10k, animal_pose, horse30]   # never mu2020 (synthetic), awa_pose not checked yet
+  horse30_map: nearright
+  aptv2_nonhorse: drop_nonhorse
+mix:
+  real_fraction: 0.5        # per epoch: all synthetic train frames + n_syn * f / (1 - f) real images drawn without replacement
+  draw_seed: 0              # same seed in every variant: B-E draw the same real images in every epoch (F/G pools differ)
+  draw: uniform             # over real train images
+train:
+  model: runs/pose_v1/train/weights/best.pt   # same initialisation as pose_v11m2; head rows copied by keypoint name, new points random
+  init_names: S22_current
+  epochs: 54
+  close_mosaic: 10
+  imgsz: 640
+  batch: 16
+  seed: 0
+  deterministic: true
+  workers: 4
+  cache: false              # 'ram' on a machine with >= 16 GB free (about 8 GB for the real images at 640)
+  patience: 0
+  save_period: 5
+  val: synthetic val_iid    # checkpoint selection on the same val set as variant A (pose_v11m2)
+  project: runs/k3

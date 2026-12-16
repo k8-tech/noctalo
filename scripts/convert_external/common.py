@@ -39,7 +39,8 @@ SKELETON = [(2, 0), (2, 1), (0, 1), (0, 17), (1, 18), (17, 3), (18, 3), (2, 3), 
             (4, 21), (19, 5), (5, 6), (6, 7), (19, 8), (8, 9), (9, 10), (20, 11), (11, 12), (12, 13),
             (20, 14), (14, 15), (15, 16)]
 
-DEFAULT_MAPS = Path(os.environ.get("NOCTALO_KEYPOINT_MAPS", "/mnt/project-files/datasets/keypoint_maps.json"))
+_REPO_MAPS = HERE.parents[1] / "configs" / "keypoint_maps_external.json"   # repo copy (== data/external/_sources/keypoint_maps.json)
+DEFAULT_MAPS = Path(os.environ.get("NOCTALO_KEYPOINT_MAPS") or (_REPO_MAPS if _REPO_MAPS.exists() else "/mnt/project-files/datasets/keypoint_maps.json"))
 EXTRA_MAPS = HERE / "maps_extra.json"
 
 LICENCES = {

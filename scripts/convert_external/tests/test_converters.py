@@ -88,7 +88,8 @@ def test_horse30_one_sided(fx, maps, tmp_path):
     assert check_format(out) == 2
     # the original keypoint_maps.json scheme (near = left) is still reproducible and is the exact mirror
     out2 = tmp_path / "old"
-    Writer(out2, "horse30", "horse30", maps, "x").convert(horse30.load(fx / "horse30", maps, scheme="horse30")).finish()
+    # keypoint_maps_external.json `horse30` is now the corrected map (near = right); the old near = left map lives in maps_extra.json
+    Writer(out2, "horse30", "horse30_nearleft_old", maps, "x").convert(horse30.load(fx / "horse30", maps, scheme="horse30_nearleft_old")).finish()
     old = read(out2, "horse30_H1_0001")["instances"][0]
     from convert_external.common import FLIP_IDX
     assert [old["keypoints_px"][FLIP_IDX[i]] for i in range(K)] == ins["keypoints_px"]

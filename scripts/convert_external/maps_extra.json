@@ -151,5 +151,69 @@
    "Midshoulder/Elbow/Girth": "not in NOCTALO"
   },
   "note": "Correction of keypoint_maps.json horse30 (near_side left -> right). D2 evidence: in all 5,108 Horse-30 frames with the eye and a facing direction, the horse faces right in the image, and a horse facing right shows its RIGHT side to the camera (Animal-Pose 192:9, APTv2 170:7, AwA 55:2, Mu2020 2873:22 label the right eye in right-facing single-eye views). 'Near' in Horse-30 = camera side, not the equestrian near (left) side. Map = original horse30 map composed with flip_idx."
+ },
+ "horse30_nearleft_old": {
+  "source": [
+   "Nose",
+   "Eye",
+   "Nearknee",
+   "Nearfrontfetlock",
+   "Nearfrontfoot",
+   "Offknee",
+   "Offfrontfetlock",
+   "Offfrontfoot",
+   "Shoulder",
+   "Midshoulder",
+   "Elbow",
+   "Girth",
+   "Wither",
+   "Nearhindhock",
+   "Nearhindfetlock",
+   "Nearhindfoot",
+   "Hip",
+   "Stifle",
+   "Offhindhock",
+   "Offhindfetlock",
+   "Offhindfoot",
+   "Ischium"
+  ],
+  "unused": {
+   "Hip": "tuber coxae, not croup",
+   "Ischium": "point of buttock, not tail base",
+   "fetlocks": "not in NOCTALO",
+   "Midshoulder/Elbow/Girth": "not in NOCTALO"
+  },
+  "note": "OLD D1-era Horse-30 map (near = horse LEFT), kept only to reproduce K3 variant F. Wrong: Horse-30 frames show the right side. Never use for training data other than variant F.",
+  "map": {
+   "0": 1,
+   "1": null,
+   "2": 0,
+   "3": null,
+   "4": null,
+   "5": 8,
+   "6": 2,
+   "7": 4,
+   "8": null,
+   "9": 5,
+   "10": 7,
+   "11": 17,
+   "12": 13,
+   "13": 15,
+   "14": null,
+   "15": 18,
+   "16": 20,
+   "17": null,
+   "18": null,
+   "19": 12,
+   "20": null,
+   "21": null
+  },
+  "quality": {
+   "7": "approx",
+   "10": "approx",
+   "13": "approx",
+   "16": "approx"
+  },
+  "near_side": "left"
  }
 }

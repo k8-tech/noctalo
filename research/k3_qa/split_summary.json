@@ -1,0 +1,678 @@
+{
+ "images": {
+  "aptv2/train": 954,
+  "aptv2/test": 253,
+  "aptv2/val": 163,
+  "ap10k/train": 140,
+  "ap10k/val": 20,
+  "animal_pose/train": 565,
+  "animal_pose/test": 79,
+  "animal_pose/val": 79,
+  "horse30/val": 1260,
+  "horse30/train": 5745,
+  "horse30/test": 891
+ },
+ "instances": {
+  "aptv2/train": 2519,
+  "aptv2/test": 614,
+  "aptv2/val": 325,
+  "ap10k/train": 187,
+  "ap10k/val": 30,
+  "animal_pose/train": 759,
+  "animal_pose/test": 97,
+  "animal_pose/val": 104,
+  "horse30/val": 1260,
+  "horse30/train": 5745,
+  "horse30/test": 891
+ },
+ "points_defined": {
+  "l_eye": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 0
+  },
+  "r_eye": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "nose": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "neck": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "tail_base": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 0
+  },
+  "l_shoulder": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "l_carpus": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "l_front_hoof": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "r_shoulder": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 7896
+  },
+  "r_carpus": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "r_front_hoof": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "l_stifle": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 0
+  },
+  "l_hock": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "l_hind_hoof": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "r_stifle": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "r_hock": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "r_hind_hoof": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "l_ear": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 960,
+   "horse30": 0
+  },
+  "r_ear": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 960,
+   "horse30": 0
+  },
+  "withers": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "croup": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "tail_tip": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "neck_base": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "l_elbow": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 0
+  },
+  "r_elbow": {
+   "aptv2": 3458,
+   "ap10k": 217,
+   "animal_pose": 960,
+   "horse30": 7896
+  },
+  "l_tuber_coxae": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "r_tuber_coxae": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 7896
+  },
+  "l_hind_fetlock": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 7896
+  },
+  "r_hind_fetlock": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 7896
+  },
+  "l_front_fetlock": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 7896
+  },
+  "r_front_fetlock": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 7896
+  },
+  "l_ischium": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "r_ischium": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 7896
+  },
+  "l_hind_heel": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "r_hind_heel": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "throat": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 960,
+   "horse30": 0
+  },
+  "mid_back": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  }
+ },
+ "visible_per_point": {
+  "l_eye": {
+   "aptv2": 2729,
+   "ap10k": 160,
+   "animal_pose": 616,
+   "horse30": 0
+  },
+  "r_eye": {
+   "aptv2": 2488,
+   "ap10k": 139,
+   "animal_pose": 614,
+   "horse30": 6250
+  },
+  "nose": {
+   "aptv2": 2832,
+   "ap10k": 211,
+   "animal_pose": 866,
+   "horse30": 6225
+  },
+  "neck": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "tail_base": {
+   "aptv2": 2875,
+   "ap10k": 140,
+   "animal_pose": 548,
+   "horse30": 0
+  },
+  "l_shoulder": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "l_carpus": {
+   "aptv2": 2806,
+   "ap10k": 168,
+   "animal_pose": 686,
+   "horse30": 6250
+  },
+  "l_front_hoof": {
+   "aptv2": 2743,
+   "ap10k": 150,
+   "animal_pose": 619,
+   "horse30": 6299
+  },
+  "r_shoulder": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 6113
+  },
+  "r_carpus": {
+   "aptv2": 2783,
+   "ap10k": 169,
+   "animal_pose": 674,
+   "horse30": 6105
+  },
+  "r_front_hoof": {
+   "aptv2": 2746,
+   "ap10k": 152,
+   "animal_pose": 602,
+   "horse30": 6417
+  },
+  "l_stifle": {
+   "aptv2": 2673,
+   "ap10k": 143,
+   "animal_pose": 473,
+   "horse30": 0
+  },
+  "l_hock": {
+   "aptv2": 2706,
+   "ap10k": 152,
+   "animal_pose": 631,
+   "horse30": 6151
+  },
+  "l_hind_hoof": {
+   "aptv2": 2630,
+   "ap10k": 134,
+   "animal_pose": 557,
+   "horse30": 6284
+  },
+  "r_stifle": {
+   "aptv2": 2513,
+   "ap10k": 145,
+   "animal_pose": 465,
+   "horse30": 6004
+  },
+  "r_hock": {
+   "aptv2": 2645,
+   "ap10k": 150,
+   "animal_pose": 623,
+   "horse30": 5498
+  },
+  "r_hind_hoof": {
+   "aptv2": 2587,
+   "ap10k": 136,
+   "animal_pose": 558,
+   "horse30": 6094
+  },
+  "l_ear": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 765,
+   "horse30": 0
+  },
+  "r_ear": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 757,
+   "horse30": 0
+  },
+  "withers": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 770,
+   "horse30": 6201
+  },
+  "croup": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "tail_tip": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "neck_base": {
+   "aptv2": 2987,
+   "ap10k": 203,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "l_elbow": {
+   "aptv2": 2820,
+   "ap10k": 170,
+   "animal_pose": 610,
+   "horse30": 0
+  },
+  "r_elbow": {
+   "aptv2": 2731,
+   "ap10k": 177,
+   "animal_pose": 585,
+   "horse30": 6158
+  },
+  "l_tuber_coxae": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "r_tuber_coxae": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 5959
+  },
+  "l_hind_fetlock": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 6207
+  },
+  "r_hind_fetlock": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 5959
+  },
+  "l_front_fetlock": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 6251
+  },
+  "r_front_fetlock": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 6328
+  },
+  "l_ischium": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "r_ischium": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 6041
+  },
+  "l_hind_heel": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "r_hind_heel": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  },
+  "throat": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 811,
+   "horse30": 0
+  },
+  "mid_back": {
+   "aptv2": 0,
+   "ap10k": 0,
+   "animal_pose": 0,
+   "horse30": 0
+  }
+ },
+ "skipped": {
+  "horse30:skipped_no_bbox": 218
+ },
+ "nonhorse_video_boxes": 90,
+ "nonhorse_video_shows": {
+  "horse": 30,
+  "unclear": 1,
+  "deer": 15,
+  "wildebeest": 44
+ },
+ "dropped_default_boxes": 60,
+ "dropped_default_images": 60,
+ "quality": {
+  "aptv2": {
+   "l_eye": "exact",
+   "r_eye": "exact",
+   "nose": "exact",
+   "neck": "none",
+   "tail_base": "exact",
+   "l_shoulder": "none",
+   "l_carpus": "approx",
+   "l_front_hoof": "exact",
+   "r_shoulder": "none",
+   "r_carpus": "approx",
+   "r_front_hoof": "exact",
+   "l_stifle": "approx",
+   "l_hock": "exact",
+   "l_hind_hoof": "exact",
+   "r_stifle": "approx",
+   "r_hock": "exact",
+   "r_hind_hoof": "exact",
+   "l_ear": "none",
+   "r_ear": "none",
+   "withers": "none",
+   "croup": "none",
+   "tail_tip": "none",
+   "neck_base": "approx",
+   "l_elbow": "approx",
+   "r_elbow": "approx",
+   "l_tuber_coxae": "none",
+   "r_tuber_coxae": "none",
+   "l_hind_fetlock": "none",
+   "r_hind_fetlock": "none",
+   "l_front_fetlock": "none",
+   "r_front_fetlock": "none",
+   "l_ischium": "none",
+   "r_ischium": "none",
+   "l_hind_heel": "none",
+   "r_hind_heel": "none",
+   "throat": "none",
+   "mid_back": "none"
+  },
+  "ap10k": {
+   "l_eye": "exact",
+   "r_eye": "exact",
+   "nose": "exact",
+   "neck": "none",
+   "tail_base": "exact",
+   "l_shoulder": "none",
+   "l_carpus": "approx",
+   "l_front_hoof": "exact",
+   "r_shoulder": "none",
+   "r_carpus": "approx",
+   "r_front_hoof": "exact",
+   "l_stifle": "approx",
+   "l_hock": "exact",
+   "l_hind_hoof": "exact",
+   "r_stifle": "approx",
+   "r_hock": "exact",
+   "r_hind_hoof": "exact",
+   "l_ear": "none",
+   "r_ear": "none",
+   "withers": "none",
+   "croup": "none",
+   "tail_tip": "none",
+   "neck_base": "approx",
+   "l_elbow": "approx",
+   "r_elbow": "approx",
+   "l_tuber_coxae": "none",
+   "r_tuber_coxae": "none",
+   "l_hind_fetlock": "none",
+   "r_hind_fetlock": "none",
+   "l_front_fetlock": "none",
+   "r_front_fetlock": "none",
+   "l_ischium": "none",
+   "r_ischium": "none",
+   "l_hind_heel": "none",
+   "r_hind_heel": "none",
+   "throat": "none",
+   "mid_back": "none"
+  },
+  "animal_pose": {
+   "l_eye": "exact",
+   "r_eye": "exact",
+   "nose": "exact",
+   "neck": "none",
+   "tail_base": "exact",
+   "l_shoulder": "none",
+   "l_carpus": "exact",
+   "l_front_hoof": "exact",
+   "r_shoulder": "none",
+   "r_carpus": "exact",
+   "r_front_hoof": "exact",
+   "l_stifle": "approx",
+   "l_hock": "exact",
+   "l_hind_hoof": "exact",
+   "r_stifle": "approx",
+   "r_hock": "exact",
+   "r_hind_hoof": "exact",
+   "l_ear": "check",
+   "r_ear": "check",
+   "withers": "approx",
+   "croup": "none",
+   "tail_tip": "none",
+   "neck_base": "none",
+   "l_elbow": "exact",
+   "r_elbow": "exact",
+   "l_tuber_coxae": "none",
+   "r_tuber_coxae": "none",
+   "l_hind_fetlock": "none",
+   "r_hind_fetlock": "none",
+   "l_front_fetlock": "none",
+   "r_front_fetlock": "none",
+   "l_ischium": "none",
+   "r_ischium": "none",
+   "l_hind_heel": "none",
+   "r_hind_heel": "none",
+   "throat": "approx",
+   "mid_back": "none"
+  },
+  "horse30": {
+   "l_eye": "none",
+   "r_eye": "exact",
+   "nose": "exact",
+   "neck": "none",
+   "tail_base": "none",
+   "l_shoulder": "none",
+   "l_carpus": "exact",
+   "l_front_hoof": "approx",
+   "r_shoulder": "exact",
+   "r_carpus": "exact",
+   "r_front_hoof": "approx",
+   "l_stifle": "none",
+   "l_hock": "exact",
+   "l_hind_hoof": "approx",
+   "r_stifle": "exact",
+   "r_hock": "exact",
+   "r_hind_hoof": "approx",
+   "l_ear": "none",
+   "r_ear": "none",
+   "withers": "exact",
+   "croup": "none",
+   "tail_tip": "none",
+   "neck_base": "none",
+   "l_elbow": "none",
+   "r_elbow": "exact (near side = right)",
+   "l_tuber_coxae": "none",
+   "r_tuber_coxae": "exact (near side = right)",
+   "l_hind_fetlock": "exact (near side = right)",
+   "r_hind_fetlock": "exact (near side = right)",
+   "l_front_fetlock": "exact (near side = right)",
+   "r_front_fetlock": "exact (near side = right)",
+   "l_ischium": "none",
+   "r_ischium": "exact (near side = right)",
+   "l_hind_heel": "none",
+   "r_hind_heel": "none",
+   "throat": "none",
+   "mid_back": "none"
+  }
+ },
+ "horse30_split": {
+  "TwoHorsesinvideobothmoving": "train",
+  "Twohorsesinvideoonemoving": "train",
+  "Brownhorseoutofshadow": "test",
+  "Sample15": "test",
+  "Sample11": "test",
+  "Sample18": "test",
+  "Chestnuthorseongrass": "val",
+  "BrownHorseinShadow": "val",
+  "GreyHorseNoShadowBadLight": "val",
+  "Sample3": "val",
+  "Sample2": "train",
+  "Sample19": "train",
+  "Sample5": "train",
+  "Sample7": "train",
+  "ChestnutHorseLight": "train",
+  "Brownhorselight": "train",
+  "Sample4": "train",
+  "GreyHorseLightandShadow": "train",
+  "Sample12": "train",
+  "Sample20": "train",
+  "Sample10": "train",
+  "Sample8": "train",
+  "Sample16": "train",
+  "Sample17": "train",
+  "Sample1": "train",
+  "BrownHorseintoshadow": "train",
+  "Sample14": "train",
+  "Sample6": "train",
+  "Sample13": "train",
+  "Sample9": "train"
+ }
+}

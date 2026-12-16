@@ -77,7 +77,7 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--maps", default=None)
     ap.add_argument("--archive", default=None)
-    ap.add_argument("--scheme", default="horse30_nearright", choices=["horse30_nearright", "horse30"])
+    ap.add_argument("--scheme", default="horse30_nearright", choices=["horse30_nearright", "horse30", "horse30_nearleft_old"])
     a = ap.parse_args(argv)
     maps = load_maps(a.maps)
     w = Writer(a.out, "horse30", a.scheme, maps, LICENCES["horse30"]).convert(load(a.root, maps, scheme=a.scheme))
