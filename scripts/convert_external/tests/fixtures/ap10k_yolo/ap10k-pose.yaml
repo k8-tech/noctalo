@@ -1,0 +1,5 @@
+kpt_shape: [17, 3]
+names:
+  2: cat
+  20: horse
+  21: zebra

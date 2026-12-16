@@ -1,0 +1,91 @@
+{
+ "_doc": "D2 proposals for datasets/keypoint_maps.json (do not apply blindly; evidence in research/12_dataset_conversion.md, Validation). The original file was not edited.",
+ "horse30": {
+  "change": "near_side left -> right; replace map by maps_extra.json horse30_nearright (= old map composed with flip_idx)",
+  "evidence": {
+   "horse30_old_map_lr_eye_facing": "5108/5108 inconsistent",
+   "horse30_new_map": {
+    "consistent": 5108
+   },
+   "other_sources_right_facing_single_eye_is_r_eye": {
+    "animal_pose": {
+     "consistent": 387,
+     "inconsistent": 17
+    },
+    "aptv2": {
+     "consistent": 547,
+     "inconsistent": 10
+    },
+    "awa_pose": {
+     "consistent": 112,
+     "inconsistent": 3
+    },
+    "mu2020": {
+     "consistent": 5375,
+     "inconsistent": 156
+    }
+   }
+  },
+  "new_map": {
+   "0": null,
+   "1": 1,
+   "2": 0,
+   "3": null,
+   "4": null,
+   "5": null,
+   "6": 5,
+   "7": 7,
+   "8": 8,
+   "9": 2,
+   "10": 4,
+   "11": null,
+   "12": 18,
+   "13": 20,
+   "14": 17,
+   "15": 13,
+   "16": 15,
+   "17": null,
+   "18": null,
+   "19": 12,
+   "20": null,
+   "21": null
+  }
+ },
+ "mu2020_tigdog18": {
+  "change": "note 'Left/right order not verified' -> verified (eye/facing test 5375 consistent / 156 inconsistent; eye/limb-visibility test 5315 / 85)"
+ },
+ "ap10k": {
+  "change": "keep 3, 5, 8 dropped; evidence on APTv2 horses: raw-mapped shoulder->carpus/carpus->hoof median 0.95 vs PFERD shoulder joint 1.73 and PFERD elbow 1.07; AP-10K neck at 0.61 along eye->shoulder"
+ },
+ "awa_pose39": {
+  "change": "add entry from convert_external/maps_extra.json (new)",
+  "evidence": "front_*_thai->knee/knee->paw median 0.99 (= elbow, PFERD elbow 1.07), so thai is not the shoulder; tail_end is 2.27x hock->hoof long (end of tail hair = tail_tip candidate); eye->nose/eye->ear 1.17 vs Animal-Pose 1.62: nose or earend definition differs, check on AwA2 images",
+  "map": {
+   "0": 10,
+   "1": 5,
+   "2": 0,
+   "3": null,
+   "4": 22,
+   "5": null,
+   "6": 25,
+   "7": 26,
+   "8": null,
+   "9": 28,
+   "10": 29,
+   "11": 31,
+   "12": 33,
+   "13": 30,
+   "14": 32,
+   "15": 34,
+   "16": 35,
+   "17": 12,
+   "18": 7,
+   "19": null,
+   "20": null,
+   "21": 23
+  }
+ },
+ "horse30_quality": {
+  "change": "Shoulder -> r_shoulder quality approx: shoulder->carpus/carpus->hoof median 1.34 vs PFERD 1.73 (-22 %, below the 25 % flag); Foot is ground contact"
+ }
+}

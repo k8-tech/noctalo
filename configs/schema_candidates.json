@@ -1,0 +1,1879 @@
+{
+ "_doc": "K1 keypoint schema candidates (2026-12-15). Sets are ordered name lists; S22 is a prefix of S29, S29 a prefix of S37, so YOLO indices 0-21 never change. flip_idx = ultralytics-style list; flip_pairs = [left,right] index pairs; skeleton = index pairs. per_source_maps: NOCTALO name -> source name or [source, quality note]; null = not available (v=0 + schema mask). Maps for indices 0-21 are copied from datasets/keypoint_maps.json (not edited); new entries are K1. oks_sigma_prior = pycocotools-style sigma (kappa = 2*sigma), to be replaced by the measured values (10_keypoint_schema.md section 7). Report: research/10_keypoint_schema.md.",
+ "recommended": {
+  "master": "S37_master",
+  "training": "S29_training",
+  "annotation": "S15_annotation",
+  "comparability_exports": [
+   "S9_martin_cirera",
+   "S8_stall_team"
+  ]
+ },
+ "sets": {
+  "S8_stall_team": {
+   "names": [
+    "nose",
+    "neck",
+    "withers",
+    "tail_base",
+    "l_front_hoof",
+    "r_front_hoof",
+    "l_hind_hoof",
+    "r_hind_hoof"
+   ],
+   "n": 8,
+   "flip_idx": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    4,
+    7,
+    6
+   ],
+   "flip_pairs": [
+    [
+     4,
+     5
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "skeleton": [
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ]
+   ],
+   "index_in_master": [
+    2,
+    3,
+    19,
+    4,
+    7,
+    10,
+    13,
+    16
+   ]
+  },
+  "S9_martin_cirera": {
+   "names": [
+    "nose",
+    "withers",
+    "tail_base",
+    "l_ear",
+    "r_ear",
+    "l_front_hoof",
+    "r_front_hoof",
+    "l_hind_hoof",
+    "r_hind_hoof"
+   ],
+   "n": 9,
+   "flip_idx": [
+    0,
+    1,
+    2,
+    4,
+    3,
+    6,
+    5,
+    8,
+    7
+   ],
+   "flip_pairs": [
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "skeleton": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ]
+   ],
+   "index_in_master": [
+    2,
+    19,
+    4,
+    17,
+    18,
+    7,
+    10,
+    13,
+    16
+   ]
+  },
+  "S13_stall_core": {
+   "names": [
+    "nose",
+    "withers",
+    "tail_base",
+    "l_ear",
+    "r_ear",
+    "l_front_hoof",
+    "r_front_hoof",
+    "l_hind_hoof",
+    "r_hind_hoof",
+    "neck",
+    "croup",
+    "l_hock",
+    "r_hock"
+   ],
+   "n": 13,
+   "flip_idx": [
+    0,
+    1,
+    2,
+    4,
+    3,
+    6,
+    5,
+    8,
+    7,
+    9,
+    10,
+    12,
+    11
+   ],
+   "flip_pairs": [
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     11,
+     12
+    ]
+   ],
+   "skeleton": [
+    [
+     9,
+     0
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     10,
+     12
+    ]
+   ],
+   "index_in_master": [
+    2,
+    19,
+    4,
+    17,
+    18,
+    7,
+    10,
+    13,
+    16,
+    3,
+    20,
+    12,
+    15
+   ]
+  },
+  "S15_annotation": {
+   "names": [
+    "nose",
+    "withers",
+    "tail_base",
+    "l_ear",
+    "r_ear",
+    "l_front_hoof",
+    "r_front_hoof",
+    "l_hind_hoof",
+    "r_hind_hoof",
+    "neck",
+    "croup",
+    "l_hock",
+    "r_hock",
+    "l_tuber_coxae",
+    "r_tuber_coxae"
+   ],
+   "n": 15,
+   "flip_idx": [
+    0,
+    1,
+    2,
+    4,
+    3,
+    6,
+    5,
+    8,
+    7,
+    9,
+    10,
+    12,
+    11,
+    14,
+    13
+   ],
+   "flip_pairs": [
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     13,
+     14
+    ]
+   ],
+   "skeleton": [
+    [
+     9,
+     0
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     13,
+     11
+    ],
+    [
+     14,
+     12
+    ],
+    [
+     10,
+     13
+    ],
+    [
+     10,
+     14
+    ]
+   ],
+   "index_in_master": [
+    2,
+    19,
+    4,
+    17,
+    18,
+    7,
+    10,
+    13,
+    16,
+    3,
+    20,
+    12,
+    15,
+    25,
+    26
+   ]
+  },
+  "S22_current": {
+   "names": [
+    "l_eye",
+    "r_eye",
+    "nose",
+    "neck",
+    "tail_base",
+    "l_shoulder",
+    "l_carpus",
+    "l_front_hoof",
+    "r_shoulder",
+    "r_carpus",
+    "r_front_hoof",
+    "l_stifle",
+    "l_hock",
+    "l_hind_hoof",
+    "r_stifle",
+    "r_hock",
+    "r_hind_hoof",
+    "l_ear",
+    "r_ear",
+    "withers",
+    "croup",
+    "tail_tip"
+   ],
+   "n": 22,
+   "flip_idx": [
+    1,
+    0,
+    2,
+    3,
+    4,
+    8,
+    9,
+    10,
+    5,
+    6,
+    7,
+    14,
+    15,
+    16,
+    11,
+    12,
+    13,
+    18,
+    17,
+    19,
+    20,
+    21
+   ],
+   "flip_pairs": [
+    [
+     0,
+     1
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     12,
+     15
+    ],
+    [
+     13,
+     16
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "skeleton": [
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     19,
+     3
+    ],
+    [
+     20,
+     4
+    ],
+    [
+     19,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     19,
+     8
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     20,
+     11
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     20,
+     14
+    ],
+    [
+     14,
+     15
+    ],
+    [
+     15,
+     16
+    ],
+    [
+     3,
+     17
+    ],
+    [
+     3,
+     18
+    ],
+    [
+     19,
+     20
+    ],
+    [
+     4,
+     21
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     1,
+     18
+    ]
+   ],
+   "index_in_master": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ]
+  },
+  "S29_training": {
+   "names": [
+    "l_eye",
+    "r_eye",
+    "nose",
+    "neck",
+    "tail_base",
+    "l_shoulder",
+    "l_carpus",
+    "l_front_hoof",
+    "r_shoulder",
+    "r_carpus",
+    "r_front_hoof",
+    "l_stifle",
+    "l_hock",
+    "l_hind_hoof",
+    "r_stifle",
+    "r_hock",
+    "r_hind_hoof",
+    "l_ear",
+    "r_ear",
+    "withers",
+    "croup",
+    "tail_tip",
+    "neck_base",
+    "l_elbow",
+    "r_elbow",
+    "l_tuber_coxae",
+    "r_tuber_coxae",
+    "l_hind_fetlock",
+    "r_hind_fetlock"
+   ],
+   "n": 29,
+   "flip_idx": [
+    1,
+    0,
+    2,
+    3,
+    4,
+    8,
+    9,
+    10,
+    5,
+    6,
+    7,
+    14,
+    15,
+    16,
+    11,
+    12,
+    13,
+    18,
+    17,
+    19,
+    20,
+    21,
+    22,
+    24,
+    23,
+    26,
+    25,
+    28,
+    27
+   ],
+   "flip_pairs": [
+    [
+     0,
+     1
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     12,
+     15
+    ],
+    [
+     13,
+     16
+    ],
+    [
+     17,
+     18
+    ],
+    [
+     23,
+     24
+    ],
+    [
+     25,
+     26
+    ],
+    [
+     27,
+     28
+    ]
+   ],
+   "skeleton": [
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     22,
+     3
+    ],
+    [
+     20,
+     4
+    ],
+    [
+     19,
+     5
+    ],
+    [
+     23,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     19,
+     8
+    ],
+    [
+     24,
+     9
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     25,
+     11
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     27,
+     13
+    ],
+    [
+     26,
+     14
+    ],
+    [
+     14,
+     15
+    ],
+    [
+     28,
+     16
+    ],
+    [
+     3,
+     17
+    ],
+    [
+     3,
+     18
+    ],
+    [
+     19,
+     20
+    ],
+    [
+     4,
+     21
+    ],
+    [
+     19,
+     22
+    ],
+    [
+     5,
+     23
+    ],
+    [
+     8,
+     24
+    ],
+    [
+     20,
+     25
+    ],
+    [
+     20,
+     26
+    ],
+    [
+     12,
+     27
+    ],
+    [
+     15,
+     28
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     1,
+     18
+    ]
+   ],
+   "index_in_master": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+   ]
+  },
+  "S37_master": {
+   "names": [
+    "l_eye",
+    "r_eye",
+    "nose",
+    "neck",
+    "tail_base",
+    "l_shoulder",
+    "l_carpus",
+    "l_front_hoof",
+    "r_shoulder",
+    "r_carpus",
+    "r_front_hoof",
+    "l_stifle",
+    "l_hock",
+    "l_hind_hoof",
+    "r_stifle",
+    "r_hock",
+    "r_hind_hoof",
+    "l_ear",
+    "r_ear",
+    "withers",
+    "croup",
+    "tail_tip",
+    "neck_base",
+    "l_elbow",
+    "r_elbow",
+    "l_tuber_coxae",
+    "r_tuber_coxae",
+    "l_hind_fetlock",
+    "r_hind_fetlock",
+    "l_front_fetlock",
+    "r_front_fetlock",
+    "l_ischium",
+    "r_ischium",
+    "l_hind_heel",
+    "r_hind_heel",
+    "throat",
+    "mid_back"
+   ],
+   "n": 37,
+   "flip_idx": [
+    1,
+    0,
+    2,
+    3,
+    4,
+    8,
+    9,
+    10,
+    5,
+    6,
+    7,
+    14,
+    15,
+    16,
+    11,
+    12,
+    13,
+    18,
+    17,
+    19,
+    20,
+    21,
+    22,
+    24,
+    23,
+    26,
+    25,
+    28,
+    27,
+    30,
+    29,
+    32,
+    31,
+    34,
+    33,
+    35,
+    36
+   ],
+   "flip_pairs": [
+    [
+     0,
+     1
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     9
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     12,
+     15
+    ],
+    [
+     13,
+     16
+    ],
+    [
+     17,
+     18
+    ],
+    [
+     23,
+     24
+    ],
+    [
+     25,
+     26
+    ],
+    [
+     27,
+     28
+    ],
+    [
+     29,
+     30
+    ],
+    [
+     31,
+     32
+    ],
+    [
+     33,
+     34
+    ]
+   ],
+   "skeleton": [
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     22,
+     3
+    ],
+    [
+     20,
+     4
+    ],
+    [
+     19,
+     5
+    ],
+    [
+     23,
+     6
+    ],
+    [
+     29,
+     7
+    ],
+    [
+     19,
+     8
+    ],
+    [
+     24,
+     9
+    ],
+    [
+     30,
+     10
+    ],
+    [
+     25,
+     11
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     27,
+     13
+    ],
+    [
+     26,
+     14
+    ],
+    [
+     14,
+     15
+    ],
+    [
+     28,
+     16
+    ],
+    [
+     3,
+     17
+    ],
+    [
+     3,
+     18
+    ],
+    [
+     36,
+     20
+    ],
+    [
+     4,
+     21
+    ],
+    [
+     19,
+     22
+    ],
+    [
+     5,
+     23
+    ],
+    [
+     8,
+     24
+    ],
+    [
+     20,
+     25
+    ],
+    [
+     20,
+     26
+    ],
+    [
+     12,
+     27
+    ],
+    [
+     15,
+     28
+    ],
+    [
+     6,
+     29
+    ],
+    [
+     9,
+     30
+    ],
+    [
+     4,
+     31
+    ],
+    [
+     4,
+     32
+    ],
+    [
+     13,
+     33
+    ],
+    [
+     16,
+     34
+    ],
+    [
+     3,
+     35
+    ],
+    [
+     19,
+     36
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     1,
+     18
+    ]
+   ],
+   "index_in_master": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36
+   ]
+  }
+ },
+ "per_source_maps": {
+  "ap10k_aptv2": {
+   "l_eye": "left_eye",
+   "r_eye": "right_eye",
+   "nose": "nose",
+   "neck": null,
+   "tail_base": "root_of_tail",
+   "l_shoulder": null,
+   "l_carpus": "left_elbow",
+   "l_front_hoof": "left_front_paw",
+   "r_shoulder": null,
+   "r_carpus": "right_elbow",
+   "r_front_hoof": "right_front_paw",
+   "l_stifle": "left_hip",
+   "l_hock": "left_knee",
+   "l_hind_hoof": "left_back_paw",
+   "r_stifle": "right_hip",
+   "r_hock": "right_knee",
+   "r_hind_hoof": "right_back_paw",
+   "l_ear": null,
+   "r_ear": null,
+   "withers": null,
+   "croup": null,
+   "tail_tip": null,
+   "neck_base": [
+    "neck",
+    "approx: AP-10K/APTv2 neck sits at the neck root, median 0.32 along eye->root_of_tail on 1,867 APTv2 horse instances (IQR 0.28-0.37); placement spread is large"
+   ],
+   "l_elbow": [
+    "left_shoulder",
+    "approx: AP-10K shoulder on horses = elbow (keypoint_mapping.md finding 2; DLC conversion_table_quadruped.csv also maps AP-10K shoulder and Animal-Pose front_elbow to the same SA point)"
+   ],
+   "r_elbow": [
+    "right_shoulder",
+    "approx: see l_elbow"
+   ]
+  },
+  "animal_pose": {
+   "l_eye": "left_eye",
+   "r_eye": "right_eye",
+   "nose": "nose",
+   "neck": null,
+   "tail_base": "tailbase",
+   "l_shoulder": null,
+   "l_carpus": "left_front_knee",
+   "l_front_hoof": "left_front_paw",
+   "r_shoulder": null,
+   "r_carpus": "right_front_knee",
+   "r_front_hoof": "right_front_paw",
+   "l_stifle": "left_back_elbow",
+   "l_hock": "left_back_knee",
+   "l_hind_hoof": "left_back_paw",
+   "r_stifle": "right_back_elbow",
+   "r_hock": "right_back_knee",
+   "r_hind_hoof": "right_back_paw",
+   "l_ear": "left_ear",
+   "r_ear": "right_ear",
+   "withers": "withers",
+   "croup": null,
+   "tail_tip": null,
+   "l_elbow": [
+    "left_front_elbow",
+    "exact"
+   ],
+   "r_elbow": [
+    "right_front_elbow",
+    "exact"
+   ],
+   "throat": [
+    "throat",
+    "approx"
+   ]
+  },
+  "horse30": {
+   "l_eye": "Eye",
+   "r_eye": null,
+   "nose": "Nose",
+   "neck": null,
+   "tail_base": null,
+   "l_shoulder": "Shoulder",
+   "l_carpus": "Nearknee",
+   "l_front_hoof": "Nearfrontfoot",
+   "r_shoulder": null,
+   "r_carpus": "Offknee",
+   "r_front_hoof": "Offfrontfoot",
+   "l_stifle": "Stifle",
+   "l_hock": "Nearhindhock",
+   "l_hind_hoof": "Nearhindfoot",
+   "r_stifle": null,
+   "r_hock": "Offhindhock",
+   "r_hind_hoof": "Offhindfoot",
+   "l_ear": null,
+   "r_ear": null,
+   "withers": "Wither",
+   "croup": null,
+   "tail_tip": null,
+   "l_tuber_coxae": [
+    "Hip",
+    "exact (near side = left)"
+   ],
+   "l_ischium": [
+    "Ischium",
+    "exact"
+   ],
+   "l_elbow": [
+    "Elbow",
+    "exact"
+   ],
+   "l_front_fetlock": [
+    "Nearfrontfetlock",
+    "exact"
+   ],
+   "r_front_fetlock": [
+    "Offfrontfetlock",
+    "exact"
+   ],
+   "l_hind_fetlock": [
+    "Nearhindfetlock",
+    "exact"
+   ],
+   "r_hind_fetlock": [
+    "Offhindfetlock",
+    "exact"
+   ]
+  },
+  "mu2020_tigdog18": {
+   "l_eye": "left_eye",
+   "r_eye": "right_eye",
+   "nose": "chin",
+   "neck": null,
+   "tail_base": null,
+   "l_shoulder": "l_shoulder",
+   "l_carpus": "lf_knee",
+   "l_front_hoof": "lf_hoof",
+   "r_shoulder": "r_shoulder",
+   "r_carpus": "rf_knee",
+   "r_front_hoof": "rf_hoof",
+   "l_stifle": "lb_elbow",
+   "l_hock": "lb_knee",
+   "l_hind_hoof": "lb_hoof",
+   "r_stifle": "rb_elbow",
+   "r_hock": "rb_knee",
+   "r_hind_hoof": "rb_hoof",
+   "l_ear": null,
+   "r_ear": null,
+   "withers": null,
+   "croup": null,
+   "tail_tip": null,
+   "l_elbow": [
+    "lf_elbow",
+    "check (vertex 427; left/right order not verified)"
+   ],
+   "r_elbow": [
+    "rf_elbow",
+    "check (vertex 1548)"
+   ]
+  },
+  "pferd_markers": {
+   "l_eye": [
+    "L_Temple"
+   ],
+   "r_eye": [
+    "R_Temple"
+   ],
+   "nose": [
+    "L_Nostril_In",
+    "R_Nostril_In"
+   ],
+   "neck": [
+    [
+     "C_Poll"
+    ],
+    "check: no C_Poll marker in ID_1 trial 20201128_ID_1_0002.c3d (131 labels; marker number 1 absent); fall back to mean(L_Ear_Base_32,R_Ear_Base_32) [ENGINEERING ESTIMATE]"
+   ],
+   "tail_base": [
+    "C_Tail_1"
+   ],
+   "l_shoulder": [
+    "L_ShoulderJoint"
+   ],
+   "l_carpus": [
+    "L_CarpalJoint"
+   ],
+   "l_front_hoof": [
+    "LF_Hoof_Front"
+   ],
+   "r_shoulder": [
+    "R_ShoulderJoint"
+   ],
+   "r_carpus": [
+    "R_CarpalJoint"
+   ],
+   "r_front_hoof": [
+    "RF_Hoof_Front"
+   ],
+   "l_stifle": [
+    "L_StifleJoint"
+   ],
+   "l_hock": [
+    "L_HockJoint"
+   ],
+   "l_hind_hoof": [
+    "LH_Hoof_Front"
+   ],
+   "r_stifle": [
+    "R_StifleJoint"
+   ],
+   "r_hock": [
+    "R_HockJoint"
+   ],
+   "r_hind_hoof": [
+    "RH_Hoof_Front"
+   ],
+   "l_ear": [
+    "L_Ear_Top"
+   ],
+   "r_ear": [
+    "R_Ear_Top"
+   ],
+   "withers": [
+    "C_Back_1"
+   ],
+   "croup": [
+    "C_Back_5"
+   ],
+   "tail_tip": null,
+   "neck_base": [
+    [
+     "L_Neck_Up_3_43",
+     "R_Neck_Up_3_43",
+     "C_Neck_Bottom_2_40"
+    ],
+    "approx [ENGINEERING ESTIMATE]: centre of neck root"
+   ],
+   "l_elbow": [
+    [
+     "L_ElbowJoint_22"
+    ],
+    "exact (skin marker)"
+   ],
+   "r_elbow": [
+    [
+     "R_ElbowJoint_22"
+    ],
+    "exact (skin marker)"
+   ],
+   "l_tuber_coxae": [
+    [
+     "L_Pelvis_1_25"
+    ],
+    "approx: identified from geometry (45 cm cranial of hip-joint marker, 25 cm lateral, 8 cm below back line; ID_1 one trial)"
+   ],
+   "r_tuber_coxae": [
+    [
+     "R_Pelvis_1_25"
+    ],
+    "approx: see left"
+   ],
+   "l_ischium": [
+    [
+     "L_Pelvis_2_26"
+    ],
+    "check: 15 cm caudal of hip-joint marker, 10 cm lateral; identity not confirmed"
+   ],
+   "r_ischium": [
+    [
+     "R_Pelvis_2_26"
+    ],
+    "check"
+   ],
+   "l_front_fetlock": [
+    [
+     "LF_FetlockJoint_24"
+    ],
+    "exact"
+   ],
+   "r_front_fetlock": [
+    [
+     "RF_FetlockJoint_24"
+    ],
+    "exact"
+   ],
+   "l_hind_fetlock": [
+    [
+     "LH_FetlockJoint_31"
+    ],
+    "exact"
+   ],
+   "r_hind_fetlock": [
+    [
+     "RH_FetlockJoint_31"
+    ],
+    "exact"
+   ],
+   "l_hind_heel": [
+    [
+     "LH_Hoof_Back_75"
+    ],
+    "exact"
+   ],
+   "r_hind_heel": [
+    [
+     "RH_Hoof_Back_75"
+    ],
+    "exact"
+   ],
+   "throat": [
+    [
+     "C_Neck_Bottom_1_39"
+    ],
+    "approx"
+   ],
+   "mid_back": [
+    [
+     "C_Back_3_12"
+    ],
+    "approx"
+   ]
+  },
+  "superanimal_quadruped": {
+   "l_eye": "left_eye",
+   "r_eye": "right_eye",
+   "nose": "nose",
+   "neck": null,
+   "tail_base": "tail_base",
+   "l_shoulder": null,
+   "r_shoulder": null,
+   "l_carpus": "front_left_knee",
+   "r_carpus": "front_right_knee",
+   "l_front_hoof": "front_left_paw",
+   "r_front_hoof": "front_right_paw",
+   "l_stifle": "back_left_thai",
+   "r_stifle": "back_right_thai",
+   "l_hock": "back_left_knee",
+   "r_hock": "back_right_knee",
+   "l_hind_hoof": "back_left_paw",
+   "r_hind_hoof": "back_right_paw",
+   "l_ear": "left_earend",
+   "r_ear": "right_earend",
+   "withers": "back_base",
+   "croup": null,
+   "tail_tip": "tail_end",
+   "l_elbow": "front_left_thai",
+   "r_elbow": "front_right_thai",
+   "throat": "throat_base",
+   "mid_back": "back_middle",
+   "neck_base": null,
+   "_notes": {
+    "neck_base": "SA neck_base merges AP-10K neck (neck root) and AwA-Pose neck_base (behind the poll: median 0.10 along ear->tail_base on 173 AwA horses); do not use",
+    "croup": "SA back_end sits at 0.97 ear->tail_base on AwA horses = tail-base region, not croup",
+    "neck": "no poll point; AwA neck_base is close but merged with AP-10K neck"
+   }
+  },
+  "varen_vertex_ids": {
+   "l_front_fetlock": [
+    "lfront_sesamoid",
+    "approx (palmar side of fetlock)"
+   ],
+   "r_front_fetlock": [
+    "rfront_sesamoid",
+    "approx"
+   ],
+   "l_hind_heel": [
+    "back_left_foot_back",
+    "approx"
+   ],
+   "r_hind_heel": [
+    "back_right_foot_back",
+    "approx"
+   ],
+   "tail_base": [
+    "tail_start",
+    "approx"
+   ],
+   "tail_tip": [
+    "tail_tip",
+    "exact (tail mesh end, not hair)"
+   ],
+   "l_ear": [
+    "lear_tip",
+    "exact"
+   ],
+   "r_ear": [
+    "rear_tip",
+    "exact"
+   ],
+   "l_eye": [
+    "leye",
+    "exact"
+   ],
+   "r_eye": [
+    "reye",
+    "exact"
+   ],
+   "nose": [
+    "between_nostrils_base",
+    "approx"
+   ],
+   "neck": [
+    "tip_of_head",
+    "check"
+   ],
+   "l_ischium": [
+    "lposterior",
+    "check"
+   ],
+   "r_ischium": [
+    "rposterior",
+    "check"
+   ],
+   "mid_back": [
+    "middle_back",
+    "approx"
+   ],
+   "_source": "varen 1.1.3 vertex_ids.py 'varen' surface keypoints (pip wheel, read 2026-12-15); no tuber coxae, no hind fetlock, no withers/croup vertex"
+  },
+  "martin_cirera9": {
+   "nose": "Nose",
+   "withers": "Withers",
+   "tail_base": "Tail",
+   "l_ear": "Left ear",
+   "r_ear": "Right ear",
+   "l_front_hoof": "Left front limb",
+   "r_front_hoof": "Right front limb",
+   "l_hind_hoof": "Left hind limb",
+   "r_hind_hoof": "Right hind limb",
+   "_note": "MC ear = 'edge of the ear' (contour), limb = 'cranial point of the hoof'; nose = 'area including the nose bridge and mouth'"
+  },
+  "stall_team8": {
+   "nose": "muzzle tip",
+   "neck": "poll",
+   "withers": "withers",
+   "tail_base": "tail base",
+   "l_front_hoof": "LF hoof",
+   "r_front_hoof": "RF hoof",
+   "l_hind_hoof": "LH hoof",
+   "r_hind_hoof": "RH hoof"
+  },
+  "giannone2026_8": {
+   "nose": [
+    "muzzle",
+    "approx"
+   ],
+   "neck": [
+    "head",
+    "check (placement not defined beyond 'outermost visible edge')"
+   ],
+   "withers": [
+    "withers",
+    "approx"
+   ],
+   "tail_base": [
+    "tail",
+    "approx"
+   ],
+   "l_front_hoof": [
+    "left front point",
+    "check"
+   ],
+   "r_front_hoof": [
+    "right front point",
+    "check"
+   ],
+   "l_hind_hoof": [
+    "left back hind",
+    "check"
+   ],
+   "r_hind_hoof": [
+    "right back hind",
+    "check"
+   ]
+  }
+ },
+ "oks_sigma_prior": {
+  "l_eye": [
+   0.025,
+   "AP-10K/COCO"
+  ],
+  "r_eye": [
+   0.025,
+   "AP-10K/COCO"
+  ],
+  "nose": [
+   0.026,
+   "AP-10K/COCO"
+  ],
+  "neck": [
+   0.035,
+   "COCO ear value [ENGINEERING ESTIMATE]"
+  ],
+  "tail_base": [
+   0.035,
+   "AP-10K root_of_tail"
+  ],
+  "l_shoulder": [
+   0.079,
+   "AP-10K/COCO shoulder"
+  ],
+  "l_carpus": [
+   0.072,
+   "AP-10K elbow (=carpus on horses)"
+  ],
+  "l_front_hoof": [
+   0.062,
+   "AP-10K front paw"
+  ],
+  "r_shoulder": [
+   0.079,
+   "AP-10K/COCO shoulder"
+  ],
+  "r_carpus": [
+   0.072,
+   "AP-10K elbow"
+  ],
+  "r_front_hoof": [
+   0.062,
+   "AP-10K front paw"
+  ],
+  "l_stifle": [
+   0.107,
+   "AP-10K hip (=stifle)"
+  ],
+  "l_hock": [
+   0.087,
+   "AP-10K knee (=hock)"
+  ],
+  "l_hind_hoof": [
+   0.089,
+   "AP-10K back paw"
+  ],
+  "r_stifle": [
+   0.107,
+   "AP-10K hip"
+  ],
+  "r_hock": [
+   0.087,
+   "AP-10K knee"
+  ],
+  "r_hind_hoof": [
+   0.089,
+   "AP-10K back paw"
+  ],
+  "l_ear": [
+   0.035,
+   "COCO ear"
+  ],
+  "r_ear": [
+   0.035,
+   "COCO ear"
+  ],
+  "withers": [
+   0.079,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "croup": [
+   0.079,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "tail_tip": [
+   0.107,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "neck_base": [
+   0.107,
+   "[ENGINEERING ESTIMATE] (AP-10K uses 0.035, too strict for a region landmark)"
+  ],
+  "l_elbow": [
+   0.079,
+   "AP-10K shoulder (=elbow)"
+  ],
+  "r_elbow": [
+   0.079,
+   "AP-10K shoulder"
+  ],
+  "l_tuber_coxae": [
+   0.079,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "r_tuber_coxae": [
+   0.079,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "l_hind_fetlock": [
+   0.062,
+   "[ENGINEERING ESTIMATE] wrist-like"
+  ],
+  "r_hind_fetlock": [
+   0.062,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "l_front_fetlock": [
+   0.062,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "r_front_fetlock": [
+   0.062,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "l_ischium": [
+   0.107,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "r_ischium": [
+   0.107,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "l_hind_heel": [
+   0.062,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "r_hind_heel": [
+   0.062,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "throat": [
+   0.1,
+   "[ENGINEERING ESTIMATE]"
+  ],
+  "mid_back": [
+   0.107,
+   "[ENGINEERING ESTIMATE]"
+  ]
+ }
+}
