@@ -1,0 +1,203 @@
+{
+ "_doc": "K3-H common keypoint set (scripts/k3/common_points.py). names in S37 master order; index_in_master = S37 index; flip_idx Ultralytics-style; skeleton = index pairs inside the set. C14/C15 = alternatives (not trained). core7 = C points that EVERY K3 model predicts (A-G and H), used for the cross-variant comparison.",
+ "sets": {
+  "C11_common": {
+   "names": [
+    "l_eye",
+    "r_eye",
+    "nose",
+    "l_carpus",
+    "l_front_hoof",
+    "r_carpus",
+    "r_front_hoof",
+    "l_hock",
+    "l_hind_hoof",
+    "r_hock",
+    "r_hind_hoof"
+   ],
+   "n": 11,
+   "flip_idx": [
+    1,
+    0,
+    2,
+    5,
+    6,
+    3,
+    4,
+    9,
+    10,
+    7,
+    8
+   ],
+   "skeleton": [
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     7,
+     9
+    ]
+   ],
+   "index_in_master": [
+    0,
+    1,
+    2,
+    6,
+    7,
+    9,
+    10,
+    12,
+    13,
+    15,
+    16
+   ],
+   "index_in_S22": [
+    0,
+    1,
+    2,
+    6,
+    7,
+    9,
+    10,
+    12,
+    13,
+    15,
+    16
+   ]
+  },
+  "C14_no_horse30_mu": {
+   "names": [
+    "l_eye",
+    "r_eye",
+    "nose",
+    "tail_base",
+    "l_carpus",
+    "l_front_hoof",
+    "r_carpus",
+    "r_front_hoof",
+    "l_stifle",
+    "l_hock",
+    "l_hind_hoof",
+    "r_stifle",
+    "r_hock",
+    "r_hind_hoof"
+   ],
+   "n": 14,
+   "index_in_master": [
+    0,
+    1,
+    2,
+    4,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "trained": false
+  },
+  "C15_with_approx": {
+   "names": [
+    "l_eye",
+    "r_eye",
+    "nose",
+    "l_carpus",
+    "l_front_hoof",
+    "r_carpus",
+    "r_front_hoof",
+    "l_stifle",
+    "l_hock",
+    "l_hind_hoof",
+    "r_stifle",
+    "r_hock",
+    "r_hind_hoof",
+    "l_elbow",
+    "r_elbow"
+   ],
+   "n": 15,
+   "index_in_master": [
+    0,
+    1,
+    2,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    23,
+    24
+   ],
+   "trained": false
+  },
+  "core7": {
+   "names": [
+    "nose",
+    "l_front_hoof",
+    "r_front_hoof",
+    "l_hock",
+    "l_hind_hoof",
+    "r_hock",
+    "r_hind_hoof"
+   ],
+   "n": 7,
+   "index_in_master": [
+    2,
+    7,
+    10,
+    12,
+    13,
+    15,
+    16
+   ]
+  }
+ },
+ "rule": "(all three must hold; candidates = the 37 master points):\n  1. presence: every real source and Mu 2020 define the point. A left/right pair also passes when a source that labels\n     ONE side of the body by design (Horse-30: near side only) defines only its near-side member; the far member stays\n     masked (v = 3) for that source;\n  2. definition agreement: the source->NOCTALO mapping is marked approx/check in at most ONE annotation scheme\n     (AP-10K and APTv2 share one scheme); points whose meaning differs between several datasets are left out;\n  3. NOCTALO synthetic labels exist (all 37 do).",
+ "instances": {
+  "aptv2": 3458,
+  "ap10k": 217,
+  "animal_pose": 960,
+  "horse30": 7896,
+  "mu2020": 10000,
+  "synthetic_v11m2": 1112
+ },
+ "mu2020_lr_check": "Mu 2020 left/right verified 2026-12-17 on all 10,000 frames: horse facing image-right (camera sees its right side): right_eye visible 82 %, left_eye 16 %, rf_elbow 100 %, lf_elbow 1 %; facing left: the reverse."
+}

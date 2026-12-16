@@ -24,7 +24,10 @@ except ModuleNotFoundError:   # the training venv has no PyYAML: Ultralytics' ow
 
 ROOT = Path(__file__).resolve().parents[2]
 SC = json.loads((ROOT / "configs/schema_candidates.json").read_text())
-SETKEY = {"S15": "S15_annotation", "S22": "S22_current", "S29": "S29_training", "S37": "S37_master"}
+_COMMON = ROOT / "configs/schema_common.json"          # K3-H common set (scripts/k3/common_points.py)
+if _COMMON.exists():
+    SC["sets"].update(json.loads(_COMMON.read_text())["sets"])
+SETKEY = {"S15": "S15_annotation", "S22": "S22_current", "S29": "S29_training", "S37": "S37_master", "C": "C11_common"}
 
 
 def load_cfg(p):
@@ -50,13 +53,26 @@ def build(cfg):
     out = ROOT / "datasets/k3_views" / X
     if out.exists(): shutil.rmtree(out)
     lists = defaultdict(list); stats = Counter(); masked_pts = Counter()
-    # synthetic
+    # synthetic (syn_train only when the variant trains on synthetic data; syn_val always: checkpoint selection / eval)
+    ldir = syn / f"labels_{cfg['set']}"
+    project = not ldir.exists()                          # e.g. set C: project the S37 labels onto the set's points
+    if project: ldir = syn / "labels_S37"
+    use_syn = cfg["synthetic"].get("train", True)
     for sub, split in (("syn_train", "train"), ("syn_val", "val_iid")):
-        for f in sorted((syn / f"labels_{cfg['set']}" / split).glob("*.txt")):
+        if sub == "syn_train" and not use_syn: continue
+        for f in sorted((ldir / split).glob("*.txt")):
             im = syn / "images" / split / f"{f.stem}.jpg"
             di = out / "images" / sub / im.name; dl = out / "labels" / sub / f.name
             di.parent.mkdir(parents=True, exist_ok=True); dl.parent.mkdir(parents=True, exist_ok=True)
-            os.symlink(im, di); shutil.copyfile(f, dl); lists[sub].append(str(di)); stats[sub] += 1
+            os.symlink(im, di); lists[sub].append(str(di)); stats[sub] += 1
+            if not project: shutil.copyfile(f, dl); continue
+            rows = []
+            for line in f.read_text().split("\n"):
+                t = line.split()
+                if not t: continue
+                assert len(t) == 5 + 37 * 3, (f, len(t))
+                rows.append(" ".join(t[:5] + [x for i in idx for x in t[5 + 3 * i:8 + 3 * i]]))
+            dl.write_text("\n".join(rows) + "\n")
     # real
     man = {r["id"]: r for r in csv.DictReader(open(real / "manifest.csv"))}
     byimg = defaultdict(list)
@@ -81,11 +97,14 @@ def build(cfg):
         dl.write_text("\n".join(lines) + "\n"); lists[sub].append(str(di)); stats[sub] += 1; stats[f"{sub}_{r['source']}"] += 1
     (out / "train.txt").write_text("\n".join(lists["syn_train"] + lists["real_train"]) + "\n")
     (out / "val.txt").write_text("\n".join(lists["syn_val"]) + "\n")
+    (out / "syn_val.txt").write_text("\n".join(lists["syn_val"]) + "\n")
+    val_key = cfg["train"].get("val_split", "val")       # H_real: real_val (no synthetic image in the run at all)
     for s in ("real_val", "real_test"): (out / f"{s}.txt").write_text("\n".join(lists[s]) + "\n")
-    meta = dict(variant=X, set=cfg["set"], config=cfg["_path"], n_syn_train=stats["syn_train"], n_real_train=stats["real_train"],
+    meta = dict(variant=X, set=cfg["set"], config=cfg["_path"], n_syn_train=stats["syn_train"], n_real_train=stats["real_train"], val=val_key,
+                labels_projected_from_S37=project,
                 stats=dict(stats), masked_points_per_source=dict(masked_pts))
     y = [f"# K3 variant {X}: {cfg.get('purpose', '')}", "# built by scripts/k3/build_views.py; train ONLY with scripts/k3/train_k3.py (masked loss, 50/50 mixing)",
-         f"path: {out}", "train: train.txt", "val: val.txt", "real_val: real_val.txt   # not an Ultralytics key", "real_test: real_test.txt   # not an Ultralytics key",
+         f"path: {out}", "train: train.txt", f"val: {val_key}.txt", "real_val: real_val.txt   # not an Ultralytics key", "real_test: real_test.txt   # not an Ultralytics key",
          "names:", "  0: horse", f"kpt_shape: [{st['n']}, 3]", "flip_idx: [" + ", ".join(map(str, st["flip_idx"])) + "]",
          "kpt_names:", "  0: [" + ", ".join(st["names"]) + "]", "k3: " + json.dumps(meta)]
     (out / "data.yaml").write_text("\n".join(y) + "\n")

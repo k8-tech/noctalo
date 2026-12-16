@@ -188,3 +188,21 @@ about 4.5 min/epoch, ≈ 4 h per 54-epoch run. On one RTX 4090 / A100-class GPU 
 - Horse-30 dominance of the real pool (§1).
 - Tuber coxae always v=2 in synthetic data because of camera height (§2): real side-wall cameras lower than ~2.4 m are not
   represented.
+
+## 7. K3-H: common-point model + full ladder for the RTX 5090 (2026-12-17)
+
+- Common set C (11 points labelled in every real source and in Mu 2020; rule, counts per source and the C14 / C15
+  alternatives: `research/k3_common_points.md`, `configs/schema_common.json`, script `scripts/k3/common_points.py`):
+  l/r eye, nose, l/r carpus, l/r front hoof, l/r hock, l/r hind hoof. Horse-30 labels the near (right) side only, so its
+  l_eye stays masked. Stifles and elbows are defined everywhere but their mapping is approximate in 3 / 2 annotation
+  schemes, so they are out. Mu 2020 left/right was checked on all 10,000 frames (correct).
+- Synthetic C labels are projected from `labels_S37` (identical to the S22 labels for these points: 1,112 files, max diff 0).
+- Variants (`configs/k3/variant_H_*.yaml`, same recipe as B–G): H_common_synreal (synthetic + real 50/50), H_real (real only,
+  1,926 real images per epoch = same steps as B; checkpoint selection on real val), H_syn (synthetic only, = A restricted to C).
+  Smoke on MPS (20 batches): all finite; head init copies all 11 points from pose_v1 (max diff 0).
+- Trainer: `--resume` (continues the per-epoch real draws; tested by killing a run after epoch 1), `--batch/--workers/--cache`.
+- Ladder + eval for the 5090: `scripts/k3/train_all.sh`, `eval_all.sh`, `eval_k3.py` (eval sets from `make_evalsets.py`:
+  real CCTV 76, ext test, synthetic val, Mu 2020 1,000, walk demo, Wyze clip), `summarize.py`; venv `requirements_cuda.txt` +
+  `check_env.py`; `pack_for_gpu.sh`; runbook `docs/K3_GPU_RUNBOOK.md`.
+- eval_k3 reproduces REPORT_v11m2 for A on the 76 real frames: found 46/76, own PCK@0.05/0.1/0.2 = 0.234 / 0.464 / 0.647
+  (report 0.240 / 0.465 / 0.647), hoof PCK@0.1 0.423 (0.423). On C: PCK@0.1 0.478.

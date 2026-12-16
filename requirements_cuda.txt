@@ -1,0 +1,21 @@
+# K3 training venv for the NVIDIA box (Linux x86_64, Python 3.12, RTX 5090 = Blackwell sm_120). No bpy here.
+# Install torch FIRST from the PyTorch CUDA index (see docs/K3_GPU_RUNBOOK.md step 2), then this file:
+#   uv pip install --index-url https://download.pytorch.org/whl/cu130 torch==2.14.1 torchvision==0.29.1
+#   uv pip install -r requirements_cuda.txt
+# Why cu130 / torch 2.14.1: driver 580 = CUDA 13.0; newest torch with a cu130 wheel for cp312 on 2026-12-17 is 2.14.1
+# (2.15/2.16 exist only as cu132, which needs a newer driver; the newest cu128 wheel is 2.11.0 = fallback, also has sm_120).
+# The Mac venv has torch 2.15.0 / torchvision 0.29.2 (CPU/MPS); ultralytics 8.4.208 needs torch>=1.8, so 2.14.1 is fine.
+# Everything below = the versions in the Mac .venv (2026-12-17). Keep ultralytics==8.4.208: scripts/k3/masked_pose.py patches its internals.
+ultralytics==8.4.208
+ultralytics-thop==2.2.5
+ultralytics-platform==0.1.108
+numpy==2.5.4
+opencv-python==5.0.0.93
+pillow==13.0.0
+matplotlib==3.11.2
+polars==2.1.0
+polars-runtime-32==2.1.0
+psutil==7.2.2
+requests==2.34.2
+nvidia-ml-py==13.615.71
+pytest==9.2.0

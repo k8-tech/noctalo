@@ -1,0 +1,1434 @@
+{
+ "rows": [
+  {
+   "name": "l_eye",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": "far-side masked",
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "exact",
+    "ap10k": "exact",
+    "animal_pose": "exact",
+    "horse30": null,
+    "mu2020": "exact"
+   },
+   "approx_schemes": [],
+   "rule1": true,
+   "rule2": true,
+   "in_C": true,
+   "share_v_gt0": {
+    "aptv2": 0.789,
+    "ap10k": 0.737,
+    "animal_pose": 0.642,
+    "horse30": 0.0,
+    "mu2020": 0.936
+   },
+   "n_v_gt0": {
+    "aptv2": 2729,
+    "ap10k": 160,
+    "animal_pose": 616,
+    "horse30": 0,
+    "mu2020": 9363
+   },
+   "syn_share_v_gt0": 0.997,
+   "syn_n_v_gt0": 1109
+  },
+  {
+   "name": "r_eye",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "exact",
+    "ap10k": "exact",
+    "animal_pose": "exact",
+    "horse30": "exact",
+    "mu2020": "exact"
+   },
+   "approx_schemes": [],
+   "rule1": true,
+   "rule2": true,
+   "in_C": true,
+   "share_v_gt0": {
+    "aptv2": 0.719,
+    "ap10k": 0.641,
+    "animal_pose": 0.64,
+    "horse30": 0.792,
+    "mu2020": 0.938
+   },
+   "n_v_gt0": {
+    "aptv2": 2488,
+    "ap10k": 139,
+    "animal_pose": 614,
+    "horse30": 6250,
+    "mu2020": 9379
+   },
+   "syn_share_v_gt0": 0.987,
+   "syn_n_v_gt0": 1097
+  },
+  {
+   "name": "nose",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "exact",
+    "ap10k": "exact",
+    "animal_pose": "exact",
+    "horse30": "exact",
+    "mu2020": "approx"
+   },
+   "approx_schemes": [
+    "mu2020"
+   ],
+   "rule1": true,
+   "rule2": true,
+   "in_C": true,
+   "share_v_gt0": {
+    "aptv2": 0.819,
+    "ap10k": 0.972,
+    "animal_pose": 0.902,
+    "horse30": 0.788,
+    "mu2020": 0.957
+   },
+   "n_v_gt0": {
+    "aptv2": 2832,
+    "ap10k": 211,
+    "animal_pose": 866,
+    "horse30": 6225,
+    "mu2020": 9571
+   },
+   "syn_share_v_gt0": 0.983,
+   "syn_n_v_gt0": 1093
+  },
+  {
+   "name": "neck",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": false,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 0.986,
+   "syn_n_v_gt0": 1096
+  },
+  {
+   "name": "tail_base",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": false,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": "exact",
+    "ap10k": "exact",
+    "animal_pose": "exact",
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.831,
+    "ap10k": 0.645,
+    "animal_pose": 0.571,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 2875,
+    "ap10k": 140,
+    "animal_pose": 548,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_shoulder",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": "far-side masked",
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": null,
+    "mu2020": "check"
+   },
+   "approx_schemes": [
+    "mu2020"
+   ],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.0,
+    "mu2020": 0.992
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 0,
+    "mu2020": 9923
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_carpus",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "approx",
+    "ap10k": "approx",
+    "animal_pose": "exact",
+    "horse30": "exact",
+    "mu2020": "exact"
+   },
+   "approx_schemes": [
+    "ap10k"
+   ],
+   "rule1": true,
+   "rule2": true,
+   "in_C": true,
+   "share_v_gt0": {
+    "aptv2": 0.811,
+    "ap10k": 0.774,
+    "animal_pose": 0.715,
+    "horse30": 0.792,
+    "mu2020": 0.996
+   },
+   "n_v_gt0": {
+    "aptv2": 2806,
+    "ap10k": 168,
+    "animal_pose": 686,
+    "horse30": 6250,
+    "mu2020": 9964
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_front_hoof",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "exact",
+    "ap10k": "exact",
+    "animal_pose": "exact",
+    "horse30": "approx",
+    "mu2020": "exact"
+   },
+   "approx_schemes": [
+    "horse30"
+   ],
+   "rule1": true,
+   "rule2": true,
+   "in_C": true,
+   "share_v_gt0": {
+    "aptv2": 0.793,
+    "ap10k": 0.691,
+    "animal_pose": 0.645,
+    "horse30": 0.798,
+    "mu2020": 1.0
+   },
+   "n_v_gt0": {
+    "aptv2": 2743,
+    "ap10k": 150,
+    "animal_pose": 619,
+    "horse30": 6299,
+    "mu2020": 10000
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_shoulder",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": "exact",
+    "mu2020": "check"
+   },
+   "approx_schemes": [
+    "mu2020"
+   ],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.774,
+    "mu2020": 0.996
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 6113,
+    "mu2020": 9964
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_carpus",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "approx",
+    "ap10k": "approx",
+    "animal_pose": "exact",
+    "horse30": "exact",
+    "mu2020": "exact"
+   },
+   "approx_schemes": [
+    "ap10k"
+   ],
+   "rule1": true,
+   "rule2": true,
+   "in_C": true,
+   "share_v_gt0": {
+    "aptv2": 0.805,
+    "ap10k": 0.779,
+    "animal_pose": 0.702,
+    "horse30": 0.773,
+    "mu2020": 0.999
+   },
+   "n_v_gt0": {
+    "aptv2": 2783,
+    "ap10k": 169,
+    "animal_pose": 674,
+    "horse30": 6105,
+    "mu2020": 9986
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_front_hoof",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "exact",
+    "ap10k": "exact",
+    "animal_pose": "exact",
+    "horse30": "approx",
+    "mu2020": "exact"
+   },
+   "approx_schemes": [
+    "horse30"
+   ],
+   "rule1": true,
+   "rule2": true,
+   "in_C": true,
+   "share_v_gt0": {
+    "aptv2": 0.794,
+    "ap10k": 0.7,
+    "animal_pose": 0.627,
+    "horse30": 0.813,
+    "mu2020": 1.0
+   },
+   "n_v_gt0": {
+    "aptv2": 2746,
+    "ap10k": 152,
+    "animal_pose": 602,
+    "horse30": 6417,
+    "mu2020": 10000
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_stifle",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": "far-side masked",
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "approx",
+    "ap10k": "approx",
+    "animal_pose": "approx",
+    "horse30": null,
+    "mu2020": "approx"
+   },
+   "approx_schemes": [
+    "animal_pose",
+    "ap10k",
+    "mu2020"
+   ],
+   "rule1": true,
+   "rule2": false,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.773,
+    "ap10k": 0.659,
+    "animal_pose": 0.493,
+    "horse30": 0.0,
+    "mu2020": 0.997
+   },
+   "n_v_gt0": {
+    "aptv2": 2673,
+    "ap10k": 143,
+    "animal_pose": 473,
+    "horse30": 0,
+    "mu2020": 9974
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_hock",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "exact",
+    "ap10k": "exact",
+    "animal_pose": "exact",
+    "horse30": "exact",
+    "mu2020": "exact"
+   },
+   "approx_schemes": [],
+   "rule1": true,
+   "rule2": true,
+   "in_C": true,
+   "share_v_gt0": {
+    "aptv2": 0.783,
+    "ap10k": 0.7,
+    "animal_pose": 0.657,
+    "horse30": 0.779,
+    "mu2020": 0.999
+   },
+   "n_v_gt0": {
+    "aptv2": 2706,
+    "ap10k": 152,
+    "animal_pose": 631,
+    "horse30": 6151,
+    "mu2020": 9988
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_hind_hoof",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "exact",
+    "ap10k": "exact",
+    "animal_pose": "exact",
+    "horse30": "approx",
+    "mu2020": "exact"
+   },
+   "approx_schemes": [
+    "horse30"
+   ],
+   "rule1": true,
+   "rule2": true,
+   "in_C": true,
+   "share_v_gt0": {
+    "aptv2": 0.761,
+    "ap10k": 0.618,
+    "animal_pose": 0.58,
+    "horse30": 0.796,
+    "mu2020": 1.0
+   },
+   "n_v_gt0": {
+    "aptv2": 2630,
+    "ap10k": 134,
+    "animal_pose": 557,
+    "horse30": 6284,
+    "mu2020": 10000
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_stifle",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "approx",
+    "ap10k": "approx",
+    "animal_pose": "approx",
+    "horse30": "exact",
+    "mu2020": "approx"
+   },
+   "approx_schemes": [
+    "animal_pose",
+    "ap10k",
+    "mu2020"
+   ],
+   "rule1": true,
+   "rule2": false,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.727,
+    "ap10k": 0.668,
+    "animal_pose": 0.484,
+    "horse30": 0.76,
+    "mu2020": 1.0
+   },
+   "n_v_gt0": {
+    "aptv2": 2513,
+    "ap10k": 145,
+    "animal_pose": 465,
+    "horse30": 6004,
+    "mu2020": 9995
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_hock",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "exact",
+    "ap10k": "exact",
+    "animal_pose": "exact",
+    "horse30": "exact",
+    "mu2020": "exact"
+   },
+   "approx_schemes": [],
+   "rule1": true,
+   "rule2": true,
+   "in_C": true,
+   "share_v_gt0": {
+    "aptv2": 0.765,
+    "ap10k": 0.691,
+    "animal_pose": 0.649,
+    "horse30": 0.696,
+    "mu2020": 0.999
+   },
+   "n_v_gt0": {
+    "aptv2": 2645,
+    "ap10k": 150,
+    "animal_pose": 623,
+    "horse30": 5498,
+    "mu2020": 9992
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_hind_hoof",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "exact",
+    "ap10k": "exact",
+    "animal_pose": "exact",
+    "horse30": "approx",
+    "mu2020": "exact"
+   },
+   "approx_schemes": [
+    "horse30"
+   ],
+   "rule1": true,
+   "rule2": true,
+   "in_C": true,
+   "share_v_gt0": {
+    "aptv2": 0.748,
+    "ap10k": 0.627,
+    "animal_pose": 0.581,
+    "horse30": 0.772,
+    "mu2020": 1.0
+   },
+   "n_v_gt0": {
+    "aptv2": 2587,
+    "ap10k": 136,
+    "animal_pose": 558,
+    "horse30": 6094,
+    "mu2020": 10000
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_ear",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": true,
+    "horse30": false,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": "check",
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [
+    "animal_pose"
+   ],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.797,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 765,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 0.955,
+   "syn_n_v_gt0": 1062
+  },
+  {
+   "name": "r_ear",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": true,
+    "horse30": false,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": "check",
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [
+    "animal_pose"
+   ],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.789,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 757,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 0.948,
+   "syn_n_v_gt0": 1054
+  },
+  {
+   "name": "withers",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": "approx",
+    "horse30": "exact",
+    "mu2020": null
+   },
+   "approx_schemes": [
+    "animal_pose"
+   ],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.802,
+    "horse30": 0.785,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 770,
+    "horse30": 6201,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "croup",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": false,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "tail_tip",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": false,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "neck_base",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": false,
+    "horse30": false,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": "approx",
+    "ap10k": "approx",
+    "animal_pose": null,
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [
+    "ap10k"
+   ],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.864,
+    "ap10k": 0.935,
+    "animal_pose": 0.0,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 2987,
+    "ap10k": 203,
+    "animal_pose": 0,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_elbow",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": "far-side masked",
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "approx",
+    "ap10k": "approx",
+    "animal_pose": "exact",
+    "horse30": "exact",
+    "mu2020": "check"
+   },
+   "approx_schemes": [
+    "ap10k",
+    "mu2020"
+   ],
+   "rule1": true,
+   "rule2": false,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.816,
+    "ap10k": 0.783,
+    "animal_pose": 0.635,
+    "horse30": 0.0,
+    "mu2020": 0.996
+   },
+   "n_v_gt0": {
+    "aptv2": 2820,
+    "ap10k": 170,
+    "animal_pose": 610,
+    "horse30": 0,
+    "mu2020": 9955
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_elbow",
+   "presence": {
+    "aptv2": true,
+    "ap10k": true,
+    "animal_pose": true,
+    "horse30": true,
+    "mu2020": true
+   },
+   "quality": {
+    "aptv2": "approx",
+    "ap10k": "approx",
+    "animal_pose": "exact",
+    "horse30": null,
+    "mu2020": "check"
+   },
+   "approx_schemes": [
+    "ap10k",
+    "mu2020"
+   ],
+   "rule1": true,
+   "rule2": false,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.79,
+    "ap10k": 0.816,
+    "animal_pose": 0.609,
+    "horse30": 0.78,
+    "mu2020": 1.0
+   },
+   "n_v_gt0": {
+    "aptv2": 2731,
+    "ap10k": 177,
+    "animal_pose": 585,
+    "horse30": 6158,
+    "mu2020": 9995
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_tuber_coxae",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": "far-side masked",
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": "exact",
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_tuber_coxae",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": true,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.755,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 5959,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_hind_fetlock",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": true,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": "exact",
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.786,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 6207,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_hind_fetlock",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": true,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": "exact",
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.755,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 5959,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_front_fetlock",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": true,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": "exact",
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.792,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 6251,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_front_fetlock",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": true,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": "exact",
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.801,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 6328,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_ischium",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": "far-side masked",
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": "exact",
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_ischium",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": true,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.765,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 6041,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "l_hind_heel",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": false,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "r_hind_heel",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": false,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "throat",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": true,
+    "horse30": false,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": "approx",
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [
+    "animal_pose"
+   ],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.845,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 811,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  },
+  {
+   "name": "mid_back",
+   "presence": {
+    "aptv2": false,
+    "ap10k": false,
+    "animal_pose": false,
+    "horse30": false,
+    "mu2020": false
+   },
+   "quality": {
+    "aptv2": null,
+    "ap10k": null,
+    "animal_pose": null,
+    "horse30": null,
+    "mu2020": null
+   },
+   "approx_schemes": [],
+   "rule1": false,
+   "rule2": true,
+   "in_C": false,
+   "share_v_gt0": {
+    "aptv2": 0.0,
+    "ap10k": 0.0,
+    "animal_pose": 0.0,
+    "horse30": 0.0,
+    "mu2020": 0.0
+   },
+   "n_v_gt0": {
+    "aptv2": 0,
+    "ap10k": 0,
+    "animal_pose": 0,
+    "horse30": 0,
+    "mu2020": 0
+   },
+   "syn_share_v_gt0": 1.0,
+   "syn_n_v_gt0": 1112
+  }
+ ],
+ "mu2020_map": {
+  "l_eye": 0,
+  "r_eye": 1,
+  "nose": 2,
+  "l_shoulder": 12,
+  "l_carpus": 8,
+  "l_front_hoof": 3,
+  "r_shoulder": 13,
+  "r_carpus": 9,
+  "r_front_hoof": 4,
+  "l_stifle": 16,
+  "l_hock": 10,
+  "l_hind_hoof": 5,
+  "r_stifle": 17,
+  "r_hock": 11,
+  "r_hind_hoof": 6,
+  "l_elbow": 14,
+  "r_elbow": 15
+ }
+}

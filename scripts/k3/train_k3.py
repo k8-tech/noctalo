@@ -24,15 +24,20 @@ import torch  # noqa: E402
 import build_views  # noqa: E402
 import masked_pose  # noqa: E402
 
-SC = json.loads((ROOT / "configs/schema_candidates.json").read_text())
+SC = build_views.SC                      # schema_candidates.json + schema_common.json (set C)
 
 
 class MixSampler(torch.utils.data.Sampler):
     """All synthetic indices + a per-epoch draw of real indices; shuffled together. Epoch = number of __iter__ calls."""
 
-    def __init__(self, syn_idx, real_idx, real_fraction=0.5, draw_seed=0, max_items=None):
+    def __init__(self, syn_idx, real_idx, real_fraction=0.5, draw_seed=0, max_items=None, epoch_images=None):
         self.syn, self.real = list(syn_idx), list(real_idx)
-        self.n_real = min(len(self.real), int(round(len(self.syn) * real_fraction / max(1e-9, 1 - real_fraction))))
+        if epoch_images and not self.syn:            # real only (H_real): a fixed number of real images per epoch
+            self.n_real = min(len(self.real), int(epoch_images))
+        elif not self.real or real_fraction <= 0:    # synthetic only (H_syn)
+            self.n_real = 0
+        else:
+            self.n_real = min(len(self.real), int(round(len(self.syn) * real_fraction / max(1e-9, 1 - real_fraction))))
         self.seed, self.max_items, self.epoch, self.log = draw_seed, max_items, 0, []
 
     def __len__(self):
@@ -137,6 +142,12 @@ def make_trainer_cls(cfg, smoke_batches=None):
         k3_info = {}
 
         def get_model(self, cfg=None, weights=None, verbose=True):  # noqa: A002 (Ultralytics calls it with cfg=)
+            if weights is not None and getattr(self.args, "resume", None):   # resume: the checkpoint's own (already transferred) layout
+                import copy
+                model = copy.deepcopy(weights).float()
+                for p_ in model.parameters(): p_.requires_grad_(True)
+                K3Trainer.k3_info["head_transfer"] = "resumed from checkpoint (transfer done at the run's start)"
+                return model
             model = super().get_model(cfg=cfg, weights=weights, verbose=verbose)
             if weights is not None:
                 K3Trainer.k3_info["head_transfer"] = transfer_head(model, weights, src_names, set_names)
@@ -148,9 +159,10 @@ def make_trainer_cls(cfg, smoke_batches=None):
             ds = self.build_dataset(dataset_path, mode, batch_size)
             real = [i for i, f in enumerate(ds.im_files) if f"{os.sep}real_train{os.sep}" in f]
             syn = [i for i, f in enumerate(ds.im_files) if f"{os.sep}syn_train{os.sep}" in f]
-            assert len(real) + len(syn) == len(ds.im_files) and syn and real, (len(syn), len(real), len(ds.im_files))
+            assert len(real) + len(syn) == len(ds.im_files) and (syn or real), (len(syn), len(real), len(ds.im_files))
             mx = cfg["mix"]
-            smp = MixSampler(syn, real, mx["real_fraction"], mx["draw_seed"], max_items=smoke_batches * batch_size if smoke_batches else None)
+            smp = MixSampler(syn, real, mx["real_fraction"], mx["draw_seed"], max_items=smoke_batches * batch_size if smoke_batches else None,
+                             epoch_images=mx.get("epoch_images"))
             K3Trainer.k3_info.update(sampler=smp, n_syn=len(syn), n_real_pool=len(real), n_real_per_epoch=smp.n_real)
             g = torch.Generator(); g.manual_seed(cfg["train"].get("seed", 0))
             nw = min(os.cpu_count() or 1, self.args.workers)
@@ -162,8 +174,10 @@ def make_trainer_cls(cfg, smoke_batches=None):
 
 
 def git_sha():
-    try: return subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
-    except Exception: return None
+    try: return subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:                                   # GPU box: no git checkout, pack_for_gpu.sh writes PACK_COMMIT
+        f = ROOT / "PACK_COMMIT"
+        return f.read_text().strip() if f.exists() else None
 
 
 def main(argv=None):
@@ -171,9 +185,18 @@ def main(argv=None):
     ap.add_argument("config"); ap.add_argument("--device", default="0"); ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--smoke-batches", type=int, default=20); ap.add_argument("--rebuild-view", action="store_true")
     ap.add_argument("--seed", type=int, default=None); ap.add_argument("--name", default=None)
+    ap.add_argument("--batch", type=int, default=None); ap.add_argument("--workers", type=int, default=None)
+    ap.add_argument("--cache", default=None, help="false | ram | disk"); ap.add_argument("--project", default=None)
+    ap.add_argument("--epochs", type=int, default=None, help="override (tests only)")
+    ap.add_argument("--resume", action="store_true", help="continue <project>/<name>/weights/last.pt if it exists")
     a = ap.parse_args(argv)
     cfg = build_views.load_cfg(a.config); X = cfg["variant"]; tc = dict(cfg["train"])
     if a.seed is not None: tc["seed"] = a.seed
+    if a.epochs is not None: tc["epochs"] = a.epochs
+    if a.batch is not None: tc["batch"] = a.batch
+    if a.workers is not None: tc["workers"] = a.workers
+    if a.cache is not None: tc["cache"] = {"false": False, "true": "ram"}.get(a.cache.lower(), a.cache)
+    if a.project is not None: tc["project"] = a.project
     view = ROOT / "datasets/k3_views" / X
     if a.rebuild_view or not (view / "data.yaml").exists():
         build_views.build(cfg)
@@ -181,7 +204,7 @@ def main(argv=None):
     sb = a.smoke_batches if a.smoke else None
     T = make_trainer_cls(cfg, sb)
     name = a.name or (f"{X}_smoke" if a.smoke else f"{X}_s{tc['seed']}")
-    project = ROOT / ("runs/k3_smoke" if a.smoke else tc.get("project", "runs/k3"))
+    project = Path(ROOT / ("runs/k3_smoke" if a.smoke else tc.get("project", "runs/k3")))
     losses, loss_names = [], []
 
     def on_batch_end(tr):
@@ -194,20 +217,35 @@ def main(argv=None):
             loss_names[:] = list(getattr(tr, "loss_names", []))
         losses.append(li)
 
-    args = dict(model=str(ROOT / tc["model"]), data=str(view / "data.yaml"), epochs=1 if a.smoke else tc["epochs"], imgsz=tc["imgsz"],
+    args = dict(model=str(ROOT / tc["model"]), data=str(view / "data.yaml"), epochs=(a.epochs or 1) if a.smoke else tc["epochs"], imgsz=tc["imgsz"],
                 batch=tc["batch"], device=a.device, workers=0 if a.smoke else tc["workers"], cache=False if a.smoke else tc["cache"],
                 seed=tc["seed"], deterministic=tc["deterministic"], close_mosaic=0 if a.smoke else tc["close_mosaic"], patience=tc["patience"],
                 save_period=-1 if a.smoke else tc["save_period"], project=str(project), name=name, exist_ok=True, plots=not a.smoke,
                 amp=not a.smoke)
+    last = project / name / "weights" / "last.pt"
+    resumed = bool(a.resume and last.exists())
+    if resumed:
+        ep = torch.load(last, map_location="cpu", weights_only=False).get("epoch", -1)
+        if ep < 0:                                          # training finished (Ultralytics strips last.pt), only k3_run.json is missing
+            res = dict(variant=X, config=a.config, commit=git_sha(), seed=tc["seed"], args=args, resumed=True,
+                       note="training had finished; k3_run.json written afterwards by --resume (no loss log)")
+            (project / name / "k3_run.json").write_text(json.dumps(res, indent=1, default=str)); print(json.dumps(res)[:300]); return res
+        args["resume"] = str(last)
     t0 = time.time()
     tr = T(overrides=args)
     tr.add_callback("on_train_batch_end", on_batch_end)
+
+    def on_pretrain_end(t):                                  # a resumed run continues the per-epoch real draws where it stopped
+        smp_ = T.k3_info.get("sampler")
+        if smp_ is not None:
+            smp_.epoch = t.start_epoch
+    tr.add_callback("on_pretrain_routine_end", on_pretrain_end)
     tr.train()
     info = dict(T.k3_info); smp = info.pop("sampler", None)
     L = np.array(losses, float) if losses else np.zeros((0, 0))
     res = dict(variant=X, config=a.config, config_sha1=hashlib.sha1(Path(a.config).read_bytes()).hexdigest(), commit=git_sha(),
                view=json.loads((view / "view_summary.json").read_text()), smoke=a.smoke, device=a.device, seed=tc["seed"],
-               args=args, seconds=round(time.time() - t0, 1), batches=len(losses), loss_finite=bool(L.size and np.isfinite(L).all()), loss_names=loss_names,
+               args=args, resumed=resumed, seconds=round(time.time() - t0, 1), batches=len(losses), loss_finite=bool(L.size and np.isfinite(L).all()), loss_names=loss_names,
                loss_first=L[0].tolist() if len(L) else None, loss_last=L[-1].tolist() if len(L) else None,
                draws=smp.log if smp else None, **info)
     out = Path(tr.save_dir) / "k3_run.json"; out.write_text(json.dumps(res, indent=1, default=str))

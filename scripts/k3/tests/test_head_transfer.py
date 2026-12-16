@@ -13,7 +13,7 @@ CKPT = T.ROOT / "runs/pose_v1/train/weights/best.pt"
 
 
 @pytest.mark.skipif(not CKPT.exists(), reason="pose_v1 checkpoint not on this machine")
-@pytest.mark.parametrize("st", ["S15_annotation", "S22_current", "S29_training", "S37_master"])
+@pytest.mark.parametrize("st", ["S15_annotation", "S22_current", "S29_training", "S37_master", "C11_common"])
 def test_transfer_preserves_shared_points(st):
     from ultralytics.nn.tasks import PoseModel
     src = torch.load(CKPT, weights_only=False, map_location="cpu")["model"].float()
