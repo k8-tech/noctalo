@@ -1,0 +1,481 @@
+{
+ "threshold": 0.25,
+ "reference": {
+  "pferd_3d_median": {
+   "front_shoulder_carpus__carpus_hoof": 1.7291066646575928,
+   "hind_stifle_hock__hock_hoof": 0.8510675430297852,
+   "eye_nose__eye_ear": 1.865940809249878,
+   "withers_tailbase__front_carpus_hoof": 3.5915470123291016,
+   "shoulder_hoof__stifle_hoof": 1.250575304031372
+  },
+  "noctalo_quoted": {
+   "front_shoulder_carpus__carpus_hoof": 1.9
+  }
+ },
+ "sources": {
+  "aptv2": {
+   "label_dir": "out_labels/aptv2",
+   "images": 1430,
+   "instances": 3518,
+   "txt_format": {
+    "files": 1430,
+    "lines": 3518
+   },
+   "instance_flags": {
+    "duplicate_coords": 101,
+    "lr_eye_limb_visibility_inconsistent": 27,
+    "lr_eye_facing_inconsistent": 10,
+    "outside_bbox": 201
+   },
+   "extra": {
+    "aptv2_category_not_matching_folder": 90,
+    "box_only": 296
+   },
+   "lr_eye_facing": {
+    "consistent": 547,
+    "inconsistent": 10
+   },
+   "lr_eye_limb_visibility": {
+    "consistent": 231,
+    "inconsistent": 27
+   },
+   "bone_ratios": {
+    "hind_stifle_hock__hock_hoof": {
+     "median": 0.8486363619776309,
+     "p25": 0.7168825042553337,
+     "p75": 1.0189663428505389,
+     "n": 4972,
+     "ref_pferd": 0.8510675430297852,
+     "rel_diff_vs_pferd": -0.002856625272653765,
+     "flag_gt_25pct": false
+    }
+   },
+   "per_point_schema": {
+    "l_eye": 3518,
+    "r_eye": 3518,
+    "nose": 3518,
+    "neck": 0,
+    "tail_base": 3518,
+    "l_shoulder": 0,
+    "l_carpus": 3518,
+    "l_front_hoof": 3518,
+    "r_shoulder": 0,
+    "r_carpus": 3518,
+    "r_front_hoof": 3518,
+    "l_stifle": 3518,
+    "l_hock": 3518,
+    "l_hind_hoof": 3518,
+    "r_stifle": 3518,
+    "r_hock": 3518,
+    "r_hind_hoof": 3518,
+    "l_ear": 0,
+    "r_ear": 0,
+    "withers": 0,
+    "croup": 0,
+    "tail_tip": 0
+   },
+   "per_point_visible": {
+    "l_eye": 2776,
+    "r_eye": 2531,
+    "nose": 2889,
+    "neck": 0,
+    "tail_base": 2915,
+    "l_shoulder": 0,
+    "l_carpus": 2862,
+    "l_front_hoof": 2795,
+    "r_shoulder": 0,
+    "r_carpus": 2843,
+    "r_front_hoof": 2798,
+    "l_stifle": 2723,
+    "l_hock": 2760,
+    "l_hind_hoof": 2678,
+    "r_stifle": 2557,
+    "r_hock": 2705,
+    "r_hind_hoof": 2641,
+    "l_ear": 0,
+    "r_ear": 0,
+    "withers": 0,
+    "croup": 0,
+    "tail_tip": 0
+   }
+  },
+  "animal_pose": {
+   "label_dir": "out_labels/animal_pose",
+   "images": 723,
+   "instances": 960,
+   "txt_format": {
+    "files": 200,
+    "lines": 200
+   },
+   "instance_flags": {
+    "outside_bbox": 56,
+    "lr_eye_facing_inconsistent": 17,
+    "duplicate_coords": 3
+   },
+   "extra": {
+    "box_only": 1
+   },
+   "lr_eye_facing": {
+    "consistent": 387,
+    "inconsistent": 17
+   },
+   "lr_eye_limb_visibility": {},
+   "bone_ratios": {
+    "hind_stifle_hock__hock_hoof": {
+     "median": 0.8649042028857138,
+     "p25": 0.6201736729460423,
+     "p75": 1.0708006675805692,
+     "n": 775,
+     "ref_pferd": 0.8510675430297852,
+     "rel_diff_vs_pferd": 0.016258004396067526,
+     "flag_gt_25pct": false
+    },
+    "eye_nose__eye_ear": {
+     "median": 1.6244496831182904,
+     "p25": 1.4136022748743078,
+     "p75": 1.8841372382935226,
+     "n": 1169,
+     "ref_pferd": 1.865940809249878,
+     "rel_diff_vs_pferd": -0.1294205716143101,
+     "flag_gt_25pct": false
+    },
+    "withers_tailbase__front_carpus_hoof": {
+     "median": 2.7821983856944064,
+     "p25": 2.240588335167733,
+     "p75": 3.461079050984545,
+     "n": 779,
+     "ref_pferd": 3.5915470123291016,
+     "rel_diff_vs_pferd": -0.22534819225708433,
+     "flag_gt_25pct": false
+    }
+   },
+   "per_point_schema": {
+    "l_eye": 960,
+    "r_eye": 960,
+    "nose": 960,
+    "neck": 0,
+    "tail_base": 960,
+    "l_shoulder": 0,
+    "l_carpus": 960,
+    "l_front_hoof": 960,
+    "r_shoulder": 0,
+    "r_carpus": 960,
+    "r_front_hoof": 960,
+    "l_stifle": 960,
+    "l_hock": 960,
+    "l_hind_hoof": 960,
+    "r_stifle": 960,
+    "r_hock": 960,
+    "r_hind_hoof": 960,
+    "l_ear": 960,
+    "r_ear": 960,
+    "withers": 960,
+    "croup": 0,
+    "tail_tip": 0
+   },
+   "per_point_visible": {
+    "l_eye": 616,
+    "r_eye": 614,
+    "nose": 867,
+    "neck": 0,
+    "tail_base": 548,
+    "l_shoulder": 0,
+    "l_carpus": 686,
+    "l_front_hoof": 619,
+    "r_shoulder": 0,
+    "r_carpus": 674,
+    "r_front_hoof": 602,
+    "l_stifle": 473,
+    "l_hock": 631,
+    "l_hind_hoof": 557,
+    "r_stifle": 465,
+    "r_hock": 623,
+    "r_hind_hoof": 558,
+    "l_ear": 765,
+    "r_ear": 757,
+    "withers": 770,
+    "croup": 0,
+    "tail_tip": 0
+   }
+  },
+  "awa_pose": {
+   "label_dir": "out_labels/awa_pose",
+   "images": 317,
+   "instances": 335,
+   "txt_format": {},
+   "instance_flags": {
+    "lr_eye_facing_inconsistent": 3
+   },
+   "extra": {},
+   "lr_eye_facing": {
+    "consistent": 112,
+    "inconsistent": 3
+   },
+   "lr_eye_limb_visibility": {},
+   "bone_ratios": {
+    "eye_nose__eye_ear": {
+     "median": 1.1708101579867125,
+     "p25": 1.0709776654846284,
+     "p75": 1.265730228210712,
+     "n": 476,
+     "ref_pferd": 1.865940809249878,
+     "rel_diff_vs_pferd": -0.37253628186770466,
+     "flag_gt_25pct": true
+    },
+    "hind_stifle_hock__hock_hoof": {
+     "median": 0.7746690654876498,
+     "p25": 0.6362249981364212,
+     "p75": 0.928795687718151,
+     "n": 304,
+     "ref_pferd": 0.8510675430297852,
+     "rel_diff_vs_pferd": -0.08976781944962693,
+     "flag_gt_25pct": false
+    }
+   },
+   "per_point_schema": {
+    "l_eye": 335,
+    "r_eye": 335,
+    "nose": 335,
+    "neck": 0,
+    "tail_base": 335,
+    "l_shoulder": 0,
+    "l_carpus": 335,
+    "l_front_hoof": 335,
+    "r_shoulder": 0,
+    "r_carpus": 335,
+    "r_front_hoof": 335,
+    "l_stifle": 335,
+    "l_hock": 335,
+    "l_hind_hoof": 335,
+    "r_stifle": 335,
+    "r_hock": 335,
+    "r_hind_hoof": 335,
+    "l_ear": 335,
+    "r_ear": 335,
+    "withers": 0,
+    "croup": 0,
+    "tail_tip": 335
+   },
+   "per_point_visible": {
+    "l_eye": 249,
+    "r_eye": 249,
+    "nose": 328,
+    "neck": 0,
+    "tail_base": 193,
+    "l_shoulder": 0,
+    "l_carpus": 204,
+    "l_front_hoof": 178,
+    "r_shoulder": 0,
+    "r_carpus": 199,
+    "r_front_hoof": 179,
+    "l_stifle": 174,
+    "l_hock": 186,
+    "l_hind_hoof": 177,
+    "r_stifle": 175,
+    "r_hock": 182,
+    "r_hind_hoof": 172,
+    "l_ear": 305,
+    "r_ear": 313,
+    "withers": 0,
+    "croup": 0,
+    "tail_tip": 170
+   }
+  },
+  "horse30": {
+   "label_dir": "out_labels/horse30",
+   "images": 7896,
+   "instances": 7896,
+   "txt_format": {
+    "files": 7896,
+    "lines": 7896
+   },
+   "instance_flags": {},
+   "extra": {},
+   "lr_eye_facing": {
+    "consistent": 5108
+   },
+   "lr_eye_limb_visibility": {},
+   "bone_ratios": {
+    "front_shoulder_carpus__carpus_hoof": {
+     "median": 1.3423746334913125,
+     "p25": 1.2190539337115438,
+     "p75": 1.5342249358702769,
+     "n": 5373,
+     "ref_pferd": 1.7291066646575928,
+     "rel_diff_vs_pferd": -0.22366001998081658,
+     "flag_gt_25pct": false
+    },
+    "hind_stifle_hock__hock_hoof": {
+     "median": 0.8522873590562925,
+     "p25": 0.7263838128373975,
+     "p75": 1.1351915229662506,
+     "n": 5020,
+     "ref_pferd": 0.8510675430297852,
+     "rel_diff_vs_pferd": 0.0014332775776700558,
+     "flag_gt_25pct": false
+    },
+    "shoulder_hoof__stifle_hoof": {
+     "median": 1.0715275290796753,
+     "p25": 0.9584950847655357,
+     "p75": 1.1836103471070971,
+     "n": 4789,
+     "ref_pferd": 1.250575304031372,
+     "rel_diff_vs_pferd": -0.14317232586835504,
+     "flag_gt_25pct": false
+    }
+   },
+   "per_point_schema": {
+    "l_eye": 0,
+    "r_eye": 7896,
+    "nose": 7896,
+    "neck": 0,
+    "tail_base": 0,
+    "l_shoulder": 0,
+    "l_carpus": 7896,
+    "l_front_hoof": 7896,
+    "r_shoulder": 7896,
+    "r_carpus": 7896,
+    "r_front_hoof": 7896,
+    "l_stifle": 0,
+    "l_hock": 7896,
+    "l_hind_hoof": 7896,
+    "r_stifle": 7896,
+    "r_hock": 7896,
+    "r_hind_hoof": 7896,
+    "l_ear": 0,
+    "r_ear": 0,
+    "withers": 7896,
+    "croup": 0,
+    "tail_tip": 0
+   },
+   "per_point_visible": {
+    "l_eye": 0,
+    "r_eye": 6250,
+    "nose": 6225,
+    "neck": 0,
+    "tail_base": 0,
+    "l_shoulder": 0,
+    "l_carpus": 6250,
+    "l_front_hoof": 6299,
+    "r_shoulder": 6113,
+    "r_carpus": 6105,
+    "r_front_hoof": 6417,
+    "l_stifle": 0,
+    "l_hock": 6151,
+    "l_hind_hoof": 6284,
+    "r_stifle": 6004,
+    "r_hock": 5498,
+    "r_hind_hoof": 6094,
+    "l_ear": 0,
+    "r_ear": 0,
+    "withers": 6201,
+    "croup": 0,
+    "tail_tip": 0
+   }
+  },
+  "mu2020": {
+   "label_dir": "out_labels/mu2020",
+   "images": 10000,
+   "instances": 10000,
+   "txt_format": {
+    "files": 10000,
+    "lines": 10000
+   },
+   "instance_flags": {
+    "lr_eye_limb_visibility_inconsistent": 85,
+    "lr_eye_facing_inconsistent": 156
+   },
+   "extra": {},
+   "lr_eye_facing": {
+    "consistent": 5375,
+    "inconsistent": 156
+   },
+   "lr_eye_limb_visibility": {
+    "consistent": 5315,
+    "inconsistent": 85
+   },
+   "bone_ratios": {
+    "front_shoulder_carpus__carpus_hoof": {
+     "median": 1.9556978131216214,
+     "p25": 1.7562254218734705,
+     "p75": 2.1858105766456113,
+     "n": 19848,
+     "ref_pferd": 1.7291066646575928,
+     "rel_diff_vs_pferd": 0.1310452114351774,
+     "flag_gt_25pct": false
+    },
+    "hind_stifle_hock__hock_hoof": {
+     "median": 0.8827856755322044,
+     "p25": 0.7528583502965688,
+     "p75": 1.0311268603266734,
+     "n": 19961,
+     "ref_pferd": 0.8510675430297852,
+     "rel_diff_vs_pferd": 0.03726864308501685,
+     "flag_gt_25pct": false
+    },
+    "shoulder_hoof__stifle_hoof": {
+     "median": 1.1813648755671258,
+     "p25": 0.9742056854441064,
+     "p75": 1.456978733458422,
+     "n": 19882,
+     "ref_pferd": 1.250575304031372,
+     "rel_diff_vs_pferd": -0.05534287158969044,
+     "flag_gt_25pct": false
+    }
+   },
+   "per_point_schema": {
+    "l_eye": 10000,
+    "r_eye": 10000,
+    "nose": 10000,
+    "neck": 0,
+    "tail_base": 0,
+    "l_shoulder": 10000,
+    "l_carpus": 10000,
+    "l_front_hoof": 10000,
+    "r_shoulder": 10000,
+    "r_carpus": 10000,
+    "r_front_hoof": 10000,
+    "l_stifle": 10000,
+    "l_hock": 10000,
+    "l_hind_hoof": 10000,
+    "r_stifle": 10000,
+    "r_hock": 10000,
+    "r_hind_hoof": 10000,
+    "l_ear": 0,
+    "r_ear": 0,
+    "withers": 0,
+    "croup": 0,
+    "tail_tip": 0
+   },
+   "per_point_visible": {
+    "l_eye": 9363,
+    "r_eye": 9379,
+    "nose": 9571,
+    "neck": 0,
+    "tail_base": 0,
+    "l_shoulder": 9923,
+    "l_carpus": 9964,
+    "l_front_hoof": 10000,
+    "r_shoulder": 9964,
+    "r_carpus": 9986,
+    "r_front_hoof": 10000,
+    "l_stifle": 9974,
+    "l_hock": 9988,
+    "l_hind_hoof": 10000,
+    "r_stifle": 9995,
+    "r_hock": 9992,
+    "r_hind_hoof": 10000,
+    "l_ear": 0,
+    "r_ear": 0,
+    "withers": 0,
+    "croup": 0,
+    "tail_tip": 0
+   }
+  }
+ },
+ "sheets": {
+  "horse30": "sheets/qa_horse30.jpg",
+  "mu2020": "sheets/qa_mu2020.jpg",
+  "animal_pose": "sheets/qa_animal_pose.jpg"
+ }
+}
