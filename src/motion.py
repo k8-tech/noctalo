@@ -28,6 +28,9 @@ import math, random
 import numpy as np
 
 HOOVES = ("LF", "RF", "LH", "RH")
+PAIR = dict(LF="RF", RF="LF", LH="RH", RH="LH")
+TRACE = __import__("os").environ.get("NOCTA_MTRACE") == "1"
+DIAG = {}                                                   # planner diagnostics of the last plan() call (brake steps per hoof)
 IK = dict(LF="forefoot_ik.L", RF="forefoot_ik.R", LH="hind_foot_ik.L", RH="hind_foot_ik.R")
 TOE = dict(LF="f_toe_ik.L", RF="f_toe_ik.R", LH="r_toe_ik.L", RH="r_toe_ik.R")
 KP = dict(LF="l_front_hoof", RF="r_front_hoof", LH="l_hind_hoof", RH="r_hind_hoof")
@@ -40,7 +43,10 @@ LEGFIX = os.environ.get("NOCTA_LEGFIX", "1") == "1"       # v0.11m2: reach-limit
 # forward / back / lateral in (under the body) / lateral out. Inside it the leg reaches the hoof with no bone stretch: the fore limb as a
 # straight column with at most ~4.5 cm of withers drop, the hind limb without opening the hock / stifle past their limits (legqa.LIMITS).
 ENV = {"F": dict(fwd=0.20, back=0.30, lat_in=0.08, lat_out=0.14), "H": dict(fwd=0.38, back=0.10, lat_in=0.08, lat_out=0.14)}
-LIFT_R, BRAKE_R, LAND_R = 0.72, 0.96, 0.80                  # step when a planted hoof passes LIFT_R of its envelope; the body never moves a
+WALKLAP = os.environ.get("NOCTA_WALKLAP", "1") == "1"     # v0.11m3: walk follows a lap track around the box (0 = v0.11m2 free steering)
+LAP_W_MAX = 0.45                                            # rad/s: fastest walking turn the lateral reach of the legs allows (body slows on tighter arcs)
+LIFT_R, BRAKE_R, LAND_R = 0.72, 0.96, 0.80
+STEP_FWD = 0.78                                             # v0.11m3: walk landings at most this far towards the front edge (< LAND_R)                  # step when a planted hoof passes LIFT_R of its envelope; the body never moves a
 K_SCALE = [1.0]                                             # planted hoof past BRAKE_R; landing targets are pulled inside LAND_R
 # activity -> behaviour class (behaviour.py classes) and whether the horse is "moving" (Martin-Cirera's moving / non-moving output)
 ACT = {"walk": ("moving", True), "sniff_walk": ("feeding", True), "turn_fore": ("moving", True), "turn_haunch": ("moving", True),
@@ -100,11 +106,43 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
     duty = rng.uniform(0.60, 0.65); lift_f, lift_h = rng.uniform(0.07, 0.11), rng.uniform(0.05, 0.08)
     flex_f, flex_h = rng.uniform(22, 32), rng.uniform(28, 38); toe_f, toe_h = rng.uniform(-45, -30), rng.uniform(-20, -12)
     if LEGFIX:                                             # v0.11m2: stance sweep (stride x duty) must fit in the shortest envelope
-        L = min(L, 0.9 * K_SCALE[0] * min(E["fwd"] + E["back"] for E in ENV.values()) / duty); v_walk = L / Tw
+        if WALKLAP:                                        # v0.11m3: the stance sweep must fit the USED part of the envelope (landing at
+            Tw = rng.uniform(1.0, 1.25)                    # STEP_FWD of the front edge, lift by LIFT_R of the back edge), cadence of a real walk
+            L = min(L, 0.92 * K_SCALE[0] * min(STEP_FWD * E["fwd"] + LIFT_R * E["back"] for E in ENV.values()) / duty)
+        else: L = min(L, 0.9 * K_SCALE[0] * min(E["fwd"] + E["back"] for E in ENV.values()) / duty)
+        v_walk = L / Tw
     P = dict(stride_m=round(L, 3), walk_T=round(Tw, 3), v_walk=round(v_walk, 3), duty=round(duty, 3), lift_front=round(lift_f, 3), lift_hind=round(lift_h, 3))
-    fp = np.asarray(foot2d, float)
-    def fits_at(x, y, h, m=margin):
+    fp_all = np.asarray(foot2d, float); fp_body = fp_all[:300] if WALKLAP else fp_all     # setup(): the first 300 points = rest pose
+    def fits_at(x, y, h, m=margin, fp=None):
+        fp = fp_all if fp is None else fp
         c, s = math.cos(h), math.sin(h); xy = np.stack([x + fp[:, 0] * c - fp[:, 1] * s, y + fp[:, 0] * s + fp[:, 1] * c], 1); return fits(xy, m)
+    # ---- v0.11m3 lap track: a rounded rectangle (superellipse, n = 3) around the box centre, the largest one on which the horse (rest
+    # footprint, heading along the track) keeps the wall margin everywhere; the walk follows it (pure pursuit), CW or CCW.
+    xm = (homes["LF"][0] + homes["RF"][0] + homes["LH"][0] + homes["RH"][0]) / 4       # walking turns pivot about the middle of the hooves
+    track = None
+    if WALKLAP:
+        u_ = np.linspace(0, 2 * np.pi, 360, endpoint=False); ex = 1.0 / 3.0
+        for D in np.arange(0.7, 1.8, 0.05):
+            a_, b_ = sx / 2 - D, sy / 2 - D
+            if min(a_, b_) < 0.25: break
+            tx = cx + a_ * np.sign(np.cos(u_)) * np.abs(np.cos(u_)) ** ex; ty = cy + b_ * np.sign(np.sin(u_)) * np.abs(np.sin(u_)) ** ex
+            th = np.arctan2(np.gradient(ty), np.gradient(tx))                             # tangent heading (counter-clockwise)
+            if all(fits_at(tx[i], ty[i], th[i], margin, fp_body) and fits_at(tx[i], ty[i], th[i] + math.pi, margin, fp_body) for i in range(0, 360, 6)):
+                seg = np.hypot(np.diff(tx, append=tx[:1]), np.diff(ty, append=ty[:1]))
+                track = dict(x=tx, y=ty, s=np.concatenate([[0.0], np.cumsum(seg)[:-1]]), L=float(seg.sum()), D=round(float(D), 2)); break
+    lap_dir = [0.0]
+    U_X = K_SCALE[0] * min(STEP_FWD * E["fwd"] + LIFT_R * E["back"] for E in ENV.values())          # used fore-aft / lateral reach
+    U_Y = K_SCALE[0] * min(STEP_FWD * E["lat_out"] + LIFT_R * E["lat_in"] for E in ENV.values())
+    LEVER = max(abs(homes[f][0] - xm) for f in HOOVES)                                                  # hoof distance from the turn pivot
+    def lap_kappa(B_, look):
+        """Pure pursuit on the track: curvature that steers the body towards the track point `look` metres ahead (in lap_dir)."""
+        i = int(np.argmin(np.hypot(track["x"] - B_.x, track["y"] - B_.y)))
+        if lap_dir[0] == 0.0:                                 # direction of travel: the one closer to the current heading
+            j = (i + 1) % 360; tang = math.atan2(track["y"][j] - track["y"][i], track["x"][j] - track["x"][i])
+            lap_dir[0] = 1.0 if math.cos(tang - B_.h) >= 0 else -1.0
+        st = (track["s"][i] + lap_dir[0] * look) % track["L"]; k = int(np.searchsorted(track["s"], st)) % 360
+        dx, dy = _rot2(track["x"][k] - B_.x, track["y"][k] - B_.y, -B_.h); Ld = max(math.hypot(dx, dy), 0.3)
+        return 2.0 * dy / (Ld * Ld)
     # ---- start: a random place and heading that fits (with room to move)
     for _ in range(200):
         if start: x0, y0, h0 = start
@@ -155,14 +193,24 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
         r = env_r(f, tgt, X, Y, H)
         if r <= rmax: return tgt
         hx, hy = home_world(f, X, Y, H); w = rmax / r; return (hx + (tgt[0] - hx) * w, hy + (tgt[1] - hy) * w)
+    def walk_target(f, sw, vxt, vyt, wt):
+        """v0.11m3 walk landing: the hoof's home at mid-stance of the COMMANDED (not braked) body motion, shifted so that the stance sweep
+        is centred on the used part of the envelope (landing <= STEP_FWD of the front edge, lift-off at LIFT_R of the back edge)."""
+        Bc = _Body(B.x, B.y, B.h); Bc.vx, Bc.vy, Bc.w = vxt, vyt, wt
+        Xl, Yl, Hl = Bc.predict(sw); Xm, Ym, Hm = Bc.predict(sw + duty * T * 0.5); hm = home_world(f, Xm, Ym, Hm); hl = home_world(f, Xl, Yl, Hl)
+        oxm, oym = _rot2(hm[0] - hl[0], hm[1] - hl[1], -Hl); E_ = ENV[f[1]]
+        cu = K_SCALE[0] * (STEP_FWD * E_["fwd"] - LIFT_R * E_["back"]) / 2
+        cy = K_SCALE[0] * (STEP_FWD * E_["lat_out"] - LIFT_R * E_["lat_in"]) / 2 * (1.0 if f[0] == "L" else -1.0)   # + = outwards
+        return home_world(f, Xl, Yl, Hl, (cu + oxm, cy + oym))
     def centre(f): E = ENV[f[1]]; return (K_SCALE[0] * (E["fwd"] - E["back"]) / 2, 0.0)
     def home_world(f, X, Y, H, extra=(0.0, 0.0)):
         hx, hy = homes[f][0] + extra[0], homes[f][1] + extra[1]; dx, dy = _rot2(hx, hy, H); return X + dx, Y + dy
+    DIAG.clear(); DIAG.update(brake=0, steps=n_steps, brake_by=__import__("collections").Counter())
     for step in range(n_steps):
         tt = t; si = seg_at(tt); kind = script[si][0]
         if tt < ovr_until and kind in ("walk", "sniff_walk"): kind = "turn_haunch"        # no room to walk on: a short turn, then walk again
         if si != seg_i:
-            seg_i = si; seg_t0 = tt; kappa_pref = rng.uniform(-0.35, 0.35); turn_dir = rng.choice([-1.0, 1.0])
+            seg_i = si; seg_t0 = tt; kappa_pref = rng.uniform(-0.35, 0.35); turn_dir = rng.choice([-1.0, 1.0]); lap_dir[0] = 0.0
             if kind in ("turn_fore", "turn_haunch"):          # turn towards the side with more room
                 tests = [(sd, fits_at(B.x, B.y, B.h + sd * 0.6, margin)) for sd in (-1.0, 1.0)]
                 ok = [sd for sd, o in tests if o]; turn_dir = rng.choice(ok) if ok else turn_dir
@@ -181,15 +229,20 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
         vx_t = vy_t = w_t = 0.0
         if kind in ("walk", "sniff_walk"):
             v = v_walk * (0.55 if kind == "sniff_walk" else 1.0)
-            if step % 3 == 0:                                  # steering: first curvature whose 1.2 s arc keeps the horse inside
+            if track is not None and step % 3 == 0:            # v0.11m3: follow the lap track; slower on tight arcs (legs' lateral reach)
+                kd = lap_kappa(B, 1.3)
+                cands = [kd] + [kd + s * k for k in (0.15, 0.3, 0.5, 0.8, 1.1) for s in (1, -1)]
+                cands = [kc for kc in cands if abs(kc) <= 1.6]
+            elif step % 3 == 0:                                # steering: first curvature whose 1.2 s arc keeps the horse inside
                 cands = [kappa_pref] + [s * k for k in (0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.1) for s in ((1, -1) if kappa_pref >= 0 else (-1, 1))]
+            if step % 3 == 0:
                 kappa_new = None
                 for hor in (1.0, 0.6):                         # 1.0 s look-ahead, then a shorter one
                     for kc in cands:
                         good = True; x_, y_, h_ = B.x, B.y, B.h
                         for k in range(1, 5):
                             h_ += kc * v * hor / 4; dx, dy = _rot2(v * hor / 4, 0, h_); x_ += dx; y_ += dy
-                            if k % 2 == 0 and not fits_at(x_, y_, h_): good = False; break
+                            if k % 2 == 0 and not fits_at(x_, y_, h_, margin, fp_body if track is not None else None): good = False; break
                         if good: kappa_new = kc; break
                     if kappa_new is not None: break
                 if kappa_new is None:                          # no room: a short turn on the haunches towards the open side, then walk again
@@ -198,7 +251,12 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
                     ok = [sd for sd, o in tests if o]; turn_dir = rng.choice(ok) if ok else turn_dir
                     cur_target_head = (rng.uniform(6, 20), 0.0, rng.uniform(4, 16))
                 else: kappa = kappa_new
-            if kind in ("walk", "sniff_walk"): vx_t = v; w_t = kappa * v
+            if kind in ("walk", "sniff_walk"):
+                if track is not None:                            # pivot about the middle of the hooves, turn rate capped (slow down instead)
+                    # fastest speed whose stance sweep (fore-aft v, lateral |w| x lever) fits the used envelope (elliptic: 0.85 of it)
+                    st_t = duty * T; v = min(v, 0.85 / math.hypot(st_t / U_X, abs(kappa) * LEVER * st_t / U_Y), LAP_W_MAX / max(abs(kappa), 1e-6))
+                    vx_t = v; w_t = kappa * v; vy_t = -w_t * xm
+                else: vx_t = v; w_t = kappa * v
         if kind == "turn_fore": w_t = turn_dir * math.radians(42); px_ = (homes["LF"][0] + homes["RF"][0]) / 2; vy_t = -w_t * px_
         if kind == "turn_haunch": w_t = turn_dir * math.radians(38); px_ = (homes["LH"][0] + homes["RH"][0]) / 2; vy_t = -w_t * px_
         if kind == "back":
@@ -218,14 +276,16 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
         if LEGFIX:                                           # v0.11m2 brake: no body step that pulls a planted hoof out of reach
             for frac in (1.0, 0.5, 0.25, 0.0):
                 dx, dy = _rot2(B.vx, B.vy, B.h); Xn, Yn, Hn = B.x + dx * dt * frac, B.y + dy * dt * frac, B.h + B.w * dt * frac
-                worst = max([env_r(g, feet[g]["pos"], Xn, Yn, Hn) - max(env_r(g, feet[g]["pos"], B.x, B.y, B.h), BRAKE_R)
-                             for g in HOOVES if feet[g]["st"] == "stance"] or [-1.0])
+                ws = [(env_r(g, feet[g]["pos"], Xn, Yn, Hn) - max(env_r(g, feet[g]["pos"], B.x, B.y, B.h), BRAKE_R), g)
+                      for g in HOOVES if feet[g]["st"] == "stance"] or [(-1.0, "-")]
+                worst, worst_f = max(ws)
                 if worst <= 0 or frac == 0.0: break
-            if frac < 1.0: B.vx *= 0.6; B.vy *= 0.6; B.w *= 0.6
+            if frac < 1.0: B.vx *= 0.6; B.vy *= 0.6; B.w *= 0.6; DIAG["brake"] += 1; DIAG["brake_by"][worst_f] += 1
             B.x, B.y, B.h = Xn, Yn, Hn
         else:
             dx, dy = _rot2(B.vx, B.vy, B.h); B.x += dx * dt; B.y += dy * dt; B.h += B.w * dt
         T += (Tk - T) * a; phi_prev = phi; phi += dt / T
+        if TRACE: DIAG.setdefault("trace", []).append((round(tt, 3), kind, round(phi % 1, 3), round(B.vx, 3), round(B.w, 3), round(kappa, 2), {g: (feet[g]["st"][:2], round(env_r(g, feet[g]["pos"], B.x, B.y, B.h), 2), tuple(round(v_, 3) for v_ in _rot2(feet[g]["pos"][0] - home_world(g, B.x, B.y, B.h)[0], feet[g]["pos"][1] - home_world(g, B.x, B.y, B.h)[1], -B.h))) for g in HOOVES}))
         gait = GAIT[kind]
         # ---- swing updates (landing)
         for f in HOOVES:
@@ -239,14 +299,22 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
                 ft = feet[f]
                 if ft["st"] != "stance": continue
                 crossed = math.floor(phi - ph[f]) > math.floor(phi_prev - ph[f])
-                if not crossed: continue
-                if gait == "walk" and n_planted() <= 2: continue
+                if WALKLAP and gait == "walk":                   # v0.11m3: a beat that falls while the other fore / hind is in the air waits
+                    if crossed: ft["pending"] = tt               # for its landing (at most a third of a cycle), so the walk stays 4-beat
+                    if ft.get("pending") is None or tt - ft["pending"] > T / 3: ft["pending"] = None; continue
+                    if feet[PAIR[f]]["st"] != "stance" or n_planted() <= 2: continue
+                    ft["pending"] = None
+                else:
+                    if not crossed: continue
+                    if gait == "walk" and n_planted() <= 2: continue
                 sw = (1 - duty) * T * (0.85 if gait == "diag" else 1.0)
                 Xp, Yp, Hp = B.predict(sw + (duty * T * 0.5 if kind in ("walk", "sniff_walk", "back") else 0.0))
                 jit = (rng.uniform(-0.04, 0.04), rng.uniform(-0.025, 0.025)) if kind == "onspot" else (0.0, 0.0)
                 tgt = home_world(f, Xp, Yp, Hp, jit)
                 if LEGFIX:
-                    c_ = centre(f) if kind in ("walk", "sniff_walk") else (0.0, 0.0); tgt = home_world(f, Xp, Yp, Hp, (jit[0] + c_[0], jit[1]))
+                    if WALKLAP and kind in ("walk", "sniff_walk"): tgt = walk_target(f, sw, vx_t, vy_t, w_t)
+                    else:
+                        c_ = centre(f) if kind in ("walk", "sniff_walk") else (0.0, 0.0); tgt = home_world(f, Xp, Yp, Hp, (jit[0] + c_[0], jit[1]))
                     tgt = clamp_target(f, tgt, *B.predict(sw))
                 d = math.hypot(tgt[0] - ft["pos"][0], tgt[1] - ft["pos"][1])
                 hgt = (lift_f if f[1] == "F" else lift_h) * (0.45 + 0.55 * min(1.0, d / 0.35)) * (0.7 if kind == "onspot" else 1.0)
@@ -288,8 +356,17 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
             ft = feet[f]
             if LEGFIX:                                       # v0.11m2: step before the leg runs out of reach (keep >= 2 hooves planted)
                 if ft["st"] != "stance" or n_planted() < 3 or (gait in ("shift", "point") and ft["toe_rest"] > 0): continue
-                rlim = 0.92 if (gait == "point" and f == point_foot) else LIFT_R
-                if env_r(f, ft["pos"], B.x, B.y, B.h) > rlim:
+                if WALKLAP and kind in ("walk", "sniff_walk") and feet[PAIR[f]]["st"] != "stance": continue   # v0.11m3: walk: not while the other fore / hind is in the air
+                rlim = 0.92 if (gait == "point" and f == point_foot) else (0.93 if (WALKLAP and kind in ("walk", "sniff_walk")) else LIFT_R)
+                if WALKLAP and kind in ("walk", "sniff_walk"):
+                    if env_r(f, ft["pos"], B.x, B.y, B.h) <= rlim: continue
+                    hx_, hy_ = home_world(f, B.x, B.y, B.h); ox_, oy_ = _rot2(ft["pos"][0] - hx_, ft["pos"][1] - hy_, -B.h)
+                    E_ = ENV[f[1]]
+                    if ox_ > 0 and abs(oy_) / E_["lat_out"] < ox_ / E_["fwd"]: continue      # a hoof ahead: the body walks over it, no re-step
+
+                    sw_ = (1 - duty) * T; hw = clamp_target(f, walk_target(f, sw_, vx_t, vy_t, w_t), *B.predict(sw_))
+                    lift(f, tt, T, hw, sw_, lift_f if f[1] == "F" else lift_h, yaw=B.h + w_t * sw_)
+                elif env_r(f, ft["pos"], B.x, B.y, B.h) > rlim:
                     sw_ = 0.45; Xp, Yp, Hp = B.predict(sw_ + 0.25); c_ = centre(f) if abs(B.vx) > 0.05 else (0.0, 0.0)
                     hw = clamp_target(f, home_world(f, Xp, Yp, Hp, c_), *B.predict(sw_))
                     lift(f, tt, T, hw, sw_, lift_f if f[1] == "F" else lift_h, yaw=Hp)
@@ -316,7 +393,8 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
     if len(frames) < nframes or len(prevs) < nframes: return None
     frames = [f for _i, f in sorted(frames, key=lambda x: x[0])]; prevs = [f for _i, f in sorted(prevs, key=lambda x: x[0])]
     for fr in frames:
-        if not fits_at(*fr["body"], margin - 0.05): return None
+        if not fits_at(*fr["body"], margin - 0.05, fp_body): return None
+    if track is not None: P["lap_track_D"] = track["D"]; P["lap_track_len"] = round(track["L"], 2)
     return dict(frames=frames, prev=prevs, script=[[k, round(d, 2)] for k, d in script], params=P)
 
 
@@ -460,7 +538,8 @@ def _legfix(rig, inf, fr, s):
         need = dict(F=0.0, H=0.0)
         for f in HOOVES:
             s_ = f[0]
-            if not (fr["feet"][f]["planted"] or fr["feet"][f]["toe_rest"]): continue      # only weight-bearing legs lower the trunk
+            if not (fr["feet"][f]["planted"] or fr["feet"][f]["toe_rest"] or WALKLAP): continue   # v0.11m2: weight-bearing legs lower the trunk;
+            # v0.11m3: swinging legs too (with their lifted hoof), so the withers do not jump up at lift-off and a just-lifted hoof stays in reach
             if f[1] == "F":
                 S = pb[f"DEF-upper_arm.{s_}"].head; F = pb[f"forefoot_heel_ik.{s_}"].head; lmax = L["F" + s_]["chain"] * FORE_SLACK + L["F" + s_]["cannon"]
             else:
@@ -486,6 +565,17 @@ def _legfix(rig, inf, fr, s):
                 toe[f] += d_; ns._rot(rig, TOE[f], toe[f], 0, 0)
         bpy.context.view_layer.update()
         if max(need.values()) < 2e-4 / s and _it: break
+    if WALKLAP:                                              # 4) v0.11m3: a swinging hoof still out of reach (trunk drop capped) is pulled
+        for f in HOOVES:                                     #    towards the shoulder / hip, so the leg never over-extends in the air
+            ft = fr["feet"][f]; s_ = f[0]
+            if ft["planted"] or ft["toe_rest"]: continue
+            for _k in range(3):
+                if f[1] == "F": S = pb[f"DEF-upper_arm.{s_}"].head; F = pb[f"forefoot_heel_ik.{s_}"].head; lmax = 0.99 * (L["F" + s_]["chain"] * FORE_SLACK + L["F" + s_]["cannon"])
+                else: S = pb[f"DEF-thigh.{s_}"].head; F = pb[f"MCH-thigh_ik2_target.{s_}"].head; lmax = L["H" + s_]["rest"]
+                v = F - S; d = v.length
+                if d <= lmax: break
+                pb[IK[f]].location = pb[IK[f]].location + v * (lmax / d - 1.0) * 1.01
+                bpy.context.view_layer.update()
     inf["motion"]["last_drop"] = (round(d_f * s, 4), round(d_h * s, 4))
 
 

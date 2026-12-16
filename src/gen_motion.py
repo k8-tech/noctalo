@@ -15,6 +15,7 @@ LEGQA = os.environ.get("NOCTA_LEGQA", "enforce")
 assert LIGHTING and "stalls" in FEATURES and MODEL == "rig"
 SER = json.load(open(opt["--motion"])); MSTATS = collections.Counter(); MREJ = collections.defaultdict(collections.Counter)
 TH = dict(mean_disp_px=1.5, hoof_2f_px=2.0, sole_z_m=0.015, slip_m=0.010, legs_moving_px=5.0, ref_width=1920)
+if os.environ.get("NOCTA_MDIAG"): TH.update(mean_disp_px=0.0, hoof_2f_px=0.0); LEGQA = "log"   # high-fps leg QA diagnosis (dry runs)
 HOOF_KP = [mo.KP[f] for f in mo.HOOVES]
 img_md5 = {}
 def motion_try(mrng):
@@ -71,7 +72,13 @@ for sp in SER:
         horse = ns.build_horse_rig("horse", scale=look["scale"], coat=look["coat"], rug=rug, look=look)
         homes, foot2d = mo.setup(horse)
         st_ = STALL[0]; box = (st_.cx, st_.cy, 2 * st_.hx, 2 * st_.hy)
-        for mtry in range(14):                                     # motion re-tries in the same scene (cheap: no scene rebuild)
+        if os.environ.get("NOCTA_MDUMP"):                          # planner test fixture (scripts/tools/motion_sim.py): no render
+            import pickle
+            pickle.dump(dict(homes=homes, foot2d=np.asarray(foot2d), core_edges=[(tuple(map(float, e0)), tuple(map(float, e1))) for e0, e1 in st_.core_edges],
+                             box=box, k_scale=mo.K_SCALE[0], wall_margin=WALL_MARGIN, cam_xy=(cam.location.x, cam.location.y), spec=sp,
+                             s0=ns.INFO[horse]["s0"]), open(os.environ["NOCTA_MDUMP"], "wb"))
+            print("MDUMP", os.environ["NOCTA_MDUMP"], flush=True); sys.exit(0)
+        for mtry in range(int(os.environ.get("NOCTA_MTRY0", "0")), 14):                                     # motion re-tries in the same scene (cheap: no scene rebuild)
             res = motion_try(RNG("motion_plan", sp["id"], tries, mtry))
             if isinstance(res, dict): break
             MREJ[sp["id"]][res.split(":")[0]] += 1; MSTATS["motion_tries"] += 1
@@ -80,7 +87,7 @@ for sp in SER:
         MP, K2, soles_all, slip_max, A, mean_disp, hi, hoof2, LQ = (res[k] for k in ("MP", "K2", "soles_all", "slip_max", "A", "mean_disp", "hi", "hoof2", "LQ"))
         LQS = legqa_summary(LQ)
         if DRY:
-            json.dump(dict(series=sp["id"], tries=tries, script=MP["script"], params=MP["params"], legqa=LQS, frames=[dict(frame=f, activity=MP["frames"][f]["activity"],
+            json.dump(dict(series=sp["id"], tries=tries, script=MP["script"], params=MP["params"], legqa=LQS, frames=[dict(frame=f, activity=MP["frames"][f]["activity"], t=MP["frames"][f]["t"], body=MP["frames"][f]["body"], feet={h: MP["frames"][f]["feet"][h]["phase"] for h in mo.HOOVES},
                       kp2d={k: [round(float(v[0]), 2), round(float(v[1]), 2)] for k, v in K2[f].items()}, **LQ[f]) for f in range(nf)]),
                       open(f"{out}/dry_seq_{sp['id']:03d}.json", "w"), indent=1)                                                  # geometry check only (planner tuning): no props, labels or render
             print("DRY OK", sp["id"], "tries", tries, "script", MP["script"], "mean_disp min/mean", round(float(mean_disp.min()), 2), round(float(mean_disp.mean()), 2),

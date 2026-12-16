@@ -6,6 +6,30 @@
 
 Изменения в 0.3: новая модель лошади, зона денника по полу и стенам, точки в закрашенной области получают v=1, проверка бокса против попиксельной маски. В 0.2: соседняя лошадь, человек, ведро и кормушка, попона, эффекты камеры, наложения.
 
+## Version 0.11m3: walking laps, 4-beat footfall, swing-leg reach (2026-12-16)
+
+Why: in v0.11m2 the horse barely walked. In the demo clips 43-46 of 60 frames were `turn_haunch` fallbacks; across the v11m2 data the
+withers moved half as much as in v11m. At 8 fps no 12 s clip passed the leg QA. A 30 Hz check (`NOCTA_MDIAG=1`) showed why: every
+break was on a SWING leg (cannon stretch, stifle / hock opened past the limits), often with both fores or both hinds in the air at once.
+At 5 fps those frames were simply skipped. On by default (`NOCTA_WALKLAP=1`); `NOCTA_WALKLAP=0` restores v0.11m2.
+
+- `motion.py` walk now follows a **lap track**: the largest superellipse around the box centre on which the rest footprint keeps the
+  wall margin (pure pursuit, 1.3 m look-ahead, CW or CCW). The speed comes from the stance sweep that the reach envelope allows
+  (fore-aft and lateral), so tight arcs are walked slowly instead of braking hard.
+- **Footfall timing**: the stride fits the used part of the envelope (landing at 0.78 of the front edge, lift at 0.72 of the back
+  edge). Landings use the commanded body motion, so the old feedback loop is gone (braked body -> short landing -> earlier brake).
+  A hoof ahead of its home is never re-stepped, and cadence is 1.0-1.25 s per stride. Straight walk: brake 30-40 % -> 1-5 % of steps.
+- **4-beat rule**: a walk beat waits while the other fore / hind is in the air (up to T/3). No more "both fores off the ground".
+- `_legfix`: swinging legs count in the trunk drop, so the withers no longer jump up at lift-off. A swinging hoof that is still out of
+  reach is pulled towards the shoulder or hip.
+- Result (12 s walk scripts, 30 Hz leg QA, 360 frames): 0 bad frames in double stall 10 and stall 3, walk 92 %, body path 3.0-3.1 m.
+  A remaining limit: the lateral reach of the rig's legs (8 / 14 cm in / out) caps the speed on box-sized circles. In 4-4.5 m boxes the
+  horse covers about 0.5-0.6 box lengths in 12 s, not 2. Stall 21 still has 6 / 360 bad frames in a fallback `turn_haunch`
+  (planted fore, 3 % stretch). Turns were not reworked.
+- Tools: `scripts/tools/motion_sim.py` tests the planner without Blender. It loads a fixture written by gen.py with `NOCTA_MDUMP=<pkl>`
+  and reports walk share, path, brake share and frames with both fores / hinds in the air. `scripts/tools/dry_report.py` summarises a
+  `--dry 1` json (the dry json now also holds t, body and the phase of each foot). `scripts/tools/demo_video.py` builds the demo MP4s.
+
 ## Version 0.10s: series training dataset (2026-12-13)
 
 - `scripts/make_series_plan.py`: plans of 30-40 frame series (standing and walking only, 70 % day / 30 % night). Every series has
