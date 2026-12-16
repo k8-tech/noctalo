@@ -15,7 +15,12 @@ import csv, json, os, shutil, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import yaml
+try:
+    import yaml
+    _yload = yaml.safe_load
+except ModuleNotFoundError:   # the training venv has no PyYAML: Ultralytics' own reader parses these configs
+    from ultralytics.utils import YAML as _Y
+    def _yload(text): return _Y(text).parse() or {}
 
 ROOT = Path(__file__).resolve().parents[2]
 SC = json.loads((ROOT / "configs/schema_candidates.json").read_text())
@@ -23,7 +28,7 @@ SETKEY = {"S15": "S15_annotation", "S22": "S22_current", "S29": "S29_training", 
 
 
 def load_cfg(p):
-    c = yaml.safe_load(Path(p).read_text()); c["_path"] = str(p); return c
+    c = _yload(Path(p).read_text()); c["_path"] = str(p); return c
 
 
 def real_lines(inst, w, h, idx, use_old):

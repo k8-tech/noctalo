@@ -1,4 +1,4 @@
-# K3 data preparation: progress (2026-12-16, stopped on request)
+# K3 data preparation: progress (2026-12-16 stopped on request, resumed and finished 2026-12-17)
 
 Branch `k3/ablation-data` (= synth/v0.11m2-legs + origin/data/k3-converters). Plan: research/14 §3.
 
@@ -14,11 +14,15 @@ Branch `k3/ablation-data` (= synth/v0.11m2-legs + origin/data/k3-converters). Pl
 4. Masked loss `scripts/k3/masked_pose.py` (v=3 = not in schema; no coord, no visibility loss; survives augmentation; OKS ignores it). Unit tests scripts/k3/tests: 5/5 pass (zero gradient on masked ear channels; equal to stock without masks).
 5. Configs configs/k3/variant_B..G.yaml, view builder `scripts/k3/build_views.py`, trainer `scripts/k3/train_k3.py` (50/50 MixSampler, draw_seed 0, head init by keypoint name).
 
+## Done 2026-12-17 (overnight)
+6. S37 overlay sheet research/k3_qa/sheet_s37_v11m2_12.jpg (12 frames, 9 activities, 7 night): anatomy OK, no definition change.
+7. Views B-G built (datasets/k3_views/<X>); smoke B-G on MPS all finite; 4 trainer bugs fixed (head init for S15/S29/S37 was
+   skipped by Ultralytics because the keypoint branch width depends on K). Tests 9/9.
+8. Report: research/k3_data_report.md (counts, checks, QA, smoke, NVIDIA commands).
+
 ## Not done
-- Overlay sheet of 12 frames with all 37 points: only a 9-frame check of chunk 1 was looked at (neck_base, elbows, tuber coxae, fetlocks looked anatomically right); full sheet not made.
-- Smoke test (step 6): NOT run; views not built; train_k3.py untested end-to-end.
-- research/k3_data_report.md not written.
-- Not checked: Horse-30 extras on overlays; synthetic visibility stats (throat v=1 80 %, ischium v=1 ~70 %, tuber coxae always v=2) need a look.
+- Real training (waits for an NVIDIA machine; commands in the report §5).
+- AwA-Pose (AwA2 images missing); real stall GT for the new points.
 
 ## Resume (Mac, repo root)
 ```

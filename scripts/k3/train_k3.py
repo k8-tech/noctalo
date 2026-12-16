@@ -20,7 +20,6 @@ HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
-import yaml  # noqa: E402
 
 import build_views  # noqa: E402
 import masked_pose  # noqa: E402
@@ -53,21 +52,78 @@ class MixSampler(torch.utils.data.Sampler):
         return iter(order)
 
 
-def transfer_head(model, src_model, src_names, dst_names):
-    """Copy keypoint-head rows by name (cv4_kpts: K*3 rows, cv4_sigma: K*2 rows, also one2one_*)."""
+def transfer_head(model, src_model, src_names, dst_names, check=True):
+    """Initialise the keypoint branch of the Pose26 head from the S22 checkpoint, by keypoint NAME.
+
+    The branch is cv4 (2 convs per scale, width c4 = max(ch0 // 4, 5 K)) -> cv4_kpts (3 K rows) / cv4_sigma (2 K rows), plus the
+    one2one_* copies. Its width depends on K (S22: 110, S15: 75, S29: 145, S37: 185), so Ultralytics' shape-matched loading skips
+    the whole cv4 trunk for every set but S22. Here:
+      * narrower set (S15): the branch is rebuilt at the source width, so the trunk transfers exactly;
+      * wider set (S29/S37): function-preserving widening: the first c_src channels are the source channels, weights from the
+        new channels into the old ones and into the copied output rows are zero, the new channels keep their random init;
+      * output rows of points shared with S22 are copied; new points keep their random rows.
+    With check=True the copied rows are compared with the source model on a random image (max abs diff, should be ~0)."""
+    import copy
+    import torch.nn as nn
+    from ultralytics.nn.modules.conv import Conv
     hd, hs = model.model[-1], src_model.model[-1]
-    sd = dict(hs.named_parameters()); ks, kd = len(src_names), len(dst_names)
+    c_src = hs.cv4[0][0].conv.out_channels; c_dst0 = hd.cv4[0][0].conv.out_channels
+    pre = [""] + (["one2one_"] if hasattr(hd, "one2one_cv4") and hd.one2one_cv4 is not None else [])
+    if c_dst0 < c_src:
+        ch = [s[0].conv.in_channels for s in hd.cv4]
+        for pf in pre:
+            trunk = nn.ModuleList(nn.Sequential(Conv(x, c_src, 3), Conv(c_src, c_src, 3)) for x in ch)
+            for a, b in zip(trunk.modules(), getattr(hs, pf + "cv4").modules()):   # same BN eps / momentum as the source
+                if isinstance(a, nn.BatchNorm2d): a.eps, a.momentum = b.eps, b.momentum
+            setattr(hd, pf + "cv4", trunk)
+            setattr(hd, pf + "cv4_kpts", nn.ModuleList(nn.Conv2d(c_src, hd.nk, 1) for _ in ch))
+            setattr(hd, pf + "cv4_sigma", nn.ModuleList(nn.Conv2d(c_src, hd.nk_sigma, 1) for _ in ch))
+    c_dst = hd.cv4[0][0].conv.out_channels; c = c_src
+    sd_s, sd_d = hs.state_dict(), hd.state_dict()
     pairs = [(src_names.index(n), j) for j, n in enumerate(dst_names) if n in src_names]
     done = []
     with torch.no_grad():
-        for name, p in hd.named_parameters():
-            if not any(t in name for t in ("cv4_kpts", "cv4_sigma")) or name not in sd: continue
-            q = sd[name]; per = 3 if "kpts" in name else 2
-            if q.shape[0] != ks * per or p.shape[0] != kd * per: continue
-            for i, j in pairs:
-                p[j * per:(j + 1) * per] = q[i * per:(i + 1) * per].to(p.dtype)
-            done.append(name)
-    return dict(copied_points=[dst_names[j] for _, j in pairs], new_points=[n for n in dst_names if n not in src_names], params=done)
+        for name, p in sd_d.items():
+            if name not in sd_s: continue
+            q = sd_s[name].to(p.dtype); parts = name.split(".")
+            if parts[0] in ("cv4", "one2one_cv4"):
+                if p.dim() == 0: p.copy_(q)
+                elif parts[2] == "1" and p.dim() == 4: p[:c, :c] = q; p[:c, c:] = 0
+                else: p[:c] = q
+                done.append(name)
+            elif parts[0] in ("cv4_kpts", "cv4_sigma", "one2one_cv4_kpts", "one2one_cv4_sigma"):
+                per = 3 if "kpts" in parts[0] else 2
+                for i, j in pairs:
+                    if p.dim() == 4: p[j * per:(j + 1) * per, :c] = q[i * per:(i + 1) * per]; p[j * per:(j + 1) * per, c:] = 0
+                    else: p[j * per:(j + 1) * per] = q[i * per:(i + 1) * per]
+                done.append(name)
+    info = dict(copied_points=[dst_names[j] for _, j in pairs], new_points=[n for n in dst_names if n not in src_names],
+                width_src=c_src, width_set=c_dst0, width_used=c_dst, rebuilt=c_dst0 < c_src, n_tensors=len(done))
+    if check:
+        ms, md = copy.deepcopy(src_model).float().eval(), copy.deepcopy(model).float().eval()
+        outs = {}
+        def hook(tag):
+            def f(_m, _i, o): outs.setdefault(tag, []).append(o.detach())
+            return f
+        hh = []
+        for tag, mm in (("s", ms), ("d", md)):
+            h_ = mm.model[-1]
+            for pf in pre:
+                for k_ in ("cv4_kpts", "cv4_sigma"):
+                    for conv in getattr(h_, pf + k_): hh.append(conv.register_forward_hook(hook((tag, pf + k_))))
+        x = torch.rand(1, 3, 320, 320, generator=torch.Generator().manual_seed(0))
+        with torch.no_grad(): ms(x); md(x)
+        for h_ in hh: h_.remove()
+        diff, ncmp = 0.0, 0
+        for (tag, k_), lst in outs.items():
+            if tag != "s" or ("d", k_) not in outs: continue
+            per = 3 if "kpts" in k_ else 2
+            for a, b in zip(lst, outs[("d", k_)]):
+                for i, j in pairs:
+                    diff = max(diff, float((a[:, i * per:(i + 1) * per] - b[:, j * per:(j + 1) * per]).abs().max())); ncmp += 1
+        info["check_max_abs_diff"], info["check_n_compared"] = diff, ncmp
+        assert ncmp > 0 and diff < 1e-4, f"head transfer changed the shared points: max diff {diff}, compared {ncmp}"
+    return info
 
 
 def make_trainer_cls(cfg, smoke_batches=None):
@@ -80,8 +136,8 @@ def make_trainer_cls(cfg, smoke_batches=None):
     class K3Trainer(PoseTrainer):
         k3_info = {}
 
-        def get_model(self, cfg_=None, weights=None, verbose=True):
-            model = super().get_model(cfg_, weights, verbose)
+        def get_model(self, cfg=None, weights=None, verbose=True):  # noqa: A002 (Ultralytics calls it with cfg=)
+            model = super().get_model(cfg=cfg, weights=weights, verbose=verbose)
             if weights is not None:
                 K3Trainer.k3_info["head_transfer"] = transfer_head(model, weights, src_names, set_names)
             return model
@@ -126,15 +182,21 @@ def main(argv=None):
     T = make_trainer_cls(cfg, sb)
     name = a.name or (f"{X}_smoke" if a.smoke else f"{X}_s{tc['seed']}")
     project = ROOT / ("runs/k3_smoke" if a.smoke else tc.get("project", "runs/k3"))
-    losses = []
+    losses, loss_names = [], []
 
     def on_batch_end(tr):
-        li = tr.loss_items.detach().float().cpu() if hasattr(tr.loss_items, "detach") else torch.tensor(tr.loss_items)
-        losses.append(li.tolist())
+        li = tr.loss_items                                   # tensor (older Ultralytics) or dict name -> value (8.4)
+        if isinstance(li, dict):
+            loss_names[:] = list(li)
+            li = [float(v.detach().float().cpu()) if hasattr(v, "detach") else float(v) for v in li.values()]
+        else:
+            li = (li.detach().float().cpu() if hasattr(li, "detach") else torch.as_tensor(li, dtype=torch.float32)).flatten().tolist()
+            loss_names[:] = list(getattr(tr, "loss_names", []))
+        losses.append(li)
 
     args = dict(model=str(ROOT / tc["model"]), data=str(view / "data.yaml"), epochs=1 if a.smoke else tc["epochs"], imgsz=tc["imgsz"],
                 batch=tc["batch"], device=a.device, workers=0 if a.smoke else tc["workers"], cache=False if a.smoke else tc["cache"],
-                seed=tc["seed"], deterministic=tc["deterministic"], close_mosaic=tc["close_mosaic"], patience=tc["patience"],
+                seed=tc["seed"], deterministic=tc["deterministic"], close_mosaic=0 if a.smoke else tc["close_mosaic"], patience=tc["patience"],
                 save_period=-1 if a.smoke else tc["save_period"], project=str(project), name=name, exist_ok=True, plots=not a.smoke,
                 amp=not a.smoke)
     t0 = time.time()
@@ -145,7 +207,7 @@ def main(argv=None):
     L = np.array(losses, float) if losses else np.zeros((0, 0))
     res = dict(variant=X, config=a.config, config_sha1=hashlib.sha1(Path(a.config).read_bytes()).hexdigest(), commit=git_sha(),
                view=json.loads((view / "view_summary.json").read_text()), smoke=a.smoke, device=a.device, seed=tc["seed"],
-               args=args, seconds=round(time.time() - t0, 1), batches=len(losses), loss_finite=bool(L.size and np.isfinite(L).all()),
+               args=args, seconds=round(time.time() - t0, 1), batches=len(losses), loss_finite=bool(L.size and np.isfinite(L).all()), loss_names=loss_names,
                loss_first=L[0].tolist() if len(L) else None, loss_last=L[-1].tolist() if len(L) else None,
                draws=smp.log if smp else None, **info)
     out = Path(tr.save_dir) / "k3_run.json"; out.write_text(json.dumps(res, indent=1, default=str))
