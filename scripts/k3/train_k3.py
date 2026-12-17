@@ -164,7 +164,7 @@ def make_trainer_cls(cfg, smoke_batches=None):
             smp = MixSampler(syn, real, mx["real_fraction"], mx["draw_seed"], max_items=smoke_batches * batch_size if smoke_batches else None,
                              epoch_images=mx.get("epoch_images"))
             K3Trainer.k3_info.update(sampler=smp, n_syn=len(syn), n_real_pool=len(real), n_real_per_epoch=smp.n_real)
-            g = torch.Generator(); g.manual_seed(cfg["train"].get("seed", 0))
+            g = torch.Generator(); g.manual_seed(int(self.args.seed))   # per-run seed (was the config default: all seeds trained identically)
             nw = min(os.cpu_count() or 1, self.args.workers)
             return InfiniteDataLoader(dataset=ds, batch_size=batch_size, sampler=smp, shuffle=False, num_workers=nw,
                                       prefetch_factor=4 if nw > 0 else None, pin_memory=False, collate_fn=getattr(ds, "collate_fn", None),
