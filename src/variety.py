@@ -652,8 +652,9 @@ def horse_look(rng, **force):
     import coats
     b = rng.choices(list(BUILDS), weights=[v[2] for v in BUILDS.values()])[0]; (lo, hi), an, _w = BUILDS[b]
     look = dict(build=b, scale=round(rng.uniform(lo, hi), 3), aniso=tuple(round(a * rng.uniform(.97, 1.03), 3) for a in an), rug=None)
+    if os.environ.get("NOCTA_PLAIN_COAT") == "1": force = dict(force, pattern="none")   # v0.12: natural solid coats only (white markings stay)
     look.update(coats.sample(rng, **force))
-    if rng.random() < 0.3:
+    if rng.random() < float(os.environ.get("NOCTA_RUG_P", "0.3")):                   # v0.12 sets 0: no rugs (they looked artificial)
         part = rng.choice(["full", "full", "neck", "quarter", "back"])
         look["rug"] = dict(color=rng.choice([(0.35, 0.03, 0.10), (0.03, 0.08, 0.30), (0.05, 0.25, 0.12), (0.10, 0.10, 0.10), (0.5, 0.35, 0.1), (0.45, 0.45, 0.45), (0.5, 0.1, 0.02)]),
                            color2=rng.choice([(0.8, 0.8, 0.75), (0.05, 0.05, 0.05), (0.7, 0.5, 0.05), (0.6, 0.05, 0.05)]), pattern=rng.choice(["solid", "solid", "trim", "stripes", "plaid"]),

@@ -16,8 +16,11 @@ import variety as vr
 
 IR = False        # set by gen.py for night_ir frames: coat, hair and hooves get their NIR albedo (grey) instead of the visible colour
 
+COAT_SAT = float(__import__("os").environ.get("NOCTA_COAT_SAT", "1.0"))   # v0.12: < 1 pulls coat colours towards grey (chestnuts read too orange)
 def S(r, g, b):
-    """sRGB 0..255 -> linear RGB tuple (what the shader sockets take)."""
+    """sRGB 0..255 -> linear RGB tuple (what the shader sockets take). NOCTA_COAT_SAT scales the saturation (sRGB, around the luma)."""
+    if COAT_SAT != 1.0:
+        y = 0.299 * r + 0.587 * g + 0.114 * b; r, g, b = (y + (v - y) * COAT_SAT for v in (r, g, b))
     f = lambda v: ((v / 255 + 0.055) / 1.055) ** 2.4 if v / 255 > 0.04045 else v / 255 / 12.92
     return (f(r), f(g), f(b))
 

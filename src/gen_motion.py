@@ -32,6 +32,19 @@ def write_truth37(name, lab, lx, mk, extra=None):
         return r
     json.dump(dict(image=name, size=[ns.W, ns.H], vertex_box=[round(float(b), 3) for b in lab["box"]] if lab.get("box") else None,
                    points22=pts(ns.KPT, lab), extra=pts(ns.KPT_EXTRA, lx) if lx else None, **(extra or {})), open(f"{out}/truth37/{name}.json", "w"), indent=1)
+HEADCAM = os.environ.get("NOCTA_HEADCAM") == "1"                    # v0.12 QA: extra close-up of the head from the frame camera's direction
+def headcam(sc, cam, K, name):
+    """Render a 320 px close-up of the head as seen from the CCTV camera's side (same direction, 1.4 m away), to <out>/headcam/."""
+    from mathutils import Vector
+    tg = (Vector(K["nose"]) + Vector(K["l_eye"]) + Vector(K["r_eye"]) + Vector(K["neck"])) / 4
+    d = (tg - cam.location).normalized(); pos = tg - d * 1.4
+    cd = bpy.data.cameras.new("_headcam"); cd.lens_unit = 'FOV'; cd.angle = math.radians(40); c2 = bpy.data.objects.new("_headcam", cd); sc.collection.objects.link(c2)
+    c2.location = pos; c2.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    old = (sc.camera, sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage)
+    sc.camera = c2; sc.render.resolution_x = sc.render.resolution_y = 320; sc.render.resolution_percentage = 100
+    os.makedirs(f"{out}/headcam", exist_ok=True); ns.render(sc, f"{out}/headcam/{name}.png")
+    sc.camera, sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = old
+    bpy.data.objects.remove(c2); bpy.data.cameras.remove(cd)
 def motion_try(mrng):
     """Plan a motion and run the geometry checks in the current scene. Returns a reason string (rejected) or a dict of results."""
     MP = mo.plan(mrng, nf, fps, homes, foot2d, lambda xy, m: st_.fits(xy, m), box, cam_xy=(cam.location.x, cam.location.y), script=sp.get("script"))
@@ -140,6 +153,7 @@ for sp in SER:
             if h5 in img_md5: rng_dup += 1; ffl["duplicate_of"] = img_md5[h5]
             img_md5[h5] = name
             m = write_frame(name, im, mask, mk, lab, q, f"{sid} {fr['activity']} t={f / fps:.1f}s sup={fr['support']}", ffl)
+            if HEADCAM: headcam(sc, cam, K, name)
             hm = [round(float(np.linalg.norm(A[f, hi[j]] - A[f - 1, hi[j]])), 2) if f else None for j in range(4)]
             feet_ = {h: dict(planted=fr["feet"][h]["planted"], toe_rest=fr["feet"][h]["toe_rest"], phase=fr["feet"][h]["phase"], sole_z=round(so[h]["z"], 4)) for h in mo.HOOVES}
             meta.append(dict(image=name, series=sid, split=sp.get("split", "train"), frame=f, t=round(f / fps, 3), clip=fr["activity"], pose=fr["activity"],

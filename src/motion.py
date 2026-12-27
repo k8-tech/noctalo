@@ -24,7 +24,7 @@ Two parts:
    rise / fall, hip roll / pitch, FK neck / head / ears / tail; hair follows (lagged pose of 0.1 s earlier). Returns the 22 key points and
    the measured sole height / position of every hoof (for the contact and slip checks in gen.py).
 """
-import math, random
+import math, random, os
 import numpy as np
 
 HOOVES = ("LF", "RF", "LH", "RH")
@@ -37,6 +37,7 @@ KP = dict(LF="l_front_hoof", RF="r_front_hoof", LH="l_hind_hoof", RH="r_hind_hoo
 WALK_PH = dict(LH=0.0, LF=0.27, RH=0.5, RF=0.77)          # lateral-sequence walk: LH, LF, RH, RF
 DIAG_PH = dict(LH=0.0, RF=0.03, RH=0.5, LF=0.53)          # rein-back: diagonal pairs
 SIM_HZ = 30
+HEAD_TAU = float(os.environ.get("NOCTA_HEAD_TAU", "0.6"))     # s: how fast the head base follows a new activity (v0.12 short clips: 0.3)
 import os
 LEGFIX = os.environ.get("NOCTA_LEGFIX", "1") == "1"       # v0.11m2: reach-limited feet + rigid-bone legs (0 = v0.11m behaviour)
 # v0.11m2 reach envelope of a planted hoof around its home, body frame, metres for the reference horse (s0 = 0.8626; scaled by K_SCALE):
@@ -383,7 +384,7 @@ def plan(rng, nframes, fps, homes, foot2d, fits, box, cam_xy=None, script=None, 
             if rh: ry_t += (5.0 if rh[0] == "LH" else -5.0); dz_t -= 0.008
         b = dt / 0.25; dz += (dz_t - dz) * b; hips_ry += (ry_t - hips_ry) * b; hips_rx += (rx_t - hips_rx) * b
         # ---- head base (smooth blend between activities)
-        for k_, v_ in zip(("np", "sp", "hp"), cur_target_head): head_base[k_] += (v_ - head_base[k_]) * dt / 0.6
+        for k_, v_ in zip(("np", "sp", "hp"), cur_target_head): head_base[k_] += (v_ - head_base[k_]) * min(1.0, dt / HEAD_TAU)
         # ---- sample
         while wi < len(want) and want[wi][0] <= tt + 1e-9:
             ts, typ, i = want[wi]; wi += 1

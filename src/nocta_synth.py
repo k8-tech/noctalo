@@ -369,6 +369,17 @@ MODEL_ACTIONS = ("horse.walk", "horse.trot", "horse.canter", "horse.gallop", "ho
 
 LEGFIX = os.environ.get("NOCTA_LEGFIX", "1") == "1"   # v0.11m2 leg fix (no IK stretch, reach-limited foot planner); 0 = v0.11m behaviour
 
+NOSEFIX = os.environ.get("NOCTA_NOSEFIX", "1") == "1"      # v0.12: muzzle bones follow the head, not the left ear (0 = old rig)
+def _fix_nose_parent(rig):
+    """Rig bug: the muzzle bones (nose.L / nose.R, ~470 vertices) and the eye bones (eye.L / eye.R, ~1270 vertices around both eyes) and
+    their ORG copies are children of ORG-ear.L, so every rotation of the left ear control swung the muzzle and the eyes around the ear
+    ("melted" face, lips and teeth showing, eye bulging). Re-parent every non-ear child of the ear bones to ORG-head (keep offset)."""
+    vl = bpy.context.view_layer; prev = vl.objects.active; vl.objects.active = rig
+    bpy.ops.object.mode_set(mode='EDIT'); eb = rig.data.edit_bones
+    for e in list(eb):                                       # nose.L/R, eye.L/R and their ORG copies hang under ORG-ear.L in the model
+        if e.parent is not None and e.parent.name in ("ORG-ear.L", "ORG-ear.R") and "ear" not in e.name: e.use_connect = False; e.parent = eb["ORG-head"]
+    bpy.ops.object.mode_set(mode='OBJECT'); vl.objects.active = prev
+
 def load_rig_horse(name):
     """Append the horse mesh and its rig, strip the demo animation, put the rig in its rest pose.
     Returns (mesh_object, rig_object). The mesh keeps the mane and tail hair; body fur and eyelashes are off by default."""
@@ -385,6 +396,7 @@ def load_rig_horse(name):
         ad.action = None
         for t in list(ad.nla_tracks): ad.nla_tracks.remove(t)
     for c in list(rig.constraints): rig.constraints.remove(c)
+    if NOSEFIX: _fix_nose_parent(rig)
     for pb in rig.pose.bones:
         pb.location = (0, 0, 0); pb.rotation_quaternion = (1, 0, 0, 0); pb.rotation_euler = (0, 0, 0); pb.scale = (1, 1, 1)
     for n in ("upper_arm_parent.L", "upper_arm_parent.R", "thigh_parent.L", "thigh_parent.R"):
