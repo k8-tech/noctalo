@@ -20,7 +20,6 @@ datasets/
 runs/
 assets/fur_maps/
 .claude/
-research/_scratch/
 
 # model weights / archives / video (keep out of git)
 *.pth
@@ -45,3 +44,7 @@ research/_scratch/
 
 # external datasets (scripts/tools/fetch_external_datasets.sh)
 data/external/
+
+# annotator: image copies (some frames must not be redistributed)
+real/anno26/*/images/
+real/anno26/_dataset/

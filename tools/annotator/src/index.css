@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+html, body, #root { height: 100%; margin: 0; overflow: hidden; }
+
+/* Claude palette: ivory / slate backgrounds, clay accent */
+:root, .light, [data-theme="light"] {
+  --background: #faf9f5; --foreground: #141413; --muted: #73716a;
+  --surface: #ffffff; --surface-foreground: #141413; --overlay: #ffffff; --overlay-foreground: #141413;
+  --default: #eeece2; --default-foreground: #141413; --segment: #ffffff; --segment-foreground: #141413;
+  --accent: #c6613f; --accent-foreground: #ffffff; --focus: #c6613f; --border: #e5e2d6; --separator: #e5e2d6;
+  --canvas: #f0eee6;
+}
+.dark, [data-theme="dark"] {
+  --background: #262624; --foreground: #faf9f5; --muted: #a8a69d;
+  --surface: #30302e; --surface-foreground: #faf9f5; --overlay: #30302e; --overlay-foreground: #faf9f5;
+  --default: #3a3a37; --default-foreground: #faf9f5; --segment: #4a4a46; --segment-foreground: #faf9f5;
+  --accent: #d97757; --accent-foreground: #1f1e1d; --focus: #d97757; --border: #3e3e3a; --separator: #3e3e3a;
+  --canvas: #1f1e1d;
+}
